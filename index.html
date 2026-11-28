@@ -766,7 +766,12 @@ body.dark-mode{background:var(--bg);color:var(--text)}
 .dashboard-nav { height:68px; padding:0 2rem; background:rgba(255,255,255,.92); backdrop-filter:blur(14px); }
 .nav-actions { gap:.75rem; }
 .nav-log-button { box-shadow:0 5px 14px rgba(26,24,20,.12); }
-.tab-bar { display:flex; align-items:center; gap:.45rem; width:100%; box-sizing:border-box; overflow-x:auto; border:1px solid var(--border); border-radius:999px; background:var(--surface2); box-shadow:inset 0 1px 2px rgba(30,25,15,.045); margin:0 0 1.65rem; padding:.42rem; scrollbar-width:thin; }
+.tab-bar { display:flex; align-items:center; gap:.45rem; width:100%; box-sizing:border-box; overflow-x:auto; overflow-y:visible; border:1px solid var(--border); border-radius:999px; background:var(--surface2); box-shadow:inset 0 1px 2px rgba(30,25,15,.045); margin:0 0 1.65rem; padding:.42rem; scrollbar-width:none; -ms-overflow-style:none; scroll-behavior:smooth; outline:none; }
+.tab-bar::-webkit-scrollbar { height:0; }
+.tab-bar:hover,.tab-bar:focus-visible { scrollbar-width:thin; scrollbar-color:var(--muted) transparent; }
+.tab-bar:hover::-webkit-scrollbar,.tab-bar:focus-visible::-webkit-scrollbar { height:5px; }
+.tab-bar:hover::-webkit-scrollbar-thumb,.tab-bar:focus-visible::-webkit-scrollbar-thumb { background:var(--muted);border-radius:99px; }
+.tab-bar:hover::-webkit-scrollbar-track,.tab-bar:focus-visible::-webkit-scrollbar-track { background:transparent; }
 .tab { flex:1 0 auto; min-height:48px; display:flex; align-items:center; justify-content:center; text-align:center; padding:.65rem 1rem; border:1px solid transparent; border-radius:999px; background:transparent; color:var(--dim); font-size:.78rem; font-weight:600; line-height:1.3; margin:0; box-shadow:none; transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s,background .2s,color .2s; cursor:pointer; user-select:none; white-space:nowrap; }
 .tab:hover { color:var(--text); border-color:var(--border); background:var(--surface); transform:translateY(-3px); box-shadow:0 7px 16px rgba(30,25,15,.10); }
 .tab:active { transform:translateY(-1px) scale(.98); }
@@ -1310,7 +1315,7 @@ function render() {
   }
 
   mc.innerHTML = `
-    <div class="tab-bar">
+    <div class="tab-bar" tabindex="0" aria-label="Dashboard sections. Scroll horizontally or use the left and right arrow keys.">
       <div class="tab ${activeTab==='overview'?'active':''}" onclick="switchTab('overview')">Overview</div>
       <div class="tab ${activeTab==='progress'?'active':''}" onclick="switchTab('progress')">Progress</div>
       <div class="tab ${activeTab==='insights'?'active':''}" onclick="switchTab('insights')">Insights</div>
@@ -1914,6 +1919,20 @@ render();
     var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='grade-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sidebar.classList.contains('open'))window.closeSidebar();});
+  document.addEventListener('wheel',function(e){
+    var bar=e.target.closest&&e.target.closest('.tab-bar');
+    if(!bar||bar.scrollWidth<=bar.clientWidth)return;
+    var delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(delta){bar.scrollLeft+=delta;e.preventDefault();}
+  },{passive:false});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    var bar=e.target.closest&&e.target.closest('.tab-bar');
+    if(!bar)bar=document.querySelector('.tab-bar:hover');
+    if(!bar||bar.scrollWidth<=bar.clientWidth)return;
+    bar.scrollBy({left:e.key==='ArrowRight'?180:-180,behavior:'smooth'});
+    e.preventDefault();
+  });
   var accountLabel=document.getElementById('account-label');
   if(accountLabel&&'MutationObserver'in window)new MutationObserver(syncAccount).observe(accountLabel,{childList:true,subtree:true,characterData:true});
   syncAccount();
