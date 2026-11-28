@@ -1,9 +1,5 @@
 (() => {
   "use strict";
-  const style = document.createElement("style");
-  style.textContent = "";
-  document.head.appendChild(style);
-
   function escapeHTML(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   }
