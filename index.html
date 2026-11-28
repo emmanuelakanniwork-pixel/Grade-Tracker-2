@@ -594,21 +594,6 @@ body:not(.authenticated) #auth-screen { display:flex; }
 </head>
 <body>
 
-<div id="auth-screen">
-  <div class="auth-card">
-    <h1>Grade Tracker</h1>
-    <p id="auth-description">Sign in to access your grades from any device.</p>
-    <form id="email-auth-form">
-      <input id="auth-email" type="email" placeholder="Email address" autocomplete="email" required>
-      <input id="auth-password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required>
-      <button class="btn btn-primary" id="email-auth-submit" type="submit">Sign in with email</button>
-    </form>
-    <div class="auth-divider">OR</div>
-    <button class="btn btn-ghost" id="google-auth-button" type="button">Continue with Google</button>
-    <button class="auth-switch" id="auth-mode-toggle" type="button">Need an account? Sign up</button>
-    <div class="auth-error" id="auth-error" role="status" aria-live="polite"></div>
-  </div>
-</div>
 
 
 <div id="auth-screen">
@@ -620,6 +605,7 @@ body:not(.authenticated) #auth-screen { display:flex; }
       <input id="auth-password" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6" required>
       <button class="btn btn-primary" id="email-auth-submit" type="submit">Sign in with email</button>
     </form>
+    <button class="auth-switch" id="forgot-password-button" type="button">Forgot password?</button>
     <div class="auth-divider">OR</div>
     <button class="btn btn-ghost" id="google-auth-button" type="button">Continue with Google</button>
     <button class="auth-switch" id="auth-mode-toggle" type="button">Need an account? Sign up</button>
