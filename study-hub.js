@@ -106,7 +106,7 @@
       save();
       window.render();
       document.getElementById("hub-transfer-input").value="";
-      status.textContent="Import complete: "+addedTests+" tests and "+addedSubjects+" subjects added. "+skippedTests+" duplicate or invalid tests skipped. Your existing records were kept.";
+      document.getElementById("hub-transfer-status").textContent="Import complete: "+addedTests+" tests and "+addedSubjects+" subjects added. "+skippedTests+" duplicate or invalid tests skipped. Your existing records were kept.";
     }catch(e){status.textContent=e.message||"Could not import this transfer code.";}
   };
   window.hubICS=function(){const ev=extras.events.map(e=>"BEGIN:VEVENT\r\nUID:"+e.id+"@gradetracker\r\nDTSTART;VALUE=DATE:"+e.date.replace(/-/g,"")+"\r\nSUMMARY:"+e.title.replace(/[\\;,]/g,"\\$&")+"\r\nEND:VEVENT");download("grade-tracker-calendar.ics","text/calendar",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Grade Tracker 2//EN",...ev,"END:VCALENDAR"].join("\r\n"));};
