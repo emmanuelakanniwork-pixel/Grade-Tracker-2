@@ -10,7 +10,7 @@
   const oldGet=window.getGradeTrackerData;
   window.getGradeTrackerData=function(){return Object.assign({},oldGet(),{extras:extras});};
   const oldSet=window.setGradeTrackerData;
-  window.setGradeTrackerData=function(data){extras=data&&data.extras&&typeof data.extras==="object"?Object.assign({events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null},data.extras):{events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null};oldSet(data);document.body.classList.toggle("dark-mode",!!extras.dark);hubRender();};
+  window.setGradeTrackerData=function(data){extras=data&&data.extras&&typeof data.extras==="object"?Object.assign({events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null},data.extras):{events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null};oldSet(data);const dark=localStorage.getItem("gt_theme")==="dark";document.body.classList.toggle("dark-mode",dark);document.body.classList.toggle("theme-dark",dark);hubRender();};
   document.body.classList.toggle("dark-mode",!!extras.dark);
   const oldRender=window.render;
   window.render=function(){oldRender();hubRender();};
