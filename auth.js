@@ -5,8 +5,11 @@
   const toggle = document.getElementById("auth-mode-toggle");
   const description = document.getElementById("auth-description");
   const googleButton = document.getElementById("google-auth-button");
+  const forgotButton = document.getElementById("forgot-password-button");
   const logoutButton = document.getElementById("logout-button");
-  let isSignUp = false, currentUserId = null, saveTimer = null, client = null;
+  const emailInput = document.getElementById("auth-email");
+  const passwordInput = document.getElementById("auth-password");
+  let isSignUp = false, resetMode = false, currentUserId = null, saveTimer = null, client = null;
 
   function message(text) { errorEl.textContent = text || ""; }
   function getClient() {
@@ -19,37 +22,115 @@
     return client;
   }
   function setMode(signUp) {
+    resetMode = false;
     isSignUp = signUp;
     submit.textContent = signUp ? "Create account" : "Sign in with email";
     description.textContent = signUp ? "Create an account to save grades across devices." : "Sign in to access your grades from any device.";
-    document.getElementById("auth-password").autocomplete = signUp ? "new-password" : "current-password";
-    toggle.textContent = signUp ? "Already have an account? Sign in" : "Need an account? Sign up";
+    passwordInput.autocomplete = signUp ? "new-password" : "current-password";
+    passwordInput.placeholder = signUp ? "Password (at least 6 characters)" : "Password";
+    passwordInput.required = true;
+    passwordInput.minLength = 6;
+    toggle.hidden = false;
+    forgotButton.hidden = signUp;
+    googleButton.hidden = false;
+    document.querySelector(".auth-divider").hidden = false;
     message("");
   }
+  function setResetMode() {
+    resetMode = true;
+    isSignUp = false;
+    description.textContent = "Choose a new password for your account.";
+    passwordInput.value = "";
+    passwordInput.placeholder = "New password (at least 6 characters)";
+    passwordInput.autocomplete = "new-password";
+    passwordInput.required = true;
+    passwordInput.minLength = 6;
+    submit.textContent = "Update password";
+    toggle.hidden = true;
+    forgotButton.hidden = true;
+    googleButton.hidden = true;
+    document.querySelector(".auth-divider").hidden = true;
+    message("");
+  }
+
   toggle.addEventListener("click", () => setMode(!isSignUp));
-  form.addEventListener("submit", async e => {
-    e.preventDefault(); message(""); submit.disabled = true;
+
+  forgotButton.addEventListener("click", async () => {
+    message("");
+    const email = emailInput.value.trim();
+    if (!email) {
+      message("Enter your email address first, then select Forgot password.");
+      emailInput.focus();
+      return;
+    }
+    forgotButton.disabled = true;
     try {
-      const sb = getClient(), email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      const {data,error} = isSignUp ? await sb.auth.signUp({email,password}) : await sb.auth.signInWithPassword({email,password});
+      const redirectTo = window.location.origin + window.location.pathname + "?reset-password=1";
+      const {error} = await getClient().auth.resetPasswordForEmail(email, {redirectTo});
       if (error) throw error;
-      if (isSignUp && !data.session) message("Account created. Check your email to confirm it, then sign in.");
-    } catch (err) { message(err.message || "Authentication failed."); }
-    finally { submit.disabled = false; }
+      message("If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.");
+    } catch (err) {
+      message(err.message || "Could not send the reset email. Please try again.");
+    } finally {
+      forgotButton.disabled = false;
+    }
   });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    message("");
+    submit.disabled = true;
+    try {
+      const sb = getClient();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (resetMode) {
+        const {error} = await sb.auth.updateUser({password});
+        if (error) throw error;
+        window.history.replaceState({}, document.title, window.location.pathname);
+        const {data,error:userError} = await sb.auth.getUser();
+        if (userError) throw userError;
+        if (data.user) await loadUserData(data.user.id);
+        message("Your password has been updated.");
+        return;
+      }
+
+      const {data,error} = isSignUp
+        ? await sb.auth.signUp({email,password})
+        : await sb.auth.signInWithPassword({email,password});
+      if (error) throw error;
+      if (isSignUp && !data.session)
+        message("Account created. Check your email to confirm it, then sign in.");
+    } catch (err) {
+      message(err.message || "Authentication failed.");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
   googleButton.addEventListener("click", async () => {
-    message(""); googleButton.disabled = true;
+    message("");
+    googleButton.disabled = true;
     try {
       const redirectTo = window.location.origin + window.location.pathname;
       const {error} = await getClient().auth.signInWithOAuth({provider:"google",options:{redirectTo}});
       if (error) throw error;
-    } catch (err) { message(err.message || "Google sign-in could not start."); googleButton.disabled = false; }
+    } catch (err) {
+      message(err.message || "Google sign-in could not start.");
+      googleButton.disabled = false;
+    }
   });
+
   logoutButton.addEventListener("click", async () => {
-    try { const {error} = await getClient().auth.signOut(); if (error) throw error; }
-    catch (err) { message(err.message); }
+    try {
+      const {error} = await getClient().auth.signOut();
+      if (error) throw error;
+    } catch (err) {
+      message(err.message);
+    }
   });
+
   async function loadUserData(userId) {
     const {data,error} = await getClient().from("grade_tracker_data").select("data").eq("user_id",userId).maybeSingle();
     if (error) throw error;
@@ -57,31 +138,59 @@
     currentUserId = userId;
     document.body.classList.add("authenticated");
   }
+
   window.syncGradeTrackerData = function() {
     if (!currentUserId) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       try {
         const {error} = await getClient().from("grade_tracker_data").upsert({
-          user_id:currentUserId, data:window.getGradeTrackerData(), updated_at:new Date().toISOString()
+          user_id:currentUserId,
+          data:window.getGradeTrackerData(),
+          updated_at:new Date().toISOString()
         },{onConflict:"user_id"});
         if (error) console.error("Grade sync failed:",error.message);
-      } catch (err) { console.error("Grade sync failed:",err.message); }
+      } catch (err) {
+        console.error("Grade sync failed:",err.message);
+      }
     },500);
   };
+
   async function start() {
     try {
-      const sb = getClient(), {data,error} = await sb.auth.getSession();
+      const sb = getClient();
+      const resetRequested = new URLSearchParams(window.location.search).has("reset-password");
+      const {data,error} = await sb.auth.getSession();
       if (error) throw error;
-      if (data.session) await loadUserData(data.session.user.id);
+
+      if (resetRequested) {
+        setResetMode();
+      } else if (data.session) {
+        await loadUserData(data.session.user.id);
+      }
+
       sb.auth.onAuthStateChange((event,session) => {
-        if (event === "SIGNED_OUT" || !session) {
-          currentUserId = null; document.body.classList.remove("authenticated"); return;
+        if (event === "PASSWORD_RECOVERY") {
+          setResetMode();
+          return;
         }
-        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION")
-          setTimeout(() => loadUserData(session.user.id).catch(err => message("Could not load saved grades: "+err.message)),0);
+        if (event === "SIGNED_OUT" || !session) {
+          currentUserId = null;
+          document.body.classList.remove("authenticated");
+          return;
+        }
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
+          if (new URLSearchParams(window.location.search).has("reset-password")) return;
+          setTimeout(() => loadUserData(session.user.id).catch(err =>
+            message("Could not load saved grades: " + err.message)),0);
+        }
       });
-    } catch (err) { message(err.message || "Could not initialise sign-in."); }
+    } catch (err) {
+      message(err.message || "Could not initialise sign-in.");
+    }
   }
-  setMode(false); start();
+
+  setMode(false);
+  if (new URLSearchParams(window.location.search).has("reset-password")) setResetMode();
+  start();
 })();
