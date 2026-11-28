@@ -590,11 +590,113 @@ body:not(.authenticated) #auth-screen { display:flex; }
 .auth-switch { border:0; background:none; color:var(--dim); text-decoration:underline; cursor:pointer; margin-top:1rem; width:100%; }
 #account-label { color:var(--muted); font-size:.72rem; margin-right:.5rem; }
 
+
+/* PUBLIC HOMEPAGE */
+#home-screen { min-height:100vh; display:none; background:var(--bg); }
+body:not(.authenticated):not(.auth-open) #home-screen { display:block; }
+body.authenticated #home-screen, body.auth-open #home-screen { display:none; }
+body:not(.auth-open) #auth-screen { display:none !important; }
+body.auth-open:not(.authenticated) #auth-screen { display:flex; }
+body.authenticated #auth-screen { display:none !important; }
+.home-nav { height:76px; max-width:1160px; margin:0 auto; padding:0 2rem; display:flex; align-items:center; justify-content:space-between; }
+.home-brand { font-family:'Instrument Serif',serif; font-size:1.55rem; letter-spacing:-.02em; }
+.home-brand span { color:var(--muted); font:500 .68rem 'Instrument Sans',sans-serif; margin-left:.35rem; letter-spacing:.08em; text-transform:uppercase; }
+.home-hero { max-width:1160px; margin:0 auto; padding:6.5rem 2rem 5.5rem; display:grid; grid-template-columns:1.15fr .85fr; gap:4rem; align-items:center; }
+.home-kicker { color:var(--dim); font-size:.72rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; margin-bottom:1.3rem; }
+.home-hero h1 { font:normal clamp(3.5rem,7vw,6.3rem)/.98 'Instrument Serif',serif; letter-spacing:-.045em; max-width:700px; }
+.home-hero h1 em { font-weight:normal; color:#9b7959; }
+.home-lede { max-width:510px; color:var(--dim); font-size:1.02rem; line-height:1.8; margin:1.6rem 0 2rem; }
+.home-cta-row { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem; }
+.home-cta { padding:.9rem 1.35rem; font-size:.88rem; }
+.home-note { color:var(--muted); font-size:.75rem; margin-top:1.15rem; }
+.home-preview { background:#e9e3d8; border:1px solid #d9d1c4; border-radius:16px; padding:1.2rem; box-shadow:0 24px 60px rgba(40,32,20,.10); transform:rotate(1.5deg); }
+.preview-top { display:flex; justify-content:space-between; align-items:center; padding:.25rem .2rem 1rem; color:var(--dim); font-size:.7rem; }
+.preview-window { background:#fbfaf7; border:1px solid #e4dfd5; border-radius:10px; padding:1.2rem; }
+.preview-heading { font:1.55rem 'Instrument Serif',serif; margin-bottom:1rem; }
+.preview-stats { display:grid; grid-template-columns:repeat(2,1fr); gap:.6rem; }
+.preview-stat { background:#f1eee8; padding:.8rem; border-radius:7px; }
+.preview-stat small { display:block; color:var(--muted); font-size:.62rem; text-transform:uppercase; letter-spacing:.08em; }
+.preview-stat strong { display:block; font:1.65rem 'Instrument Serif',serif; margin-top:.2rem; }
+.preview-subjects { margin-top:.8rem; display:grid; gap:.55rem; }
+.preview-subject { display:grid; grid-template-columns:75px 1fr 35px; gap:.6rem; align-items:center; color:var(--dim); font-size:.68rem; }
+.preview-track { height:5px; border-radius:5px; background:#ebe7df; overflow:hidden; }
+.preview-track i { display:block; height:100%; border-radius:5px; background:#7b927e; }
+.home-features { background:#eeebe4; padding:4.5rem 2rem 5rem; }
+.home-section-inner { max-width:1100px; margin:0 auto; }
+.home-eyebrow { color:var(--muted); font-size:.68rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; }
+.home-features h2 { font:normal clamp(2.2rem,4vw,3.3rem)/1.05 'Instrument Serif',serif; margin:.8rem 0 2.2rem; }
+.home-feature-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+.home-feature { background:#faf9f6; border:1px solid #e1ddd4; border-radius:10px; padding:1.4rem; min-height:170px; }
+.home-feature-number { color:#9b7959; font:1.2rem 'Instrument Serif',serif; margin-bottom:1rem; }
+.home-feature h3 { font:1.35rem 'Instrument Serif',serif; margin-bottom:.5rem; }
+.home-feature p { color:var(--dim); font-size:.82rem; line-height:1.7; }
+.home-bottom { max-width:1100px; margin:0 auto; padding:3rem 2rem; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; }
+.home-bottom p { color:var(--muted); font-size:.75rem; }
+.auth-back { border:0; background:none; color:var(--dim); text-decoration:underline; cursor:pointer; font:inherit; font-size:.78rem; margin-top:1rem; width:100%; }
+@media(max-width:760px) {
+ .home-nav { padding:0 1.2rem; height:68px; }
+ .home-hero { grid-template-columns:1fr; padding:4rem 1.3rem 3.5rem; gap:2.5rem; }
+ .home-hero h1 { font-size:clamp(3.4rem,14vw,5rem); }
+ .home-preview { max-width:520px; width:100%; margin:0 auto; }
+ .home-features { padding:3.5rem 1.3rem; }
+ .home-feature-grid { grid-template-columns:1fr; }
+ .home-bottom { padding:2rem 1.3rem; flex-direction:column; align-items:flex-start; }
+}
+
 </style>
 </head>
 <body>
 
 
+
+
+<div id="home-screen">
+  <header class="home-nav">
+    <div class="home-brand">Grade Tracker<span>Beta</span></div>
+    <button class="btn btn-ghost" id="home-login-button" type="button">Log in</button>
+  </header>
+  <main>
+    <section class="home-hero">
+      <div>
+        <div class="home-kicker">A clearer view of your progress</div>
+        <h1>Make every result <em>count.</em></h1>
+        <p class="home-lede">A simple space to record your tests, understand your performance and keep track of how you're progressing across every subject.</p>
+        <div class="home-cta-row">
+          <button class="btn btn-primary home-cta" id="home-start-button" type="button">Get started&nbsp; ↗</button>
+          <button class="btn btn-ghost home-cta" id="home-login-secondary" type="button">I already have an account</button>
+        </div>
+        <p class="home-note">Your own private dashboard, with your grades saved to your account.</p>
+      </div>
+      <div class="home-preview" aria-label="Illustrative preview of a grade dashboard">
+        <div class="preview-top"><span>GRADE TRACKER / OVERVIEW</span><span>YOUR PROGRESS</span></div>
+        <div class="preview-window">
+          <div class="preview-heading">A snapshot of your progress</div>
+          <div class="preview-stats">
+            <div class="preview-stat"><small>Subjects</small><strong>04</strong></div>
+            <div class="preview-stat"><small>Tests logged</small><strong>18</strong></div>
+          </div>
+          <div class="preview-subjects">
+            <div class="preview-subject"><span>Mathematics</span><div class="preview-track"><i style="width:78%"></i></div><b>78%</b></div>
+            <div class="preview-subject"><span>Physics</span><div class="preview-track"><i style="width:84%"></i></div><b>84%</b></div>
+            <div class="preview-subject"><span>Chemistry</span><div class="preview-track"><i style="width:71%"></i></div><b>71%</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="home-features">
+      <div class="home-section-inner">
+        <div class="home-eyebrow">Everything in one place</div>
+        <h2>Stay organised. See the bigger picture.</h2>
+        <div class="home-feature-grid">
+          <article class="home-feature"><div class="home-feature-number">01</div><h3>Track every test</h3><p>Record scores, topics and dates as you go, building a useful record of your work over time.</p></article>
+          <article class="home-feature"><div class="home-feature-number">02</div><h3>Understand your progress</h3><p>See averages, grades and topic-level performance to understand where you're making progress.</p></article>
+          <article class="home-feature"><div class="home-feature-number">03</div><h3>Your data, wherever you are</h3><p>Sign in to access your own dashboard and keep your saved results across devices.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="home-bottom"><div class="home-brand">Grade Tracker<span>Beta</span></div><p>Built to make tracking academic progress simpler.</p></footer>
+</div>
 
 <div id="auth-screen">
   <div class="auth-card">
@@ -609,6 +711,7 @@ body:not(.authenticated) #auth-screen { display:flex; }
     <div class="auth-divider">OR</div>
     <button class="btn btn-ghost" id="google-auth-button" type="button">Continue with Google</button>
     <button class="auth-switch" id="auth-mode-toggle" type="button">Need an account? Sign up</button>
+    <button class="auth-back" id="auth-back-button" type="button">← Back to homepage</button>
     <div class="auth-error" id="auth-error" role="status" aria-live="polite"></div>
   </div>
 </div>
