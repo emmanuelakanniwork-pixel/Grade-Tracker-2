@@ -751,6 +751,16 @@ body.dark-mode{--bg:#171916;--surface:#222520;--surface2:#2c3029;--border:#3c423
 body.dark-mode{background:var(--bg);color:var(--text)}
 .study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}.study-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;box-shadow:var(--shadow);min-width:0}.study-wide{grid-column:1/-1}.study-title{font:1.25rem 'Instrument Serif',serif;margin-bottom:.3rem}.study-sub{font-size:.75rem;color:var(--muted);line-height:1.55;margin-bottom:1rem}.study-form{display:flex;flex-wrap:wrap;gap:.65rem;align-items:end;margin:.7rem 0}.study-form .field{flex:1;min-width:130px}.study-form input,.study-form select{width:100%;padding:.65rem .75rem;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);font:inherit;font-size:.82rem}.study-list{display:grid;gap:.55rem}.study-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.75rem;background:var(--surface2);border-radius:8px;font-size:.8rem}.study-row small{display:block;color:var(--muted);margin-top:.18rem}.study-chip{display:inline-block;padding:.25rem .55rem;border-radius:100px;background:var(--surface2);font-size:.68rem;color:var(--dim);margin:.15rem}.study-actions{display:flex;gap:.45rem;flex-wrap:wrap}.study-link{color:var(--text);text-decoration:underline;font-size:.8rem}.timer-face{font:clamp(3rem,9vw,5rem) 'Instrument Serif',serif;text-align:center;margin:1rem 0}.progress-track{height:7px;border-radius:10px;background:var(--surface2);overflow:hidden;margin-top:.4rem}.progress-track span{display:block;height:100%;background:var(--good);border-radius:10px}
 @media(max-width:700px){.study-grid{grid-template-columns:1fr}.study-wide{grid-column:auto}.tab-bar{overflow-x:auto}.tab{white-space:nowrap;padding:.65rem .8rem}}
+
+/* In-app delete confirmation */
+.confirm-modal { max-width:420px; padding:1.75rem; }
+.confirm-icon { width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:rgba(192,57,43,.10);color:var(--danger);font-size:1.2rem;margin-bottom:1rem; }
+.confirm-modal h2 { margin-bottom:.45rem; }
+.confirm-modal p { line-height:1.55;margin-bottom:0;color:var(--dim); }
+.confirm-modal .modal-actions { margin-top:1.6rem; }
+.btn-danger { background:var(--danger);color:#fff;border:1px solid var(--danger); }
+.btn-danger:hover { filter:brightness(.92); }
+
 </style>
 </head>
 <body>
@@ -1599,15 +1609,18 @@ document.getElementById('add-overlay').classList.add('open');
 // KEYBOARD & INIT
 // ──────────────────────────────────────────────
 function deleteTest(id) {
-  tests = tests.filter(t => t.id !== id);
-  save();
-  render();
-}
-function deleteTest(id) {
-  if (!confirm("Delete this test?")) return;
-  tests = tests.filter(t => t.id !== id);
-  save();
-  render();
+  const test = tests.find(t => String(t.id) === String(id));
+  if (!test) return;
+  showConfirmDialog({
+    title: "Delete this assessment?",
+    message: "“" + test.topic + "” will be permanently removed from your results and averages.",
+    confirmText: "Delete assessment",
+    onConfirm: function () {
+      tests = tests.filter(t => String(t.id) !== String(id));
+      save();
+      render();
+    }
+  });
 }
 function quickAddFromTopic(subjectId, topicName) {
   openAddTest();
@@ -1730,6 +1743,46 @@ render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+
+
+<!-- IN-APP CONFIRMATION MODAL -->
+<div class="overlay" id="confirm-overlay" role="presentation" aria-hidden="true">
+  <div class="modal confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="confirm-icon" aria-hidden="true">!</div>
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-message">This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-danger" type="button" id="confirm-accept">Delete</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay=document.getElementById("confirm-overlay");
+  if(!overlay)return;
+  var title= document.getElementById("confirm-title");
+  var message=document.getElementById("confirm-message");
+  var cancel=document.getElementById("confirm-cancel");
+  var accept=document.getElementById("confirm-accept");
+  var action=null,previousFocus=null;
+  function close(){overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");action=null;if(previousFocus&&previousFocus.focus)previousFocus.focus();}
+  window.showConfirmDialog=function(config){
+    config=config||{};
+    previousFocus=document.activeElement;
+    title.textContent=config.title||"Are you sure?";
+    message.textContent=config.message||"This action cannot be undone.";
+    accept.textContent=config.confirmText||"Delete";
+    action=typeof config.onConfirm==="function"?config.onConfirm:null;
+    overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");
+    cancel.focus();
+  };
+  cancel.addEventListener("click",close);
+  accept.addEventListener("click",function(){var fn=action;close();if(fn)fn();});
+  overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&overlay.classList.contains("open"))close();});
 })();
 </script>
 
