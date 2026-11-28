@@ -998,7 +998,6 @@ function renderInsights() {
   const el=document.getElementById('tab-insights'); if(!el)return;
   const included=includedTests();
   const weighted=averageOf(included);
-  const unweighted=included.length?Math.round(included.reduce((a,t)=>a+pct(t.score,t.max),0)/included.length):null;
   const comparison=subjects.map(sub=>{
     const list=included.filter(t=>t.subject===sub.id).slice().sort((a,b)=>testDateValue(a.date)-testDateValue(b.date));
     const avg=averageOf(list);
@@ -1006,6 +1005,8 @@ function renderInsights() {
     if(list.length>=2){const half=Math.max(1,Math.floor(list.length/2));const earlier=averageOf(list.slice(0,half));const later=averageOf(list.slice(half));if(earlier!==null&&later!==null)change=later-earlier;}
     return {sub,list,avg,change};
   });
+  const subjectsWithResults=comparison.filter(c=>c.avg!==null);
+  const unweighted=subjectsWithResults.length?Math.round(subjectsWithResults.reduce((a,c)=>a+c.avg,0)/subjectsWithResults.length):null;
   const rows=comparison.map(c=>`<tr><td class="comparison-subject">${c.sub.name}</td><td>${c.avg===null?'—':c.avg+'%'}</td><td>${c.avg===null?'—':grade(c.avg)}</td><td class="${c.change===null?'':c.change>=0?'metric-up':'metric-down'}">${c.change===null?'—':(c.change>0?'+':'')+c.change+' pts'}</td><td>${c.list.length}</td></tr>`).join('');
   const subjectOptions=subjects.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
   el.innerHTML=`
@@ -1013,15 +1014,15 @@ function renderInsights() {
       <section class="analytics-card">
         <div class="analytics-heading">Subject comparison</div>
         <div class="analytics-sub">Average percentages, estimated grades and change between the earlier and more recent halves of your results.</div>
-        <div style="overflow-x:auto"><table class="comparison-table"><thead><tr><th>Subject</th><th>Average</th><th>Grade*</th><th>Change</th><th>Tests</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Add subjects to begin.</td></tr>'}</tbody></table></div>
-        <div class="analytics-sub" style="margin: .8rem 0 0">*Grade estimate uses the tracker’s percentage bands. Change is measured in percentage points, not a predicted exam grade.</div>
+        <div style="overflow-x:auto"><table class="comparison-table"><thead><tr><th>Subject</th><th>Average</th><th>Predicted*</th><th>Improvement</th><th>Tests</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Add subjects to begin.</td></tr>'}</tbody></table></div>
+        <div class="analytics-sub" style="margin: .8rem 0 0">*Predicted grades are estimates using simplified tracker percentage bands, not official exam-board boundaries. Improvement is the percentage-point difference between earlier and more recent results.</div>
       </section>
       <section class="analytics-card">
         <div class="analytics-heading">Overall academic average</div>
         <div class="analytics-sub">Calculated from assessments currently included in your averages.</div>
         <div class="stats-overview" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">
           <div class="stat-card"><div class="stat-label">Weighted</div><div class="stat-value">${weighted===null?'—':weighted+'%'}</div><div class="stat-sub">Total marks ÷ total available</div></div>
-          <div class="stat-card"><div class="stat-label">Unweighted</div><div class="stat-value">${unweighted===null?'—':unweighted+'%'}</div><div class="stat-sub">Mean of test percentages</div></div>
+          <div class="stat-card"><div class="stat-label">Unweighted</div><div class="stat-value">${unweighted===null?'—':unweighted+'%'}</div><div class="stat-sub">Each subject weighted equally</div></div>
         </div>
         <div class="analytics-sub" style="margin:1rem 0 0">${included.length} of ${tests.length} assessments included. Untick a result in Test log to exclude it.</div>
       </section>
