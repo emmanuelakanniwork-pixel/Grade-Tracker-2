@@ -41,7 +41,7 @@ window.editTrackedPaperMark=function(id){
  p.score=score.trim();p.max=max.trim();window.save();renderPastPapers();
 };
 window.cycleTrackedPaperStatus=function(id){const p=papers.find(x=>String(x.id)===String(id));if(!p)return;const states=["To do","Completed","Reviewed"];p.status=states[(states.indexOf(p.status)+1)%states.length];window.save();renderPastPapers();};
-window.deleteTrackedPaper=function(id){if(!confirm("Delete this past-paper entry?"))return;papers=papers.filter(p=>String(p.id)!==String(id));window.save();renderPastPapers();};
+window.deleteTrackedPaper=function(id){const item=papers.find(p=>String(p.id)===String(id));if(!item)return;window.showConfirmDialog({title:"Delete this past paper?",message:'“'+item.title+'” will be removed from your paper history.',confirmText:"Delete paper",onConfirm:function(){papers=papers.filter(p=>String(p.id)!==String(id));window.save();renderPastPapers();}});};
 window.renderPastPapers=renderPastPapers;
 if(originalRender){window.render=function(){originalRender();renderPastPapers();};}
 })();
