@@ -41,7 +41,8 @@
   googleButton.addEventListener("click", async () => {
     message(""); googleButton.disabled = true;
     try {
-      const {error} = await getClient().auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});
+      const redirectTo = window.location.origin + window.location.pathname;
+      const {error} = await getClient().auth.signInWithOAuth({provider:"google",options:{redirectTo}});
       if (error) throw error;
     } catch (err) { message(err.message || "Google sign-in could not start."); googleButton.disabled = false; }
   });
