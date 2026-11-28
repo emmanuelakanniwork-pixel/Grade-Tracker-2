@@ -707,6 +707,45 @@ body.authenticated #auth-screen { display:none !important; }
   .preview-track i, .sc-bar-fill, .trend-bar-fill { width:var(--bar-width) !important; }
 }
 
+
+/* ANALYTICS FEATURES */
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1.25rem}
+.analytics-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;box-shadow:var(--shadow);min-width:0}
+.analytics-card.wide{grid-column:1/-1}
+.analytics-heading{font:1.2rem 'Instrument Serif',serif;margin-bottom:.25rem}
+.analytics-sub{font-size:.74rem;color:var(--muted);margin-bottom:1rem;line-height:1.5}
+.analytics-controls{display:flex;gap:.65rem;flex-wrap:wrap;align-items:end;margin-bottom:1rem}
+.analytics-controls .field{min-width:140px;flex:1}
+.analytics-controls select,.analytics-controls input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:.58rem .7rem;color:var(--text);font:inherit;font-size:.82rem}
+.progress-chart{width:100%;overflow:hidden}
+.progress-chart svg{display:block;width:100%;height:auto;min-height:210px}
+.chart-empty{padding:2rem 1rem;text-align:center;color:var(--muted);font-size:.82rem;background:var(--surface2);border-radius:8px}
+.chart-legend{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.72rem;color:var(--dim);margin-top:.5rem}
+.chart-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.chart-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.comparison-table{width:100%;border-collapse:collapse;font-size:.8rem}
+.comparison-table th{text-align:left;color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.06em;padding:.55rem .45rem;border-bottom:1px solid var(--border)}
+.comparison-table td{padding:.7rem .45rem;border-bottom:1px solid var(--surface2);color:var(--dim)}
+.comparison-table tr:last-child td{border-bottom:0}
+.comparison-subject{font-weight:600;color:var(--text)!important}
+.metric-up{color:var(--good)!important;font-weight:600}.metric-down{color:var(--danger)!important;font-weight:600}
+.target-result{background:var(--surface2);border-radius:8px;padding:1rem;margin-top:.85rem}
+.target-result strong{font:1.7rem 'Instrument Serif',serif;display:block;margin:.2rem 0}
+.target-result small{color:var(--dim);font-size:.75rem;line-height:1.5}
+.heatmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:.55rem}
+.heat-tile{border:1px solid transparent;border-radius:8px;padding:.75rem;text-align:left;cursor:pointer;transition:transform .18s,filter .18s;min-width:0}
+.heat-tile:hover{transform:translateY(-2px);filter:saturate(1.12)}
+.heat-tile strong{display:block;font-size:.8rem;overflow-wrap:anywhere;margin-bottom:.35rem}
+.heat-tile span{font:1.35rem 'Instrument Serif',serif}
+.heat-tile small{display:block;font-size:.65rem;opacity:.78;margin-top:.2rem}
+.heat-strong{background:#e1eee3;color:#245c38;border-color:#c3ddc8}
+.heat-mid{background:#f7edcf;color:#79550c;border-color:#eadba9}
+.heat-low{background:#f3dddd;color:#8b302b;border-color:#e8c2c0}
+.heat-none{background:var(--surface2);color:var(--muted);border-color:var(--border)}
+.include-toggle{display:inline-flex;align-items:center;gap:.4rem;font-size:.72rem;color:var(--dim);white-space:nowrap}
+.include-toggle input{accent-color:var(--good);width:15px;height:15px}
+@media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-card.wide{grid-column:auto}.comparison-table{font-size:.72rem}.comparison-table th,.comparison-table td{padding:.55rem .25rem}.heatmap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -842,6 +881,16 @@ body.authenticated #auth-screen { display:none !important; }
       </div>
       <div class="form-row">
         <div class="field">
+          <label>Assessment type</label>
+          <select id="m-type">
+            <option value="Topic test">Topic test</option>
+            <option value="Mock exam">Mock exam</option>
+            <option value="Assessment" selected>Assessment</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
           <label>Score</label>
           <input type="number" id="m-score" placeholder="47" min="0">
         </div>
@@ -890,6 +939,132 @@ function save() {
   if (window.syncGradeTrackerData) window.syncGradeTrackerData();
 }
 
+function includedTests(list=tests) { return list.filter(t => t.includeInAverage !== false); }
+function testDateValue(value) {
+  if (!value) return 0;
+  const parts=String(value).split('/');
+  if(parts.length===3) return new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0])).getTime();
+  const parsed=Date.parse(value); return Number.isFinite(parsed)?parsed:0;
+}
+function averageOf(list) {
+  if(!list.length) return null;
+  const total=list.reduce((n,t)=>n+Number(t.score||0),0);
+  const max=list.reduce((n,t)=>n+Number(t.max||0),0);
+  return max>0?Math.round(total/max*100):null;
+}
+function gradeThreshold(g) {
+  return ({'A*':90,'A':80,'B':70,'C':60,'D':50,'E':40,'U':0})[g] ?? 90;
+}
+function renderProgress() {
+  const el=document.getElementById('tab-progress'); if(!el) return;
+  const selected=subjects[0]?.id||'';
+  const options=subjects.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+  el.innerHTML=`
+    <div class="analytics-card wide">
+      <div class="analytics-heading">Grade progression</div>
+      <div class="analytics-sub">Follow your results over time. Each point represents a logged assessment, mock or topic test.</div>
+      <div class="analytics-controls">
+        <div class="field"><label>Subject</label><select id="progress-subject" onchange="drawProgressChart()">${options}</select></div>
+        <div class="field"><label>Assessment type</label><select id="progress-type" onchange="drawProgressChart()"><option value="all">All assessments</option><option>Mock exam</option><option>Topic test</option><option>Assessment</option></select></div>
+      </div>
+      <div id="progress-chart" class="progress-chart"></div>
+      <div class="chart-legend"><span><i class="chart-dot" style="background:#4a7fb5"></i> Assessment result (%)</span><span>Hover/tap a point for its details.</span></div>
+    </div>`;
+  const select=document.getElementById('progress-subject'); if(selected) select.value=selected;
+  drawProgressChart();
+}
+function drawProgressChart() {
+  const host=document.getElementById('progress-chart'); if(!host)return;
+  const subId=document.getElementById('progress-subject')?.value;
+  const type=document.getElementById('progress-type')?.value||'all';
+  const sub=subjectById(subId);
+  const data=tests.filter(t=>t.subject===subId&&(type==='all'||(t.type||'Assessment')===type))
+    .slice().sort((a,b)=>testDateValue(a.date)-testDateValue(b.date)||Number(a.id)-Number(b.id));
+  if(!data.length){host.innerHTML='<div class="chart-empty">No assessments for this selection yet. Log a test to start building your graph.</div>';return;}
+  const W=760,H=270,L=48,R=20,T=18,B=48,innerW=W-L-R,innerH=H-T-B;
+  const x=i=>data.length===1?L+innerW/2:L+i*innerW/(data.length-1);
+  const y=v=>T+(100-Math.max(0,Math.min(100,v)))*innerH/100;
+  const ticks=[0,25,50,75,100];
+  const grid=ticks.map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="var(--border)" stroke-dasharray="3 4"/><text x="${L-10}" y="${y(v)+4}" fill="var(--muted)" font-size="11" text-anchor="end">${v}%</text>`).join('');
+  const pts=data.map((t,i)=>({x:x(i),y:y(pct(t.score,t.max)),p:pct(t.score,t.max),t}));
+  const path=pts.map((p,i)=>(i?'L':'M')+`${p.x},${p.y}`).join(' ');
+  const line=`<path d="${path}" fill="none" stroke="${sub?.color||'#4a7fb5'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dots=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="5" fill="${sub?.color||'#4a7fb5'}" stroke="var(--surface)" stroke-width="2"><title>${p.t.date} · ${p.t.topic} · ${p.p}% · ${p.t.type||'Assessment'}</title></circle>`).join('');
+  const labels=pts.map((p,i)=>data.length<=8||i===0||i===data.length-1?`<text x="${p.x}" y="${H-20}" fill="var(--muted)" font-size="10" text-anchor="middle">${String(p.t.date).slice(0,5)}</text>`:'').join('');
+  const detail=pts.map((p,i)=>`<div style="display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--surface2);font-size:.75rem"><span><strong>${p.t.topic}</strong><br><span style="color:var(--muted)">${p.t.date} · ${p.t.type||'Assessment'}</span></span><strong>${p.p}%</strong></div>`).join('');
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Assessment percentage progression chart">${grid}${line}${dots}${labels}</svg><div style="margin-top:.7rem;max-height:210px;overflow:auto">${detail}</div>`;
+}
+function renderInsights() {
+  const el=document.getElementById('tab-insights'); if(!el)return;
+  const included=includedTests();
+  const weighted=averageOf(included);
+  const unweighted=included.length?Math.round(included.reduce((a,t)=>a+pct(t.score,t.max),0)/included.length):null;
+  const comparison=subjects.map(sub=>{
+    const list=included.filter(t=>t.subject===sub.id).slice().sort((a,b)=>testDateValue(a.date)-testDateValue(b.date));
+    const avg=averageOf(list);
+    let change=null;
+    if(list.length>=2){const half=Math.max(1,Math.floor(list.length/2));const earlier=averageOf(list.slice(0,half));const later=averageOf(list.slice(half));if(earlier!==null&&later!==null)change=later-earlier;}
+    return {sub,list,avg,change};
+  });
+  const rows=comparison.map(c=>`<tr><td class="comparison-subject">${c.sub.name}</td><td>${c.avg===null?'—':c.avg+'%'}</td><td>${c.avg===null?'—':grade(c.avg)}</td><td class="${c.change===null?'':c.change>=0?'metric-up':'metric-down'}">${c.change===null?'—':(c.change>0?'+':'')+c.change+' pts'}</td><td>${c.list.length}</td></tr>`).join('');
+  const subjectOptions=subjects.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+  el.innerHTML=`
+    <div class="analytics-grid">
+      <section class="analytics-card">
+        <div class="analytics-heading">Subject comparison</div>
+        <div class="analytics-sub">Average percentages, estimated grades and change between the earlier and more recent halves of your results.</div>
+        <div style="overflow-x:auto"><table class="comparison-table"><thead><tr><th>Subject</th><th>Average</th><th>Grade*</th><th>Change</th><th>Tests</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Add subjects to begin.</td></tr>'}</tbody></table></div>
+        <div class="analytics-sub" style="margin: .8rem 0 0">*Grade estimate uses the tracker’s percentage bands. Change is measured in percentage points, not a predicted exam grade.</div>
+      </section>
+      <section class="analytics-card">
+        <div class="analytics-heading">Overall academic average</div>
+        <div class="analytics-sub">Calculated from assessments currently included in your averages.</div>
+        <div class="stats-overview" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">
+          <div class="stat-card"><div class="stat-label">Weighted</div><div class="stat-value">${weighted===null?'—':weighted+'%'}</div><div class="stat-sub">Total marks ÷ total available</div></div>
+          <div class="stat-card"><div class="stat-label">Unweighted</div><div class="stat-value">${unweighted===null?'—':unweighted+'%'}</div><div class="stat-sub">Mean of test percentages</div></div>
+        </div>
+        <div class="analytics-sub" style="margin:1rem 0 0">${included.length} of ${tests.length} assessments included. Untick a result in Test log to exclude it.</div>
+      </section>
+      <section class="analytics-card wide">
+        <div class="analytics-heading">Target grade calculator</div>
+        <div class="analytics-sub">Choose a subject and target grade. The calculator estimates the score needed on your next assessment, using your current average and the marks available so far.</div>
+        <div class="analytics-controls">
+          <div class="field"><label>Subject</label><select id="target-subject" onchange="updateTargetCalculator()">${subjectOptions}</select></div>
+          <div class="field"><label>Target grade</label><select id="target-grade" onchange="updateTargetCalculator()"><option>A*</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+          <div class="field"><label>Next assessment out of</label><input id="target-max" type="number" min="1" step="1" value="60" oninput="updateTargetCalculator()"></div>
+          <div class="field"><label>Current average (%)</label><input id="target-current" type="number" min="0" max="100" step="0.1" oninput="updateTargetCalculator()"></div>
+        </div>
+        <div id="target-calculation" class="target-result"></div>
+      </section>
+    </div>`;
+  updateTargetCalculator();
+}
+function updateTargetCalculator(){
+  const subId=document.getElementById('target-subject')?.value;
+  const target=document.getElementById('target-grade')?.value||'A*';
+  const maxNext=Number(document.getElementById('target-max')?.value);
+  const result=document.getElementById('target-calculation');if(!result)return;
+  const list=includedTests().filter(t=>t.subject===subId);
+  const current=averageOf(list);
+  const currentInput=document.getElementById('target-current');
+  if(currentInput&&document.activeElement!==currentInput)currentInput.value=current===null?'':current;
+  const shownCurrent=Number(currentInput?.value);
+  const totalMax=list.reduce((a,t)=>a+Number(t.max||0),0);
+  if(!Number.isFinite(maxNext)||maxNext<=0||!Number.isFinite(shownCurrent)||shownCurrent<0||shownCurrent>100){
+    result.innerHTML='<small>Enter a valid current average and the marks available in your next assessment.</small>';return;
+  }
+  const requiredPct=gradeThreshold(target);
+  const requiredMarks=(requiredPct*(totalMax+maxNext)/100)-(shownCurrent*totalMax/100);
+  const needed=Math.ceil(requiredMarks-1e-9);
+  if(totalMax===0){
+    result.innerHTML=`<small>No previous results are included for this subject. To reach ${target}, aim for at least:</small><strong>${Math.ceil(requiredPct*maxNext/100)} / ${maxNext}</strong><small>That is ${requiredPct}% in the next assessment.</small>`;return;
+  }
+  if(needed>maxNext)result.innerHTML=`<small>With the current average of ${shownCurrent}% across ${totalMax} available marks, this single assessment cannot bring the combined average to ${target} (${requiredPct}%).</small><strong>More assessments will be needed</strong><small>Keep recording results; the target may become reachable over several assessments.</small>`;
+  else if(needed<=0)result.innerHTML=`<small>Your current average is already at or above the ${target} threshold.</small><strong>0 / ${maxNext} required</strong><small>You are currently on track for this target.</small>`;
+  else result.innerHTML=`<small>To reach an overall ${target} average (${requiredPct}%), aim for at least:</small><strong>${needed} / ${maxNext} marks</strong><small>That is ${Math.ceil(needed/maxNext*100)}% in your next assessment, assuming all marks are weighted equally.</small>`;
+}
+
+
 // ──────────────────────────────────────────────
 // HELPERS
 // ──────────────────────────────────────────────
@@ -934,7 +1109,7 @@ function subjectById(id) { return subjects.find(s => s.id === id); }
 
 function getTopicStats() {
   const map = {};
-  for (const t of tests) {
+  for (const t of includedTests()) {
     const key = t.subject + '::' + t.topic.toLowerCase().trim();
     if (!map[key]) map[key] = { subject: t.subject, topic: t.topic, total: 0, max: 0, count: 0, scores: [] };
     map[key].total += t.score;
@@ -959,7 +1134,7 @@ function trendDir(scores) {
 }
 
 function getSubjectStats(subId) {
-  const subTests = tests.filter(t => t.subject === subId);
+  const subTests = includedTests().filter(t => t.subject === subId);
   if (!subTests.length) return null;
   const total = subTests.reduce((a,t) => a + t.score, 0);
   const maxTotal = subTests.reduce((a,t) => a + t.max, 0);
@@ -976,9 +1151,9 @@ function globalStats() {
   const total = tests.reduce((a,t) => a + t.score, 0);
   const max = tests.reduce((a,t) => a + t.max, 0);
   const p = pct(total, max);
-  const best = Math.max(...tests.map(t => pct(t.score, t.max)));
+  const best = Math.max(...counted.map(t => pct(t.score, t.max)));
   const streak = calcStreak();
-  return { p, total, max, count: tests.length, best, streak };
+  return { p, total, max, count: counted.length, best, streak };
 }
 
 function calcStreak() {
@@ -1015,15 +1190,21 @@ function render() {
   mc.innerHTML = `
     <div class="tab-bar">
       <div class="tab ${activeTab==='overview'?'active':''}" onclick="switchTab('overview')">Overview</div>
+      <div class="tab ${activeTab==='progress'?'active':''}" onclick="switchTab('progress')">Progress</div>
+      <div class="tab ${activeTab==='insights'?'active':''}" onclick="switchTab('insights')">Insights</div>
       <div class="tab ${activeTab==='topics'?'active':''}" onclick="switchTab('topics')">Topics</div>
       <div class="tab ${activeTab==='log'?'active':''}" onclick="switchTab('log')">Test log</div>
     </div>
     <div class="tab-content ${activeTab==='overview'?'active':''}" id="tab-overview"></div>
+    <div class="tab-content ${activeTab==='progress'?'active':''}" id="tab-progress"></div>
+    <div class="tab-content ${activeTab==='insights'?'active':''}" id="tab-insights"></div>
     <div class="tab-content ${activeTab==='topics'?'active':''}" id="tab-topics"></div>
     <div class="tab-content ${activeTab==='log'?'active':''}" id="tab-log"></div>
   `;
 
   renderOverview();
+  renderProgress();
+  renderInsights();
   renderTopics();
   renderLog();
 }
@@ -1156,6 +1337,19 @@ function renderTopics() {
     el.innerHTML = `<div class="panel"><div class="empty-msg"><strong>No data yet</strong>Log some tests first.</div></div>`;
     return;
   }
+  const heatTiles=topics.map(t=>{
+    const cls=t.pct>=75?'heat-strong':t.pct>=50?'heat-mid':'heat-low';
+    const sub=subjectById(t.subject);
+    return `<button class="heat-tile ${cls}" onclick="quickAddFromTopic('${t.subject}','${t.topic.replace(/'/g,"\\'")}')" title="Add another result for this topic">
+      <strong>${sub?.name||'Subject'} · ${t.topic}</strong><span>${t.pct}%</span><small>${t.count} assessment${t.count===1?'':'s'} · ${grade(t.pct)}</small>
+    </button>`;
+  }).join('');
+  el.innerHTML=`<div class="analytics-card wide" style="margin-bottom:1rem">
+    <div class="analytics-heading">Performance heatmap</div>
+    <div class="analytics-sub">A quick view of topic strengths based on included results. Select a tile to log another result for that topic.</div>
+    <div class="chart-legend" style="margin:0 0 .9rem"><span><i class="chart-dot" style="background:#4d9564"></i> Strong · 75%+</span><span><i class="chart-dot" style="background:#d4a638"></i> Developing · 50–74%</span><span><i class="chart-dot" style="background:#c65c55"></i> Needs attention · below 50%</span></div>
+    <div class="heatmap-grid">${heatTiles}</div>
+  </div>`;
 
   const bySubject = {};
   for (const s of subjects) bySubject[s.id] = topics.filter(t => t.subject === s.id);
@@ -1215,7 +1409,9 @@ function renderLog() {
         <td><span class="pill" style="background:${hexToRgba(sub.color,0.12)};color:${sub.color}">${sub.name}</span></td>
         <td style="color:var(--text)">${t.topic}</td>
         <td>${t.score}/${t.max}</td>
+        <td><span class="pill" style="background:var(--surface2);color:var(--dim)">${t.type||'Assessment'}</span></td>
         <td class="${pctClass(p)}" style="font-weight:600">${p}%</td>
+        <td><label class="include-toggle" title="Include this assessment in averages"><input type="checkbox" ${t.includeInAverage===false?'':'checked'} onchange="toggleAssessmentInAverage(${t.id},this.checked)"> Include</label></td>
         <td><span class="grade-badge" style="background:${hexToRgba(gradeColor(p),0.12)};color:${gradeColor(p)}">${grade(p)}</span></td>
         <td><button class="del-btn" onclick="deleteTest(${t.id})">delete</button></td>
       </tr>`;
@@ -1224,14 +1420,21 @@ function renderLog() {
   el.innerHTML = `
     <div class="panel">
       <div class="panel-title">All tests</div>
+      <div class="panel-sub">Untick Include to exclude an assessment from subject and overall averages. Its result remains in your history and progression graph.</div>
       <div class="panel-sub">${tests.length} test${tests.length>1?'s':''} logged</div>
       <table class="log-table">
         <thead><tr>
-          <th>Date</th><th>Subject</th><th>Topic</th><th>Score</th><th>%</th><th>Grade</th><th></th>
+          <th>Date</th><th>Subject</th><th>Topic</th><th>Score</th><th>Type</th><th>%</th><th>Average</th><th>Grade</th><th></th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
+}
+
+
+function toggleAssessmentInAverage(id,checked){
+  const test=tests.find(t=>String(t.id)===String(id));if(!test)return;
+  test.includeInAverage=checked;save();render();
 }
 
 // ──────────────────────────────────────────────
@@ -1291,6 +1494,7 @@ function openAddTest() {
   const sel = document.getElementById('m-subject');
   sel.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   document.getElementById('m-topic').value = '';
+  document.getElementById('m-type').value = 'Assessment';
   document.getElementById('m-score').value = '';
   document.getElementById('m-max').value = '';
   document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
@@ -1334,7 +1538,8 @@ function submitTest() {
     ? new Date(dateVal).toLocaleDateString('en-GB')
     : new Date().toLocaleDateString('en-GB');
 
-  tests.push({ id: Date.now(), subject, topic, score, max, date: dateStr });
+  const type = document.getElementById('m-type')?.value || 'Assessment';
+  tests.push({ id: Date.now(), subject, topic, score, max, date: dateStr, type, includeInAverage: true });
   const key = subject + '::' + topic.toLowerCase().trim();
 
 if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
