@@ -747,7 +747,7 @@ body.authenticated #auth-screen { display:none !important; }
 @media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-card.wide{grid-column:auto}.comparison-table{font-size:.72rem}.comparison-table th,.comparison-table td{padding:.55rem .25rem}.heatmap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
-:root.dark-mode{--bg:#171916;--surface:#222520;--surface2:#2c3029;--border:#3c4239;--text:#f0eee7;--dim:#c1bfb5;--muted:#96988e;--accent:#e9e4d8;--good:#79bd91;--warn:#e2ad62;--danger:#e27e75}
+body.dark-mode{--bg:#171916;--surface:#222520;--surface2:#2c3029;--border:#3c4239;--text:#f0eee7;--dim:#c1bfb5;--muted:#96988e;--accent:#e9e4d8;--good:#79bd91;--warn:#e2ad62;--danger:#e27e75}
 body.dark-mode{background:var(--bg);color:var(--text)}
 .study-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}.study-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.2rem;box-shadow:var(--shadow);min-width:0}.study-wide{grid-column:1/-1}.study-title{font:1.25rem 'Instrument Serif',serif;margin-bottom:.3rem}.study-sub{font-size:.75rem;color:var(--muted);line-height:1.55;margin-bottom:1rem}.study-form{display:flex;flex-wrap:wrap;gap:.65rem;align-items:end;margin:.7rem 0}.study-form .field{flex:1;min-width:130px}.study-form input,.study-form select{width:100%;padding:.65rem .75rem;border:1px solid var(--border);border-radius:7px;background:var(--surface2);color:var(--text);font:inherit;font-size:.82rem}.study-list{display:grid;gap:.55rem}.study-row{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.75rem;background:var(--surface2);border-radius:8px;font-size:.8rem}.study-row small{display:block;color:var(--muted);margin-top:.18rem}.study-chip{display:inline-block;padding:.25rem .55rem;border-radius:100px;background:var(--surface2);font-size:.68rem;color:var(--dim);margin:.15rem}.study-actions{display:flex;gap:.45rem;flex-wrap:wrap}.study-link{color:var(--text);text-decoration:underline;font-size:.8rem}.timer-face{font:clamp(3rem,9vw,5rem) 'Instrument Serif',serif;text-align:center;margin:1rem 0}.progress-track{height:7px;border-radius:10px;background:var(--surface2);overflow:hidden;margin-top:.4rem}.progress-track span{display:block;height:100%;background:var(--good);border-radius:10px}
 @media(max-width:700px){.study-grid{grid-template-columns:1fr}.study-wide{grid-column:auto}.tab-bar{overflow-x:auto}.tab{white-space:nowrap;padding:.65rem .8rem}}
@@ -1517,6 +1517,7 @@ function openAddTest() {
   const sel = document.getElementById('m-subject');
   sel.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   document.getElementById('m-topic').value = '';
+  if(document.getElementById('m-notes')) document.getElementById('m-notes').value = '';
   document.getElementById('m-type').value = 'Assessment';
   document.getElementById('m-score').value = '';
   document.getElementById('m-max').value = '';
