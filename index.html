@@ -901,6 +901,8 @@ body.theme-dark .sidebar-signout { background:rgba(192,57,43,.12); }
   <nav class="dashboard-nav">
     <div class="nav-brand">Grade Tracker <em>beta</em></div>
     <div class="nav-actions">
+      <span id="account-label" hidden></span>
+      <button id="logout-button" type="button" hidden></button>
       <button class="btn btn-primary btn-sm nav-log-button" onclick="openAddTest()" type="button">＋ Log test</button>
       <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Open account and settings" aria-expanded="false" onclick="toggleSidebar()">
         <span></span><span></span><span></span>
