@@ -153,6 +153,7 @@
     if (error) throw error;
     window.setGradeTrackerData(data?.data || {subjects:[],tests:[],topicMeta:{}});
     currentUserId = userId;
+    document.body.classList.remove("auth-open");
     document.body.classList.add("authenticated");
   }
 
@@ -189,6 +190,7 @@
 
       sb.auth.onAuthStateChange((event,session) => {
         if (event === "PASSWORD_RECOVERY") {
+          document.body.classList.add("auth-open");
           setResetMode();
           return;
         }
