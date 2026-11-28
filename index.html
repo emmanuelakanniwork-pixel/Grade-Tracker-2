@@ -1925,6 +1925,31 @@ render();
     var delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
     if(delta){bar.scrollLeft+=delta;e.preventDefault();}
   },{passive:false});
+  // Auto-scroll the navigation island while the pointer rests near either edge.
+  var edgeBar=null,edgeSpeed=0,edgeFrame=0;
+  function stopEdgeScroll(){edgeBar=null;edgeSpeed=0;if(edgeFrame){cancelAnimationFrame(edgeFrame);edgeFrame=0;}}
+  function edgeScrollFrame(){
+    if(!edgeBar||!edgeSpeed||!edgeBar.isConnected){stopEdgeScroll();return;}
+    edgeBar.scrollLeft+=edgeSpeed;
+    if((edgeBar.scrollLeft<=0&&edgeSpeed<0)||(edgeBar.scrollLeft+edgeBar.clientWidth>=edgeBar.scrollWidth-1&&edgeSpeed>0)){stopEdgeScroll();return;}
+    edgeFrame=requestAnimationFrame(edgeScrollFrame);
+  }
+  document.addEventListener('pointermove',function(e){
+    var bar=e.target.closest&&e.target.closest('.tab-bar');
+    if(!bar||bar.scrollWidth<=bar.clientWidth){stopEdgeScroll();return;}
+    var rect=bar.getBoundingClientRect(),edge=48,x=e.clientX-rect.left;
+    var speed=0;
+    if(x<edge)speed=-Math.ceil((edge-x)/edge*11);
+    else if(x>rect.width-edge)speed=Math.ceil((x-(rect.width-edge))/edge*11);
+    if(!speed){stopEdgeScroll();return;}
+    edgeBar=bar;edgeSpeed=speed;
+    if(!edgeFrame)edgeFrame=requestAnimationFrame(edgeScrollFrame);
+  });
+  document.addEventListener('pointerout',function(e){
+    var from=e.target.closest&&e.target.closest('.tab-bar');
+    var to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.tab-bar');
+    if(from&&from!==to)stopEdgeScroll();
+  });
   document.addEventListener('keydown',function(e){
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
     var bar=e.target.closest&&e.target.closest('.tab-bar');
