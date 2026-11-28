@@ -1215,6 +1215,7 @@ function render() {
       <div class="tab ${activeTab==='goals'?'active':''}" onclick="switchTab('goals')">Goals & reports</div>
       <div class="tab ${activeTab==='boundaries'?'active':''}" onclick="switchTab('boundaries')">Grade boundaries</div>
       <div class="tab ${activeTab==='tools'?'active':''}" onclick="switchTab('tools')">Study tools</div>
+      <div class="tab ${activeTab==='papers'?'active':''}" onclick="switchTab('papers')">Past papers</div>
     </div>
     <div class="tab-content ${activeTab==='overview'?'active':''}" id="tab-overview"></div>
     <div class="tab-content ${activeTab==='progress'?'active':''}" id="tab-progress"></div>
@@ -1226,6 +1227,7 @@ function render() {
     <div class="tab-content ${activeTab==='goals'?'active':''}" id="tab-goals"></div>
     <div class="tab-content ${activeTab==='boundaries'?'active':''}" id="tab-boundaries"></div>
     <div class="tab-content ${activeTab==='tools'?'active':''}" id="tab-tools"></div>
+    <div class="tab-content ${activeTab==='papers'?'active':''}" id="tab-papers"></div>
   `;
 
   renderOverview();
@@ -1652,6 +1654,7 @@ window.getGradeTrackerData = function() {
 render();
 </script>
 <script src="study-hub.js"></script>
+<script src="past-paper-tracker.js"></script>
 <script src="auth.js"></script>
 
 <script>
