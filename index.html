@@ -1147,9 +1147,10 @@ function getSubjectStats(subId) {
 }
 
 function globalStats() {
-  if (!tests.length) return null;
-  const total = tests.reduce((a,t) => a + t.score, 0);
-  const max = tests.reduce((a,t) => a + t.max, 0);
+  const counted = includedTests();
+  if (!counted.length) return null;
+  const total = counted.reduce((a,t) => a + t.score, 0);
+  const max = counted.reduce((a,t) => a + t.max, 0);
   const p = pct(total, max);
   const best = Math.max(...counted.map(t => pct(t.score, t.max)));
   const streak = calcStreak();
@@ -1354,7 +1355,7 @@ function renderTopics() {
   const bySubject = {};
   for (const s of subjects) bySubject[s.id] = topics.filter(t => t.subject === s.id);
 
-  el.innerHTML = subjects.map(s => {
+  el.innerHTML += subjects.map(s => {
     const st = bySubject[s.id] || [];
     if (!st.length) return '';
     const sorted = [...st].sort((a,b) => a.pct - b.pct);
