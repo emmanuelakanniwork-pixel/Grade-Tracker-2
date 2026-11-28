@@ -643,6 +643,70 @@ body.authenticated #auth-screen { display:none !important; }
  .home-bottom { padding:2rem 1.3rem; flex-direction:column; align-items:flex-start; }
 }
 
+
+/* MOTION & MICRO-INTERACTIONS */
+#home-screen { position:relative; isolation:isolate; overflow:hidden; }
+#home-screen::before {
+  content:""; position:absolute; z-index:-1; width:620px; height:620px;
+  top:80px; right:-230px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, rgba(184,160,126,.24) 0%, rgba(184,160,126,.08) 42%, transparent 70%);
+  filter:blur(10px); animation:homeGlow 13s ease-in-out infinite alternate;
+}
+#home-screen::after {
+  content:""; position:absolute; z-index:-1; width:420px; height:420px;
+  top:520px; left:-250px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, rgba(123,146,126,.15), transparent 70%);
+  animation:homeGlow 16s ease-in-out infinite alternate-reverse;
+}
+@keyframes homeGlow { from { transform:translate3d(0,-18px,0) scale(.94); } to { transform:translate3d(-24px,28px,0) scale(1.08); } }
+.home-nav { animation:fadeDown .7s ease both; }
+.home-hero > div:first-child > * { opacity:0; animation:riseIn .75s cubic-bezier(.2,.7,.2,1) forwards; }
+.home-hero > div:first-child .home-kicker { animation-delay:.08s; }
+.home-hero > div:first-child h1 { animation-delay:.18s; }
+.home-hero > div:first-child .home-lede { animation-delay:.3s; }
+.home-hero > div:first-child .home-cta-row { animation-delay:.42s; }
+.home-hero > div:first-child .home-note { animation-delay:.52s; }
+.home-preview { opacity:0; animation:previewEnter .95s .25s cubic-bezier(.2,.7,.2,1) forwards, previewFloat 7s 1.2s ease-in-out infinite; }
+@keyframes fadeDown { from { opacity:0; transform:translateY(-12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes riseIn { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:translateY(0); } }
+@keyframes previewEnter { from { opacity:0; transform:translateY(28px) rotate(0); } to { opacity:1; transform:translateY(0) rotate(1.5deg); } }
+@keyframes previewFloat { 0%,100% { transform:translateY(0) rotate(1.5deg); } 50% { transform:translateY(-9px) rotate(.6deg); } }
+.home-preview { transition:box-shadow .35s ease, border-color .35s ease; }
+.home-preview:hover { box-shadow:0 30px 75px rgba(40,32,20,.16); border-color:#c9bba7; }
+.preview-track i { width:0 !important; transition:width 1.15s cubic-bezier(.2,.7,.2,1); }
+.preview-track i.bar-visible { width:var(--bar-width) !important; }
+.home-feature, .home-eyebrow, .home-features h2 {
+  opacity:0; transform:translateY(22px);
+  transition:opacity .65s ease, transform .65s cubic-bezier(.2,.7,.2,1), box-shadow .25s ease, border-color .25s ease;
+}
+.home-feature.revealed, .home-eyebrow.revealed, .home-features h2.revealed { opacity:1; transform:translateY(0); }
+.home-feature:hover { transform:translateY(-5px); box-shadow:0 14px 30px rgba(40,32,20,.08); border-color:#cfc5b6; }
+.home-feature:nth-child(2) { transition-delay:.08s; }
+.home-feature:nth-child(3) { transition-delay:.16s; }
+.btn { transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 7px 16px rgba(26,24,20,.12); }
+.btn:active { transform:translateY(0) scale(.98); box-shadow:none; }
+.btn-primary:hover { opacity:1; background:#39352e; }
+.btn-ghost:hover { background:var(--surface2); }
+.stat-card, .subject-card, .panel, .add-panel {
+  transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.stat-card:hover, .subject-card:hover, .panel:hover, .add-panel:hover {
+  transform:translateY(-3px); box-shadow:0 12px 28px rgba(0,0,0,.075); border-color:#cfc8ba;
+}
+.stat-card, .subject-card, .panel, .add-panel { animation:dashboardEnter .55s both; }
+.stat-card:nth-child(2) { animation-delay:.06s; }
+.stat-card:nth-child(3) { animation-delay:.12s; }
+.stat-card:nth-child(4) { animation-delay:.18s; }
+@keyframes dashboardEnter { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.sc-bar-fill, .trend-bar-fill { width:0 !important; }
+.sc-bar-fill.bar-visible, .trend-bar-fill.bar-visible { width:var(--bar-width) !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+  .home-hero > div:first-child > *, .home-preview, .home-feature, .home-eyebrow, .home-features h2 { opacity:1 !important; transform:none !important; }
+  .preview-track i, .sc-bar-fill, .trend-bar-fill { width:var(--bar-width) !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1354,5 +1418,82 @@ window.getGradeTrackerData = function() {
 render();
 </script>
 <script src="auth.js"></script>
+
+<script>
+(function () {
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function revealHome() {
+    var home = document.getElementById('home-screen');
+    if (!home) return;
+    var revealItems = home.querySelectorAll('.home-eyebrow, .home-features h2, .home-feature');
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      revealItems.forEach(function (el) { el.classList.add('revealed'); });
+    } else {
+      var revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealItems.forEach(function (el) { revealObserver.observe(el); });
+    }
+    home.querySelectorAll('.preview-track i').forEach(function (bar) {
+      var width = bar.style.width || '0%';
+      bar.style.setProperty('--bar-width', width);
+      if (reduceMotion) bar.classList.add('bar-visible');
+      else requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add('bar-visible'); }); });
+    });
+  }
+  function animateDashboard() {
+    var root = document.getElementById('main-content');
+    if (!root) return;
+    root.querySelectorAll('.sc-bar-fill, .trend-bar-fill').forEach(function (bar) {
+      var width = bar.style.width || '0%';
+      bar.style.setProperty('--bar-width', width);
+      if (reduceMotion) bar.classList.add('bar-visible');
+      else requestAnimationFrame(function () { requestAnimationFrame(function () { bar.classList.add('bar-visible'); }); });
+    });
+    if (!reduceMotion) {
+      root.querySelectorAll('.stat-value').forEach(function (el) {
+        if (el.dataset.counted === 'yes') return;
+        var original = el.textContent.trim();
+        var match = original.match(/^(-?\d+(?:\.\d+)?)(.*)$/);
+        if (!match) return;
+        var target = Number(match[1]);
+        var suffix = match[2];
+        if (!isFinite(target)) return;
+        el.dataset.counted = 'yes';
+        var start = performance.now();
+        var duration = 850;
+        function tick(now) {
+          var progress = Math.min((now - start) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var value = target * eased;
+          var shown = Number.isInteger(target) ? Math.round(value) : (Math.round(value * 10) / 10);
+          el.textContent = shown + suffix;
+          if (progress < 1) requestAnimationFrame(tick);
+          else el.textContent = original;
+        }
+        el.textContent = '0' + suffix;
+        requestAnimationFrame(tick);
+      });
+    }
+  }
+  function start() {
+    revealHome();
+    animateDashboard();
+    var root = document.getElementById('main-content');
+    if (root && 'MutationObserver' in window) {
+      var observer = new MutationObserver(function () { animateDashboard(); });
+      observer.observe(root, { childList:true, subtree:true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+
 </body>
 </html>
