@@ -896,6 +896,12 @@ body.dark-mode{background:var(--bg);color:var(--text)}
       </div>
       <div class="form-row">
         <div class="field">
+          <label>Assessment notes (optional)</label>
+          <input type="text" id="m-notes" placeholder="What went well? What should I revisit?" maxlength="240">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
           <label>Score</label>
           <input type="number" id="m-score" placeholder="47" min="0">
         </div>
@@ -1424,7 +1430,7 @@ function renderLog() {
       <tr>
         <td>${t.date}</td>
         <td><span class="pill" style="background:${hexToRgba(sub.color,0.12)};color:${sub.color}">${sub.name}</span></td>
-        <td style="color:var(--text)">${t.topic}</td>
+        <td style="color:var(--text)">${t.topic}${t.notes?'<div style="font-size:.68rem;color:var(--muted);margin-top:.2rem">'+String(t.notes).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>":""}<div><button class="del-btn" onclick="editTestNote(${t.id})">edit note</button></div></td>
         <td>${t.score}/${t.max}</td>
         <td><span class="pill" style="background:var(--surface2);color:var(--dim)">${t.type||'Assessment'}</span></td>
         <td class="${pctClass(p)}" style="font-weight:600">${p}%</td>
@@ -1556,7 +1562,8 @@ function submitTest() {
     : new Date().toLocaleDateString('en-GB');
 
   const type = document.getElementById('m-type')?.value || 'Assessment';
-  tests.push({ id: Date.now(), subject, topic, score, max, date: dateStr, type, includeInAverage: true });
+  const notes = document.getElementById('m-notes')?.value.trim() || '';
+  tests.push({ id: Date.now(), subject, topic, score, max, date: dateStr, type, notes, includeInAverage: true });
   const key = subject + '::' + topic.toLowerCase().trim();
 
 if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
@@ -1572,6 +1579,7 @@ document.getElementById('add-overlay').classList.add('open');
 
 // clear inputs for next entry
 document.getElementById('m-topic').value = '';
+if(document.getElementById('m-notes')) document.getElementById('m-notes').value = '';
 document.getElementById('m-score').value = '';
 document.getElementById('m-max').value = '';
 document.getElementById('live-pct-preview').textContent = '';
