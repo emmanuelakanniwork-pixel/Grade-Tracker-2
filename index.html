@@ -761,6 +761,64 @@ body.dark-mode{background:var(--bg);color:var(--text)}
 .btn-danger { background:var(--danger);color:#fff;border:1px solid var(--danger); }
 .btn-danger:hover { filter:brightness(.92); }
 
+
+/* DASHBOARD NAVIGATION TILES */
+.dashboard-nav { height:68px; padding:0 2rem; background:rgba(255,255,255,.92); backdrop-filter:blur(14px); }
+.nav-actions { gap:.75rem; }
+.nav-log-button { box-shadow:0 5px 14px rgba(26,24,20,.12); }
+.tab-bar { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:.65rem; border:0; margin:0 0 1.65rem; padding:.25rem .1rem .55rem; }
+.tab { min-height:66px; display:flex; align-items:center; justify-content:center; text-align:center; padding:.8rem .7rem; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--dim); font-size:.78rem; font-weight:600; line-height:1.3; margin:0; box-shadow:0 2px 7px rgba(30,25,15,.035); transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s,border-color .2s,background .2s,color .2s; cursor:pointer; user-select:none; }
+.tab:hover { color:var(--text); border-color:#b9ad9a; transform:translateY(-3px); box-shadow:0 8px 18px rgba(30,25,15,.08); }
+.tab:active { transform:translateY(-1px) scale(.98); }
+.tab.active { color:#fff; background:var(--accent); border-color:var(--accent); box-shadow:0 7px 17px rgba(26,24,20,.16); transform:translateY(-2px); }
+@keyframes tabPop { 0%{transform:scale(.96) translateY(2px)} 65%{transform:scale(1.035) translateY(-3px)} 100%{transform:scale(1) translateY(-2px)} }
+.tab.active { animation:tabPop .28s ease-out; }
+.sidebar-toggle { width:42px;height:42px;border:1px solid var(--border);border-radius:11px;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:all .18s; }
+.sidebar-toggle:hover { border-color:var(--dim);transform:translateY(-2px);box-shadow:var(--shadow); }
+.sidebar-toggle span { width:17px;height:2px;background:var(--text);border-radius:2px; }
+.sidebar-scrim { position:fixed;inset:0;background:rgba(20,18,14,.34);backdrop-filter:blur(2px);z-index:80;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s; }
+.sidebar-scrim.open { opacity:1;visibility:visible; }
+.account-sidebar { position:fixed;z-index:81;right:0;top:0;height:100dvh;width:min(390px,92vw);background:var(--surface);border-left:1px solid var(--border);box-shadow:-18px 0 55px rgba(20,18,14,.13);padding:1.5rem;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1); }
+.account-sidebar.open { transform:translateX(0); }
+.sidebar-head { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.35rem; }
+.sidebar-eyebrow,.sidebar-section-label { display:block;color:var(--muted);font-size:.62rem;font-weight:700;letter-spacing:.13em; }
+.sidebar-head h2 { font:1.65rem 'Instrument Serif',serif;margin-top:.25rem; }
+.sidebar-close { width:34px;height:34px;border:1px solid var(--border);border-radius:9px;background:var(--surface2);font-size:1.4rem;color:var(--dim);cursor:pointer;line-height:1; }
+.sidebar-account { display:flex;align-items:center;gap:.8rem;padding:1rem;background:var(--surface2);border:1px solid var(--border);border-radius:13px;margin-bottom:1.55rem; }
+.account-avatar { width:42px;height:42px;flex-shrink:0;border-radius:12px;background:var(--accent);color:#fff;display:grid;place-items:center;font:1.15rem 'Instrument Serif',serif; }
+.sidebar-account-copy { display:flex;flex-direction:column;gap:.2rem;min-width:0;flex:1; }
+.sidebar-account-copy strong { font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.sidebar-account-copy span { color:var(--dim);font-size:.7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.account-status { width:8px;height:8px;border-radius:50%;background:#4d9564;box-shadow:0 0 0 3px rgba(77,149,100,.13); }
+.sidebar-group { margin-bottom:1.45rem; }
+.sidebar-section-label { margin:0 0 .55rem .15rem; }
+.sidebar-link { width:100%;display:flex;align-items:center;gap:.75rem;padding:.75rem .65rem;border:0;border-radius:10px;background:transparent;text-align:left;color:var(--text);cursor:pointer;font-family:inherit;transition:background .15s; }
+.sidebar-link:hover { background:var(--surface2); }
+.sidebar-link-icon { width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-size:1rem;color:var(--dim); }
+.sidebar-link>span:nth-child(2) { display:flex;flex-direction:column;gap:.2rem;flex:1; }
+.sidebar-link strong,.sidebar-setting strong { font-size:.79rem;font-weight:600; }
+.sidebar-link small,.sidebar-setting small { color:var(--muted);font-size:.67rem; }
+.sidebar-chevron { color:var(--muted);font-size:1.2rem; }
+.sidebar-anchor { text-decoration:none; }
+.sidebar-setting { display:flex;align-items:center;justify-content:space-between;padding:.8rem .65rem;border-radius:10px; }
+.sidebar-setting>span:first-child { display:flex;flex-direction:column;gap:.2rem; }
+.switch-control { position:relative;width:42px;height:24px;display:inline-block;flex-shrink:0; }
+.switch-control input { opacity:0;width:0;height:0; }
+.switch-track { position:absolute;inset:0;border-radius:20px;background:#cbc7bd;cursor:pointer;transition:.2s; }
+.switch-track:before { content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:.2s; }
+.switch-control input:checked + .switch-track { background:#4d765b; }
+.switch-control input:checked + .switch-track:before { transform:translateX(18px); }
+.sidebar-more { border-top:1px solid var(--border);padding-top:1.2rem; }
+.sidebar-footer { margin-top:auto;padding-top:1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.65rem; }
+.sidebar-signout { border:1px solid rgba(192,57,43,.2);background:rgba(192,57,43,.06);color:var(--danger);border-radius:9px;padding:.6rem .8rem;font:600 .75rem 'Instrument Sans',sans-serif;cursor:pointer; }
+.sidebar-signout span { margin-right:.3rem; }
+body.theme-dark { --bg:#171714;--surface:#22221e;--surface2:#2d2c26;--border:#414036;--text:#f1eee5;--dim:#c0bbae;--muted:#918c7e;--accent:#e8e2d5;--shadow:0 2px 8px rgba(0,0,0,.2),0 5px 18px rgba(0,0,0,.12); }
+body.theme-dark .btn-primary,body.theme-dark .tab.active { color:#211f19; }
+body.theme-dark .dashboard-nav { background:rgba(34,34,30,.93); }
+body.theme-dark .sidebar-signout { background:rgba(192,57,43,.12); }
+@media(max-width:700px) { .dashboard-nav{padding:0 1rem}.tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.tab{min-height:58px;font-size:.75rem}.account-sidebar{padding:1.2rem} }
+@media(prefers-reduced-motion:reduce) { .tab,.account-sidebar,.sidebar-scrim{transition:none!important}.tab.active{animation:none!important} }
+
 </style>
 </head>
 <body>
@@ -840,14 +898,50 @@ body.dark-mode{background:var(--bg);color:var(--text)}
 <div class="app">
 
   <!-- NAV -->
-  <nav>
+  <nav class="dashboard-nav">
     <div class="nav-brand">Grade Tracker <em>beta</em></div>
     <div class="nav-actions">
-      <span id="account-label"></span><button class="btn btn-ghost btn-sm" id="logout-button" type="button">Log out</button>
-      <button class="btn btn-ghost btn-sm" onclick="openSubjectManager()">⚙ Subjects</button>
-      <button class="btn btn-primary btn-sm" onclick="openAddTest()">+ Log test</button>
+      <button class="btn btn-primary btn-sm nav-log-button" onclick="openAddTest()" type="button">＋ Log test</button>
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Open account and settings" aria-expanded="false" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </nav>
+
+  <div class="sidebar-scrim" id="sidebar-scrim" onclick="closeSidebar()" aria-hidden="true"></div>
+  <aside class="account-sidebar" id="account-sidebar" aria-label="Account and settings" aria-hidden="true">
+    <div class="sidebar-head">
+      <div><span class="sidebar-eyebrow">YOUR WORKSPACE</span><h2>Account & settings</h2></div>
+      <button class="sidebar-close" type="button" onclick="closeSidebar()" aria-label="Close sidebar">×</button>
+    </div>
+    <section class="sidebar-account">
+      <div class="account-avatar" id="sidebar-avatar">GT</div>
+      <div class="sidebar-account-copy"><strong id="sidebar-account-name">Your account</strong><span id="sidebar-account-email">Signed in</span></div>
+      <span class="account-status" title="Account active"></span>
+    </section>
+    <div class="sidebar-group">
+      <span class="sidebar-section-label">QUICK ACTIONS</span>
+      <button class="sidebar-link" type="button" onclick="closeSidebar();openAddTest()"><span class="sidebar-link-icon">＋</span><span><strong>Log a result</strong><small>Add a new test or assessment</small></span><span class="sidebar-chevron">›</span></button>
+      <button class="sidebar-link" type="button" onclick="closeSidebar();openSubjectManager()"><span class="sidebar-link-icon">▦</span><span><strong>Manage subjects</strong><small>Add, remove or recolour subjects</small></span><span class="sidebar-chevron">›</span></button>
+    </div>
+    <div class="sidebar-group">
+      <span class="sidebar-section-label">PREFERENCES</span>
+      <div class="sidebar-setting">
+        <span><strong>Dark appearance</strong><small>Switch the dashboard theme</small></span>
+        <label class="switch-control"><input id="theme-toggle" type="checkbox" onchange="setDashboardTheme(this.checked)"><span class="switch-track"></span></label>
+      </div>
+      <button class="sidebar-link" type="button" onclick="showAccountInfo()"><span class="sidebar-link-icon">◎</span><span><strong>Account details</strong><small>View your signed-in account</small></span><span class="sidebar-chevron">›</span></button>
+    </div>
+    <div class="sidebar-group sidebar-more">
+      <span class="sidebar-section-label">MORE</span>
+      <a class="sidebar-link sidebar-anchor" href="https://www.physicsandmathstutor.com/" target="_blank" rel="noopener"><span class="sidebar-link-icon">↗</span><span><strong>Study resources</strong><small>Open Physics & Maths Tutor</small></span><span class="sidebar-chevron">›</span></a>
+      <button class="sidebar-link" type="button" onclick="exportGradeTrackerData()"><span class="sidebar-link-icon">↓</span><span><strong>Export my data</strong><small>Download a backup of your tracker</small></span><span class="sidebar-chevron">›</span></button>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sidebar-signout" id="sidebar-logout-button" type="button" onclick="document.getElementById('logout-button').click()"><span>↪</span> Sign out</button>
+      <span>Grade Tracker · Beta</span>
+    </div>
+  </aside>
 
   <div class="content" id="main-content">
     <!-- rendered by JS -->
@@ -1783,6 +1877,44 @@ render();
   accept.addEventListener("click",function(){var fn=action;close();if(fn)fn();});
   overlay.addEventListener("click",function(e){if(e.target===overlay)close();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&overlay.classList.contains("open"))close();});
+})();
+</script>
+
+
+<script>
+(function(){
+  var sidebar=document.getElementById('account-sidebar');
+  var scrim=document.getElementById('sidebar-scrim');
+  var toggle=document.getElementById('sidebar-toggle');
+  function syncAccount(){
+    var label=document.getElementById('account-label');
+    var value=(label&&label.textContent.trim())||'Signed in to Grade Tracker';
+    var email=document.getElementById('sidebar-account-email');
+    var name=document.getElementById('sidebar-account-name');
+    var avatar=document.getElementById('sidebar-avatar');
+    if(email)email.textContent=value;
+    if(name)name.textContent=value.includes('@')?value.split('@')[0]:'Your account';
+    if(avatar)avatar.textContent=value.includes('@')?value.slice(0,1).toUpperCase():'GT';
+  }
+  window.toggleSidebar=function(){var open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);scrim.classList.toggle('open',open);sidebar.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)syncAccount();};
+  window.closeSidebar=function(){sidebar.classList.remove('open');scrim.classList.remove('open');sidebar.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');document.body.style.overflow='';};
+  window.setDashboardTheme=function(dark){document.body.classList.toggle('theme-dark',dark);localStorage.setItem('gt_theme',dark?'dark':'light');};
+  var savedTheme=localStorage.getItem('gt_theme')==='dark';
+  document.body.classList.toggle('theme-dark',savedTheme);
+  var themeToggle=document.getElementById('theme-toggle');if(themeToggle)themeToggle.checked=savedTheme;
+  window.showAccountInfo=function(){syncAccount();var label=document.getElementById('sidebar-account-email');alert('Signed-in account: '+(label?label.textContent:'Grade Tracker account'));};
+  window.exportGradeTrackerData=function(){
+    var data=window.getGradeTrackerData?window.getGradeTrackerData():{};
+    var extras={};
+    ['gt_papers','gt_study_hub','gt_calendar','gt_goals'].forEach(function(k){var v=localStorage.getItem(k);if(v!==null)extras[k]=v;});
+    data.exportedAt=new Date().toISOString();data.localExtras=extras;
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='grade-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sidebar.classList.contains('open'))window.closeSidebar();});
+  var accountLabel=document.getElementById('account-label');
+  if(accountLabel&&'MutationObserver'in window)new MutationObserver(syncAccount).observe(accountLabel,{childList:true,subtree:true,characterData:true});
+  syncAccount();
 })();
 </script>
 
