@@ -7,11 +7,28 @@
   const googleButton = document.getElementById("google-auth-button");
   const forgotButton = document.getElementById("forgot-password-button");
   const logoutButton = document.getElementById("logout-button");
+  const homeLoginButton = document.getElementById("home-login-button");
+  const homeStartButton = document.getElementById("home-start-button");
+  const homeLoginSecondary = document.getElementById("home-login-secondary");
+  const authBackButton = document.getElementById("auth-back-button");
   const emailInput = document.getElementById("auth-email");
   const passwordInput = document.getElementById("auth-password");
   let isSignUp = false, resetMode = false, currentUserId = null, saveTimer = null, client = null;
 
   function message(text) { errorEl.textContent = text || ""; }
+  function showAuth() {
+    document.body.classList.add("auth-open");
+    message("");
+    emailInput.focus();
+  }
+  function showHome() {
+    document.body.classList.remove("auth-open");
+    message("");
+  }
+  [homeLoginButton, homeStartButton, homeLoginSecondary].forEach(button => {
+    if (button) button.addEventListener("click", showAuth);
+  });
+  if (authBackButton) authBackButton.addEventListener("click", showHome);
   function getClient() {
     if (client) return client;
     const url = window.GRADE_TRACKER_SUPABASE_URL, key = window.GRADE_TRACKER_SUPABASE_ANON_KEY;
@@ -164,6 +181,7 @@
       if (error) throw error;
 
       if (resetRequested) {
+        document.body.classList.add("auth-open");
         setResetMode();
       } else if (data.session) {
         await loadUserData(data.session.user.id);
@@ -176,7 +194,7 @@
         }
         if (event === "SIGNED_OUT" || !session) {
           currentUserId = null;
-          document.body.classList.remove("authenticated");
+          document.body.classList.remove("authenticated", "auth-open");
           return;
         }
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
