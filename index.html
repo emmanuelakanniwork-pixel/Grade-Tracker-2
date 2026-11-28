@@ -824,6 +824,121 @@ body.theme-dark .sidebar-signout { background:rgba(192,57,43,.12); }
 @media(max-width:700px) { .dashboard-nav{padding:0 1rem}.tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.tab{min-height:58px;font-size:.75rem}.account-sidebar{padding:1.2rem} }
 @media(prefers-reduced-motion:reduce) { .tab,.account-sidebar,.sidebar-scrim{transition:none!important}.tab.active{animation:none!important} }
 
+
+/* PREMIUM GRADE TRACKER VISUAL SYSTEM */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--accent:#8f80ff;--good:#54c7a2;--warn:#e7b76a;--danger:#ed827d;--shadow:0 12px 34px rgba(18,18,30,.08)}
+body.theme-dark,body.dark-mode{--bg:#101117;--surface:#191b25;--surface2:#222431;--border:#303342;--text:#f2f1fa;--dim:#b8b9ca;--muted:#85889e;--accent:#a397ff;--good:#67d5b0;--warn:#efc477;--danger:#f08b86;--shadow:0 16px 40px rgba(0,0,0,.22)}
+body.theme-dark,body.dark-mode{background:var(--bg);color:var(--text)}
+body.theme-dark .dashboard-nav,body.dark-mode .dashboard-nav{background:rgba(25,27,37,.92);border-color:var(--border);backdrop-filter:blur(18px)}
+body.theme-dark .panel,body.theme-dark .stat-card,body.theme-dark .add-panel,body.theme-dark .analytics-card,body.theme-dark .study-card,body.dark-mode .panel,body.dark-mode .stat-card,body.dark-mode .add-panel,body.dark-mode .analytics-card,body.dark-mode .study-card{background:linear-gradient(145deg,rgba(31,34,47,.98),rgba(25,27,37,.98));border-color:#343749;box-shadow:0 12px 32px rgba(0,0,0,.14)}
+body.theme-dark .tab-bar,body.dark-mode .tab-bar{background:rgba(27,29,40,.88);border-color:#343749;box-shadow:0 8px 30px rgba(0,0,0,.16)}
+body.theme-dark .tab,body.dark-mode .tab{color:#a7a9bd}
+body.theme-dark .tab.active,body.dark-mode .tab.active{background:linear-gradient(135deg,#a397ff,#7d72dc);color:#171624;box-shadow:0 5px 18px rgba(143,128,255,.25)}
+body.theme-dark .btn-primary,body.dark-mode .btn-primary{background:linear-gradient(135deg,#a397ff,#8276e8);color:#171624;border-color:transparent}
+body.theme-dark .btn-ghost,body.dark-mode .btn-ghost{border-color:#414457;color:#d1d1e1}
+body.theme-dark .btn-ghost:hover,body.dark-mode .btn-ghost:hover{background:#2a2d3e}
+body.theme-dark .account-sidebar,body.dark-mode .account-sidebar{background:#191b25;border-color:#343749}
+body.theme-dark .sidebar-link:hover,body.dark-mode .sidebar-link:hover{background:#292c3b}
+body.theme-dark .sidebar-link-icon,body.dark-mode .sidebar-link-icon{background:#222431;border-color:#383b4e}
+body.theme-dark .sidebar-account,body.dark-mode .sidebar-account{background:#222431;border-color:#383b4e}
+body.theme-dark .field input,body.theme-dark .field select,body.dark-mode .field input,body.dark-mode .field select{background:#222431;color:var(--text);border-color:#3b3e50}
+body.theme-dark .study-form input,body.theme-dark .study-form select,body.dark-mode .study-form input,body.dark-mode .study-form select{background:#222431;color:var(--text);border-color:#3b3e50}
+body.theme-dark .priority-item,body.theme-dark .target-result,body.theme-dark .study-row,body.dark-mode .priority-item,body.dark-mode .target-result,body.dark-mode .study-row{background:#252837}
+body.theme-dark .home-*,body.dark-mode .home-*{color:inherit}
+body.theme-dark .heat-strong,body.dark-mode .heat-strong{background:#1e4037;color:#8fe0c2;border-color:#315d50}
+body.theme-dark .heat-mid,body.dark-mode .heat-mid{background:#443923;color:#f1d08b;border-color:#66552f}
+body.theme-dark .heat-low,body.dark-mode .heat-low{background:#472d35;color:#f0a2a1;border-color:#70434d}
+#home-screen{--home-bg:#101117;--home-panel:#191b25;--home-line:rgba(255,255,255,.1);--home-text:#f3f2fa;--home-muted:#a5a7bb;position:relative;isolation:isolate;overflow:hidden;background:var(--home-bg);color:var(--home-text);font-family:'DM Sans','Instrument Sans',sans-serif}
+#home-screen *{box-sizing:border-box}
+#home-screen a{color:inherit;text-decoration:none}
+.home-ambient{position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(3px)}
+.home-ambient-one{width:680px;height:680px;right:-250px;top:50px;background:radial-gradient(circle,rgba(132,112,255,.2),transparent 68%)}
+.home-ambient-two{width:540px;height:540px;left:-300px;top:760px;background:radial-gradient(circle,rgba(74,201,170,.1),transparent 70%)}
+.home-nav{height:86px;max-width:1240px;padding:0 2rem;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06)}
+.home-brand{display:inline-flex;align-items:center;gap:.65rem;font:700 .88rem 'Space Grotesk',sans-serif;letter-spacing:.12em;color:#f4f2ff}
+.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#b1a5ff,#7768db);color:#171624;font:700 1.2rem 'Space Grotesk',sans-serif;box-shadow:0 6px 20px rgba(143,128,255,.25)}
+.brand-light{font-weight:400;color:#a8a9bd}
+.brand-beta{font:600 .57rem 'DM Sans',sans-serif;letter-spacing:.1em;color:#b9b1ff;border:1px solid rgba(163,151,255,.3);border-radius:99px;padding:.28rem .45rem;margin-left:.2rem}
+.home-nav-links{display:flex;gap:2rem;color:#a9aabd;font-size:.8rem}
+.home-nav-links a{transition:color .2s}.home-nav-links a:hover{color:#fff}
+.home-nav-login{border:1px solid rgba(255,255,255,.16);border-radius:10px;background:rgba(255,255,255,.04);color:#f4f2ff;padding:.7rem 1rem;font:600 .78rem 'DM Sans',sans-serif;cursor:pointer;transition:.2s}
+.home-nav-login:hover{background:rgba(163,151,255,.13);border-color:rgba(163,151,255,.5);transform:translateY(-2px)}
+.home-nav-login span{color:#b7adff;margin-left:.5rem}
+.home-hero{max-width:1240px;min-height:650px;padding:6rem 2rem 5.2rem;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:3.6rem;align-items:center}
+.home-kicker,.home-eyebrow{font-size:.65rem;font-weight:700;letter-spacing:.17em;color:#aaa4df}
+.home-kicker{display:flex;align-items:center;gap:.65rem;margin-bottom:1.5rem}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#65d7b4;box-shadow:0 0 0 5px rgba(101,215,180,.12)}
+.home-copy h1{font:600 clamp(4rem,7vw,6.8rem)/.96 'Space Grotesk',sans-serif;letter-spacing:-.075em;color:#f5f3ff}
+.home-copy h1 em,.home-final-cta h2 em{font-style:normal;background:linear-gradient(100deg,#c2b9ff 5%,#8e82ff 52%,#6ed7bc 100%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.home-lede{max-width:490px;color:#a8aabd;font-size:1rem;line-height:1.8;margin:1.7rem 0 2rem}
+.home-cta-row{display:flex;flex-wrap:wrap;gap:.7rem}
+.home-cta{display:inline-flex;align-items:center;justify-content:center;gap:1.2rem;border-radius:11px;padding:.95rem 1.2rem;font:600 .78rem 'DM Sans',sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.home-cta:hover{transform:translateY(-3px)}
+.home-cta-primary{border:1px solid transparent;background:linear-gradient(115deg,#b3a8ff,#8a7be9);color:#171624;box-shadow:0 10px 28px rgba(143,128,255,.22)}
+.home-cta-primary:hover{box-shadow:0 14px 34px rgba(143,128,255,.34)}
+.home-cta-primary span{font-size:1rem}
+.home-cta-secondary{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.035);color:#e2e0f0}
+.home-cta-secondary:hover{border-color:rgba(255,255,255,.32)}
+.home-proof{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-top:2.4rem;color:#81849a;font-size:.68rem}
+.home-proof .proof-icon{color:#b6aaff;font-size:1rem}.home-proof i,.home-marquee i{width:3px;height:3px;border-radius:50%;background:#696c83}
+.home-visual{position:relative;min-width:0;padding:1.1rem}
+.visual-glow{position:absolute;inset:8% 3%;background:radial-gradient(ellipse,rgba(143,128,255,.2),transparent 70%);filter:blur(24px)}
+.home-dashboard-preview{position:relative;border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:1.25rem;background:linear-gradient(145deg,rgba(35,37,53,.97),rgba(24,26,37,.98));box-shadow:0 34px 90px rgba(0,0,0,.38);transform:perspective(1100px) rotateY(-5deg) rotateX(2deg);animation:premiumFloat 8s ease-in-out infinite}
+@keyframes premiumFloat{0%,100%{transform:perspective(1100px) translateY(0) rotateY(-5deg) rotateX(2deg)}50%{transform:perspective(1100px) translateY(-10px) rotateY(-3deg) rotateX(1deg)}}
+.preview-topline{display:flex;align-items:center;justify-content:space-between;padding:.1rem .1rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.08);font-size:.57rem;letter-spacing:.1em;color:#999bb1}
+.preview-window-dots{display:flex;gap:4px}.preview-window-dots i{width:6px;height:6px;border-radius:50%;background:#5a5d70}.preview-window-dots i:first-child{background:#f18e91}.preview-window-dots i:nth-child(2){background:#edc77e}.preview-window-dots i:nth-child(3){background:#71c9a8}
+.preview-live{font-size:.52rem;color:#75d8b8}
+.preview-welcome{display:flex;justify-content:space-between;align-items:flex-start;padding:1.35rem .2rem 1rem}
+.preview-welcome small,.preview-metric small,.preview-chart-head{font-size:.55rem;letter-spacing:.12em;color:#9295ab}
+.preview-welcome h2{font:500 1.65rem/1.1 'Space Grotesk',sans-serif;letter-spacing:-.05em;margin-top:.5rem;color:#f4f2ff}
+.preview-date{text-align:right;font-size:.52rem;letter-spacing:.1em;color:#898ca2;line-height:1.7}.preview-date b{color:#c9c5e7;font-size:.62rem}
+.preview-metrics{display:grid;grid-template-columns:1.25fr .75fr;gap:.65rem}
+.preview-metric{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:.85rem;background:rgba(255,255,255,.035);display:flex;flex-direction:column;align-items:flex-start;gap:.3rem}
+.preview-metric-main{background:linear-gradient(135deg,rgba(143,128,255,.16),rgba(143,128,255,.045));border-color:rgba(163,151,255,.22)}
+.preview-metric strong{font:600 2.25rem 'Space Grotesk',sans-serif;letter-spacing:-.06em;color:#f4f2ff}.preview-metric strong span{font-size:1.05rem;color:#aaa1ff}
+.preview-metric em{font-style:normal;color:#70d5b1;font-size:.61rem}.preview-metric>span{font-size:.6rem;color:#999bb0}
+.preview-chart-head{display:flex;justify-content:space-between;margin:1.25rem .1rem .2rem}
+.preview-chart{width:100%;height:auto;overflow:visible}
+.preview-chart-labels{display:flex;justify-content:space-between;color:#73768b;font-size:.5rem;letter-spacing:.1em;margin-top:-.2rem}
+.preview-bottomline{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.07);padding-top:.9rem;margin-top:.9rem;color:#a4a6b9;font-size:.55rem}
+.preview-bottomline>span{display:flex;align-items:center;gap:.35rem}.preview-dot{width:6px;height:6px;border-radius:50%}.preview-dot.violet{background:#a99bff}.preview-dot.mint{background:#6ed7bc}.preview-secure{margin-left:auto;color:#777a90}
+.floating-chip{position:absolute;z-index:2;display:flex;align-items:center;gap:.55rem;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(33,35,50,.94);box-shadow:0 12px 32px rgba(0,0,0,.24);backdrop-filter:blur(14px);color:#dedcf0;font-size:.65rem;padding:.7rem .85rem}
+.floating-chip-top{top:0;right:-.2rem;color:#c9c3ff}.floating-chip-top span{color:#b6aaff}
+.floating-chip-bottom{bottom:0;left:-.4rem;padding:.75rem 1rem}.floating-chip-icon{width:28px;height:28px;border-radius:8px;background:rgba(103,213,176,.13);color:#6ed7bc;display:grid;place-items:center;font-size:1rem}
+.floating-chip-bottom div{display:flex;flex-direction:column;gap:.18rem}.floating-chip-bottom b{font-size:.65rem}.floating-chip-bottom small{color:#9396aa;font-size:.56rem}
+.home-marquee{display:flex;justify-content:center;align-items:center;gap:1.5rem;flex-wrap:wrap;padding:1.2rem 1rem;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.018);color:#85889d;font-size:.56rem;font-weight:700;letter-spacing:.14em}
+.home-features{max-width:none;padding:6rem max(2rem,calc((100% - 1160px)/2));background:linear-gradient(180deg,#13151d,#151722)}
+.home-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-bottom:2.4rem}
+.home-section-head h2,.home-how h2{font:500 clamp(2.5rem,4.4vw,4.1rem)/1.03 'Space Grotesk',sans-serif;letter-spacing:-.065em;margin-top:.8rem;color:#f2f0fb}
+.home-section-head>p{max-width:390px;color:#9fa1b5;font-size:.85rem;line-height:1.8;margin-bottom:.3rem}
+.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.home-feature{position:relative;min-height:245px;padding:1.35rem 1.4rem;border:1px solid rgba(255,255,255,.085);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.018));transition:transform .25s,border-color .25s,background .25s}
+.home-feature:hover{transform:translateY(-5px);border-color:rgba(163,151,255,.35);background:linear-gradient(145deg,rgba(143,128,255,.09),rgba(255,255,255,.02))}
+.feature-index{color:#85889e;font-size:.56rem;font-weight:700;letter-spacing:.13em}
+.feature-symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;margin:1.2rem 0 .9rem;background:rgba(163,151,255,.12);color:#b9b0ff;font-size:1.35rem}
+.home-feature:nth-child(3n+2) .feature-symbol{background:rgba(103,213,176,.1);color:#72d9b9}
+.home-feature h3{font:500 1.35rem/1.12 'Space Grotesk',sans-serif;letter-spacing:-.04em;color:#f1effa;margin-bottom:.65rem}
+.home-feature p{font-size:.76rem;line-height:1.7;color:#9c9eb2}
+.home-how{max-width:1160px;margin:auto;padding:5rem 2rem;display:grid;grid-template-columns:.4fr 1fr 1.1fr;gap:2rem;align-items:start;border-top:1px solid rgba(255,255,255,.07)}
+.how-number{color:#85889e;font:500 .7rem 'Space Grotesk',sans-serif;letter-spacing:.12em;padding-top:.35rem}
+.home-how h2{font-size:2.6rem}
+.how-steps{display:grid;gap:.75rem}
+.how-steps>div{display:flex;align-items:center;gap:1rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:.9rem 1rem;background:rgba(255,255,255,.025)}
+.how-steps>div>b{font:600 .7rem 'Space Grotesk',sans-serif;color:#a99eff}
+.how-steps span{display:flex;flex-direction:column;gap:.25rem}.how-steps strong{font-size:.76rem;color:#e8e6f3}.how-steps small{font-size:.67rem;color:#9295aa}
+.home-final-cta{max-width:1160px;margin:0 auto 4rem;padding:2.5rem 2.7rem;border:1px solid rgba(163,151,255,.22);border-radius:20px;background:radial-gradient(ellipse at 80% 50%,rgba(143,128,255,.18),transparent 55%),linear-gradient(110deg,#1c1e2b,#191b27);display:flex;align-items:center;justify-content:space-between;gap:2rem}
+.home-final-cta h2{font:500 clamp(2.5rem,4vw,3.6rem)/1 'Space Grotesk',sans-serif;letter-spacing:-.06em;margin-top:.8rem;color:#f3f1fb}
+.home-bottom{max-width:1240px;padding:1.6rem 2rem 2rem;margin:auto;border-top:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.home-bottom p,.home-bottom>span{font-size:.63rem;color:#81849a;letter-spacing:.04em}
+#auth-screen{background:#101117;color:#f3f2fa}
+.auth-card{background:#191b25;border-color:#343749;box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.auth-card h1{font-family:'Space Grotesk',sans-serif;color:#f3f2fa;letter-spacing:-.05em}
+.auth-card p{color:#a5a7bb}.auth-card input{background:#222431;border-color:#383b4e;color:#f3f2fa}.auth-card .btn-primary{background:linear-gradient(135deg,#a397ff,#8276e8);color:#171624}
+@media(max-width:900px){.home-hero{grid-template-columns:1fr;gap:3rem;padding-top:4.5rem}.home-copy{max-width:720px}.home-visual{max-width:650px;width:100%;margin:0 auto}.home-how{grid-template-columns:.3fr 1fr}.how-steps{grid-column:2}.home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.home-nav{height:70px;padding:0 1.1rem}.home-nav-links{display:none}.home-brand{font-size:.75rem}.home-hero{padding:3.8rem 1.2rem 3.5rem}.home-copy h1{font-size:clamp(3.7rem,16vw,5.4rem)}.home-lede{font-size:.9rem}.home-proof{gap:.5rem;font-size:.6rem}.home-visual{padding:.4rem}.home-dashboard-preview{padding:.9rem;border-radius:16px;transform:none;animation:none}.preview-welcome h2{font-size:1.35rem}.preview-metric strong{font-size:1.8rem}.preview-bottomline{gap:.6rem}.preview-secure{display:none}.floating-chip-top{right:-.25rem;top:-.65rem}.floating-chip-bottom{left:-.25rem;bottom:-.65rem}.home-marquee{gap:.7rem;font-size:.48rem}.home-marquee span:last-child,.home-marquee i:last-of-type{display:none}.home-features{padding:4rem 1.2rem}.home-section-head{display:block}.home-section-head>p{margin-top:1rem}.home-feature-grid{grid-template-columns:1fr}.home-feature{min-height:0}.home-how{padding:3.5rem 1.2rem;grid-template-columns:1fr;gap:1rem}.how-steps{grid-column:auto}.home-how h2{font-size:2.4rem}.home-final-cta{margin:0 1.2rem 2.5rem;padding:1.6rem;align-items:flex-start;flex-direction:column}.home-bottom{padding:1.4rem 1.2rem;flex-wrap:wrap}.home-bottom p{order:3;width:100%}}
+@media(prefers-reduced-motion:reduce){.home-dashboard-preview{animation:none!important;transform:none!important}.home-feature,.home-cta,.home-nav-login{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -832,54 +947,58 @@ body.theme-dark .sidebar-signout { background:rgba(192,57,43,.12); }
 
 
 <div id="home-screen">
+  <div class="home-ambient home-ambient-one"></div><div class="home-ambient home-ambient-two"></div>
   <header class="home-nav">
-    <div class="home-brand">Grade Tracker<span>Beta</span></div>
-    <button class="btn btn-ghost" id="home-login-button" type="button">Log in</button>
+    <a class="home-brand" href="#" aria-label="Grade Tracker home"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span><span class="brand-beta">BETA</span></a>
+    <nav class="home-nav-links" aria-label="Homepage navigation"><a href="#home-features">Features</a><a href="#home-how">How it works</a></nav>
+    <button class="home-nav-login" id="home-login-button" type="button">Log in <span>↗</span></button>
   </header>
   <main>
     <section class="home-hero">
-      <div>
-        <div class="home-kicker">A clearer view of your progress</div>
-        <h1>Make every result <em>count.</em></h1>
-        <p class="home-lede">A simple space to record your tests, understand your performance and keep track of how you're progressing across every subject.</p>
+      <div class="home-copy">
+        <div class="home-kicker"><span class="live-dot"></span> YOUR ACADEMIC WORKSPACE</div>
+        <h1>Make progress<br><em>measurable.</em></h1>
+        <p class="home-lede">One place to understand your results, build better study habits and see where your hard work is taking you.</p>
         <div class="home-cta-row">
-          <button class="btn btn-primary home-cta" id="home-start-button" type="button">Get started&nbsp; ↗</button>
-          <button class="btn btn-ghost home-cta" id="home-login-secondary" type="button">I already have an account</button>
+          <button class="home-cta home-cta-primary" id="home-start-button" type="button">Build your workspace <span>↗</span></button>
+          <button class="home-cta home-cta-secondary" id="home-login-secondary" type="button">I already have an account</button>
         </div>
-        <p class="home-note">Your own private dashboard, with your grades saved to your account.</p>
+        <div class="home-proof"><span class="proof-icon">✦</span><span>Track results</span><i></i><span>Spot patterns</span><i></i><span>Plan ahead</span></div>
       </div>
-      <div class="home-preview" aria-label="Illustrative preview of a grade dashboard">
-        <div class="preview-top"><span>GRADE TRACKER / OVERVIEW</span><span>YOUR PROGRESS</span></div>
-        <div class="preview-window">
-          <div class="preview-heading">A snapshot of your progress</div>
-          <div class="preview-stats">
-            <div class="preview-stat"><small>Subjects</small><strong>04</strong></div>
-            <div class="preview-stat"><small>Tests logged</small><strong>18</strong></div>
+      <div class="home-visual" aria-label="Illustrative Grade Tracker dashboard preview">
+        <div class="visual-glow"></div>
+        <div class="home-dashboard-preview">
+          <div class="preview-topline"><div class="preview-window-dots"><i></i><i></i><i></i></div><span>YOUR OVERVIEW</span><span class="preview-live">● LIVE PREVIEW</span></div>
+          <div class="preview-welcome"><div><small>ACADEMIC SNAPSHOT</small><h2>Your progress,<br>at a glance.</h2></div><div class="preview-date">WEEK 04<br><b>2026 / 27</b></div></div>
+          <div class="preview-metrics">
+            <div class="preview-metric preview-metric-main"><small>OVERALL AVERAGE</small><strong>86<span>%</span></strong><em>↗ +4.2 pts this term</em></div>
+            <div class="preview-metric"><small>ASSESSMENTS</small><strong>24</strong><span>results recorded</span></div>
           </div>
-          <div class="preview-subjects">
-            <div class="preview-subject"><span>Mathematics</span><div class="preview-track"><i style="width:78%"></i></div><b>78%</b></div>
-            <div class="preview-subject"><span>Physics</span><div class="preview-track"><i style="width:84%"></i></div><b>84%</b></div>
-            <div class="preview-subject"><span>Chemistry</span><div class="preview-track"><i style="width:71%"></i></div><b>71%</b></div>
-          </div>
+          <div class="preview-chart-head"><span>PERFORMANCE TREND</span><span>LAST 8 RESULTS</span></div>
+          <svg class="preview-chart" viewBox="0 0 480 130" role="img" aria-label="Illustrative upward performance chart"><defs><linearGradient id="preview-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9b8cff" stop-opacity=".32"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient></defs><path d="M0 100 C35 95 40 74 78 82 S130 88 158 62 S205 76 236 54 S285 64 318 40 S365 52 396 27 S445 38 480 10 L480 130 L0 130Z" fill="url(#preview-fill)"/><path d="M0 100 C35 95 40 74 78 82 S130 88 158 62 S205 76 236 54 S285 64 318 40 S365 52 396 27 S445 38 480 10" fill="none" stroke="#a99bff" stroke-width="3" stroke-linecap="round"/><circle cx="480" cy="10" r="5" fill="#c5bbff" stroke="#242331" stroke-width="3"/></svg>
+          <div class="preview-chart-labels"><span>EARLIER</span><span>RECENT</span></div>
+          <div class="preview-bottomline"><span><i class="preview-dot violet"></i> Grade trajectory</span><span><i class="preview-dot mint"></i> Personal insights</span><span class="preview-secure">⌑ PRIVATE WORKSPACE</span></div>
         </div>
+        <div class="floating-chip floating-chip-top"><span>✦</span> Small steps. Real progress.</div>
+        <div class="floating-chip floating-chip-bottom"><span class="floating-chip-icon">↗</span><div><b>Keep your momentum</b><small>Every result adds to the picture</small></div></div>
       </div>
     </section>
-    <section class="home-features">
-      <div class="home-section-inner">
-        <div class="home-eyebrow">Everything in one place</div>
-        <h2>Stay organised. See the bigger picture.</h2>
-        <div class="home-feature-grid">
-          <article class="home-feature"><div class="home-feature-number">01</div><h3>Track every test</h3><p>Record scores, topics and dates as you go, building a useful record of your work over time.</p></article>
-          <article class="home-feature"><div class="home-feature-number">02</div><h3>Understand your progress</h3><p>See averages, grades and topic-level performance to understand where you're making progress.</p></article>
-          <article class="home-feature"><div class="home-feature-number">03</div><h3>Your data, wherever you are</h3><p>Sign in to access your own dashboard and keep your saved results across devices.</p></article>
-          <article class="home-feature"><div class="home-feature-number">04</div><h3>Plan your revision</h3><p>Build a weekly revision plan around weaker topics and upcoming exams.</p></article>
-          <article class="home-feature"><div class="home-feature-number">05</div><h3>Stay organised</h3><p>Track exams, mocks and deadlines with your own academic calendar and reminders.</p></article>
-          <article class="home-feature"><div class="home-feature-number">06</div><h3>Understand exam grades</h3><p>Find official GCSE and A-level grade-boundary resources from each exam board.</p></article>
-        </div>
+    <section class="home-marquee"><span>TRACK WITH PURPOSE</span><i></i><span>LEARN FROM EVERY RESULT</span><i></i><span>MAKE YOUR NEXT MOVE COUNT</span><i></i><span>TRACK WITH PURPOSE</span></section>
+    <section class="home-features" id="home-features">
+      <div class="home-section-head"><div><div class="home-eyebrow">BUILT AROUND YOUR PROGRESS</div><h2>More than a place<br>to store grades.</h2></div><p>Turn individual results into a clearer picture of what is working, what needs attention and what to do next.</p></div>
+      <div class="home-feature-grid">
+        <article class="home-feature"><span class="feature-index">01 / RECORD</span><div class="feature-symbol">↳</div><h3>Every result,<br>in one place.</h3><p>Log assessments, marks, topics and notes. Build a useful record that grows with every test.</p></article>
+        <article class="home-feature"><span class="feature-index">02 / UNDERSTAND</span><div class="feature-symbol">⌁</div><h3>See the bigger<br>picture.</h3><p>Explore performance trends, averages and topic insights to understand your progress over time.</p></article>
+        <article class="home-feature"><span class="feature-index">03 / IMPROVE</span><div class="feature-symbol">✳</div><h3>Know what to<br>focus on.</h3><p>Use your results to identify topics to revisit and make revision time more purposeful.</p></article>
+        <article class="home-feature"><span class="feature-index">04 / PLAN</span><div class="feature-symbol">◷</div><h3>Stay ahead<br>of the date.</h3><p>Keep exams, mocks, deadlines and revision sessions together in your academic calendar.</p></article>
+        <article class="home-feature"><span class="feature-index">05 / PRACTISE</span><div class="feature-symbol">▤</div><h3>Make practice<br>count.</h3><p>Track past papers, record marks and keep a history of completed and reviewed work.</p></article>
+        <article class="home-feature"><span class="feature-index">06 / REFLECT</span><div class="feature-symbol">✧</div><h3>Notice the<br>milestones.</h3><p>Set personal targets, build consistent habits and recognise the progress you make.</p></article>
       </div>
     </section>
+    <section class="home-how" id="home-how"><div class="how-number">01—03</div><div><div class="home-eyebrow">A SIMPLE ROUTINE</div><h2>Record. Reflect. Refine.</h2></div><div class="how-steps"><div><b>01</b><span><strong>Record your work</strong><small>Add results as you complete assessments.</small></span></div><div><b>02</b><span><strong>Understand the patterns</strong><small>Use your dashboard to spot changes and priorities.</small></span></div><div><b>03</b><span><strong>Choose your next step</strong><small>Set a target and plan what to work on next.</small></span></div></div></section>
+    <section class="home-final-cta"><div><div class="home-eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Make your effort<br><em>add up.</em></h2></div><button class="home-cta home-cta-primary" type="button" onclick="document.getElementById('home-start-button').click()">Get started <span>↗</span></button></section>
   </main>
-  <footer class="home-bottom"><div class="home-brand">Grade Tracker<span>Beta</span></div><p>Built to make tracking academic progress simpler.</p></footer>
+  <footer class="home-bottom"><a class="home-brand" href="#"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span></a><p>Your academic progress, in perspective.</p><span>GRADE TRACKER · BETA</span></footer>
 </div>
 
 <div id="auth-screen">
@@ -1769,6 +1888,7 @@ render();
 </script>
 <script src="study-hub.js"></script>
 <script src="past-paper-tracker.js"></script>
+<script src="dashboard-enhancements.js"></script>
 <script src="auth.js"></script>
 
 <script>
