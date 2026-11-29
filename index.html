@@ -1017,6 +1017,27 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 #main-content .tab.active:after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:9px;background:var(--accent);opacity:.85}
 #main-content .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#main-content .tab-bar{scroll-behavior:auto}#main-content .tab.active{animation:none}}
+
+.account-page{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:1.1rem;align-items:start}
+.account-profile-card,.account-side-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:1.35rem;box-shadow:var(--shadow)}
+.account-page-heading{margin-bottom:1.1rem}
+.account-page-heading h2{font:500 2rem 'Instrument Serif',serif;margin:.3rem 0}
+.account-page-heading p,.account-help{color:var(--dim);font-size:.82rem;line-height:1.65}
+.profile-photo-row{display:flex;align-items:center;gap:1.1rem;padding:1rem 0 1.3rem;border-bottom:1px solid var(--border);margin-bottom:1.2rem}
+.profile-photo{width:88px;height:88px;flex:0 0 88px;border-radius:26px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(140deg,var(--profile-accent,#9185ef),#4e496d);color:white;font:600 1.7rem 'Space Grotesk',sans-serif;border:2px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.profile-photo img{width:100%;height:100%;object-fit:cover}
+.profile-photo-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.profile-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem}
+.profile-form-grid .field-full{grid-column:1/-1}
+.profile-form-grid textarea{width:100%;min-height:100px;resize:vertical;padding:.7rem .8rem;border:1px solid var(--border);border-radius:9px;background:var(--surface2);color:var(--text);font:inherit;font-size:.88rem}
+.profile-form-grid input[type=color]{position:static;opacity:1;width:42px;height:38px;border:0;padding:0;background:none}
+.profile-save-row{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1rem}
+.profile-side-stat{display:flex;justify-content:space-between;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--border);font-size:.8rem}
+.profile-side-stat:last-child{border-bottom:0}
+.profile-side-stat span{color:var(--muted)}
+.profile-side-card-title{font:1.3rem 'Instrument Serif',serif;margin-bottom:.8rem}
+@media(max-width:760px){.account-page{grid-template-columns:1fr}.profile-form-grid{grid-template-columns:1fr}.profile-form-grid .field-full{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -1133,7 +1154,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
         <span><strong>Dark appearance</strong><small>Switch the site between light and dark</small></span>
         <label class="switch-control"><input id="theme-toggle" type="checkbox" onchange="setDashboardTheme(this.checked)"><span class="switch-track"></span></label>
       </div>
-      <button class="sidebar-link" type="button" onclick="showAccountInfo()"><span class="sidebar-link-icon">◎</span><span><strong>Account details</strong><small>View your signed-in account</small></span><span class="sidebar-chevron">›</span></button>
+      <button class="sidebar-link" type="button" onclick="closeSidebar();switchTab('account')"><span class="sidebar-link-icon">◎</span><span><strong>Profile & account</strong><small>Customise your profile and picture</small></span><span class="sidebar-chevron">›</span></button>
     </div>
     <div class="sidebar-group sidebar-more">
       <span class="sidebar-section-label">MORE</span>
@@ -1523,6 +1544,7 @@ function render() {
       <div class="tab ${activeTab==='boundaries'?'active':''}" onclick="switchTab('boundaries')">Grade boundaries</div>
       <div class="tab ${activeTab==='tools'?'active':''}" onclick="switchTab('tools')">Study tools</div>
       <div class="tab ${activeTab==='papers'?'active':''}" onclick="switchTab('papers')">Past papers</div>
+      <div class="tab ${activeTab==='account'?'active':''}" onclick="switchTab('account')">Account</div>
     </div>
     <div class="tab-content ${activeTab==='overview'?'active':''}" id="tab-overview"></div>
     <div class="tab-content ${activeTab==='progress'?'active':''}" id="tab-progress"></div>
@@ -1535,6 +1557,7 @@ function render() {
     <div class="tab-content ${activeTab==='boundaries'?'active':''}" id="tab-boundaries"></div>
     <div class="tab-content ${activeTab==='tools'?'active':''}" id="tab-tools"></div>
     <div class="tab-content ${activeTab==='papers'?'active':''}" id="tab-papers"></div>
+    <div class="tab-content ${activeTab==='account'?'active':''}" id="tab-account"></div>
   `;
 
   // Keep the selected navigation tile centred whenever the dashboard is rebuilt.
