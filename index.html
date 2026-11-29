@@ -1994,7 +1994,7 @@ function renderTopics() {
     const categoryKey = subjectCategories(subject).length ? (category?.id || '__uncategorised__') : '__all__';
     const key = test.subject + '::' + categoryKey + '::' + test.topic.toLowerCase().trim();
     if (!heatGroups[key]) heatGroups[key] = {
-      subject: test.subject, categoryKey,
+      subject: test.subject, category: category?.id || '', categoryKey,
       categoryName: category?.name || (categoryKey === '__uncategorised__' ? 'Uncategorised' : ''),
       topic: test.topic, total: 0, max: 0, count: 0
     };
@@ -2048,6 +2048,7 @@ function renderTopics() {
     onclick="quickAddFromTopic('${t.subject}', '${t.topic.replace(/'/g, "\\'")}', '${t.category || ''}')">
   ${t.topic}
 </td>
+          <td>${t.category ? categorySafeText(subjectCategories(s).find(category => category.id === t.category)?.name || '') : (subjectCategories(s).length ? 'Uncategorised' : '—')}</td>
           <td>${t.count} test${t.count>1?'s':''}</td>
           <td>${t.total}/${t.max}</td>
           <td class="${pctClass(t.pct)}" style="font-weight:600">${t.pct}%</td>
@@ -2062,7 +2063,7 @@ function renderTopics() {
         <div class="panel-sub">${st.length} topic${st.length>1?'s':''} tracked</div>
         <table class="log-table">
           <thead><tr>
-            <th>Topic</th><th>Tests</th><th>Marks</th><th>Average</th><th>Grade</th><th>Trend</th>
+            <th>Topic</th><th>Category</th><th>Tests</th><th>Marks</th><th>Average</th><th>Grade</th><th>Trend</th>
           </tr></thead>
           <tbody>${rows}</tbody>
         </table>
