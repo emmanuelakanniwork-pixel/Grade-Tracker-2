@@ -1333,11 +1333,20 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
       <div class="form-row">
         <div class="field">
           <label>Subject</label>
-          <select id="m-subject"></select>
+          <select id="m-subject" onchange="updateAddTestCategoryOptions()"></select>
         </div>
         <div class="field">
           <label>Topic / Unit</label>
           <input type="text" id="m-topic" placeholder="e.g. Integration">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Category (optional)</label>
+          <select id="m-category">
+            <option value="">No category</option>
+          </select>
+          <small id="m-category-hint" style="display:block;color:var(--muted);font-size:.72rem;margin-top:.35rem">Choose a category for this test, or leave it uncategorised.</small>
         </div>
       </div>
       <div class="form-row">
@@ -2241,7 +2250,8 @@ function saveSubjects() {
 function openAddTest() {
   if (!subjects.length) { openSubjectManager(); return; }
   const sel = document.getElementById('m-subject');
-  sel.innerHTML = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  sel.innerHTML = subjects.map(s => `<option value="${categorySafeText(s.id)}">${categorySafeText(s.name)}</option>`).join('');
+  updateAddTestCategoryOptions();
   document.getElementById('m-topic').value = '';
   if(document.getElementById('m-notes')) document.getElementById('m-notes').value = '';
   document.getElementById('m-type').value = 'Assessment';
@@ -2254,6 +2264,25 @@ function openAddTest() {
   ['m-score','m-max'].forEach(id => {
     document.getElementById(id).oninput = updateLivePreview;
   });
+}
+
+function updateAddTestCategoryOptions() {
+  const subjectId = document.getElementById('m-subject')?.value;
+  const select = document.getElementById('m-category');
+  const hint = document.getElementById('m-category-hint');
+  if (!select) return;
+  const subject = subjects.find(item => String(item.id) === String(subjectId));
+  const categories = subject && Array.isArray(subject.categories) ? subject.categories : [];
+  const previous = select.value;
+  select.innerHTML = '<option value="">No category</option>' + categories.map(category =>
+    '<option value="' + categorySafeText(category.id) + '">' + categorySafeText(category.name) + '</option>'
+  ).join('');
+  select.value = categories.some(category => category.id === previous) ? previous : '';
+  if (hint) {
+    hint.textContent = categories.length
+      ? 'Select the part of the subject this test belongs to.'
+      : 'No categories yet. Add them using the ⋯ menu on this subject card in Overview.';
+  }
 }
 
 function updateLivePreview() {
@@ -2290,7 +2319,11 @@ function submitTest() {
 
   const type = document.getElementById('m-type')?.value || 'Assessment';
   const notes = document.getElementById('m-notes')?.value.trim() || '';
-  tests.push({ id: Date.now(), subject, topic, score, max, date: dateStr, type, notes, includeInAverage: true });
+  const category = document.getElementById('m-category')?.value || '';
+  const test = { id: Date.now(), subject, topic, score, max, date: dateStr, type, notes, includeInAverage: true };
+  const selectedSubject = subjects.find(item => String(item.id) === String(subject));
+  if (category && selectedSubject && Array.isArray(selectedSubject.categories) && selectedSubject.categories.some(item => item.id === category)) test.category = category;
+  tests.push(test);
   const key = subject + '::' + topic.toLowerCase().trim();
 
 if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
@@ -2306,6 +2339,7 @@ document.getElementById('add-overlay').classList.add('open');
 
 // clear inputs for next entry
 document.getElementById('m-topic').value = '';
+if (document.getElementById('m-category')) document.getElementById('m-category').value = '';
 if(document.getElementById('m-notes')) document.getElementById('m-notes').value = '';
 document.getElementById('m-score').value = '';
 document.getElementById('m-max').value = '';
