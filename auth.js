@@ -148,11 +148,14 @@
     }
   });
 
-  async function loadUserData(userId) {
+  async function loadUserData(userId,userEmail) {
     const {data,error} = await getClient().from("grade_tracker_data").select("data").eq("user_id",userId).maybeSingle();
     if (error) throw error;
     window.setGradeTrackerData(data?.data || {subjects:[],tests:[],topicMeta:{}});
     currentUserId = userId;
+    const accountLabel = document.getElementById("account-label");
+    if (accountLabel) accountLabel.textContent = userEmail || "Signed in";
+    if (window.syncAccountSidebar) window.syncAccountSidebar();
     document.body.classList.remove("auth-open");
     document.body.classList.add("authenticated");
   }
@@ -185,7 +188,7 @@
         document.body.classList.add("auth-open");
         setResetMode();
       } else if (data.session) {
-        await loadUserData(data.session.user.id);
+        await loadUserData(data.session.user.id,data.session.user.email);
       }
 
       sb.auth.onAuthStateChange((event,session) => {
@@ -196,12 +199,14 @@
         }
         if (event === "SIGNED_OUT" || !session) {
           currentUserId = null;
+          const accountLabel = document.getElementById("account-label");
+          if (accountLabel) accountLabel.textContent = "";
           document.body.classList.remove("authenticated", "auth-open");
           return;
         }
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "INITIAL_SESSION") {
           if (new URLSearchParams(window.location.search).has("reset-password")) return;
-          setTimeout(() => loadUserData(session.user.id).catch(err =>
+          setTimeout(() => loadUserData(session.user.id,session.user.email).catch(err =>
             message("Could not load saved grades: " + err.message)),0);
         }
       });
