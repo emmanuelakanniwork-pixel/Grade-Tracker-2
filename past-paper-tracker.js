@@ -42,6 +42,8 @@ window.editTrackedPaperMark=function(id){
 };
 window.cycleTrackedPaperStatus=function(id){const p=papers.find(x=>String(x.id)===String(id));if(!p)return;const states=["To do","Completed","Reviewed"];p.status=states[(states.indexOf(p.status)+1)%states.length];window.save();renderPastPapers();};
 window.deleteTrackedPaper=function(id){const item=papers.find(p=>String(p.id)===String(id));if(!item)return;window.showConfirmDialog({title:"Delete this past paper?",message:'“'+item.title+'” will be removed from your paper history.',confirmText:"Delete paper",onConfirm:function(){papers=papers.filter(p=>String(p.id)!==String(id));window.save();renderPastPapers();}});};
+window.countTrackedPapersForSubject=function(subjectId){return papers.filter(p=>String(p.subject)===String(subjectId)).length;};
+window.moveTrackedPapersSubject=function(fromId,toId){let moved=0;papers.forEach(p=>{if(String(p.subject)===String(fromId)){p.subject=toId;moved++;}});localStorage.setItem("gt_papers",JSON.stringify(papers));renderPastPapers();return moved;};
 window.renderPastPapers=renderPastPapers;
 if(originalRender){window.render=function(){originalRender();renderPastPapers();};}
 })();
