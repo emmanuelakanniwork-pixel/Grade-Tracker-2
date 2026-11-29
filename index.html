@@ -1260,6 +1260,17 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 
     <div class="subject-chips" id="subject-chips-list"></div>
 
+    <div class="panel" style="margin:1rem 0;padding:1rem">
+      <strong style="display:block;margin-bottom:.35rem">Move scores between subjects</strong>
+      <p style="font-size:.82rem;color:var(--muted);margin:0 0 .8rem">Move existing assessment results and past-paper marks to another subject. Your scores and dates stay unchanged.</p>
+      <div class="add-subject-row" style="margin:0">
+        <div class="field"><label>Move from</label><select id="move-from-subject" onchange="renderSubjectMoveOptions()"></select></div>
+        <div class="field"><label>Move to</label><select id="move-to-subject"></select></div>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="moveSubjectScores()">Move scores</button>
+      </div>
+      <div id="subject-move-hint" style="font-size:.75rem;color:var(--muted);margin-top:.55rem"></div>
+    </div>
+
     <div class="add-subject-row">
       <div class="color-picker-wrap">
         <div class="color-dot" id="color-dot-preview" style="background:#6b9fd4"></div>
@@ -1907,14 +1918,75 @@ function renderSubjectChips() {
   const el = document.getElementById('subject-chips-list');
   if (!tempSubjects.length) {
     el.innerHTML = `<span style="color:var(--muted);font-size:0.8rem">No subjects yet</span>`;
-    return;
+  } else {
+    el.innerHTML = tempSubjects.map((s, i) => `
+      <div class="chip" style="background:${hexToRgba(s.color,0.12)};color:${s.color};border-color:${hexToRgba(s.color,0.3)}">
+        <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block"></span>
+        <input aria-label="Rename ${s.name}" value="${String(s.name).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}" maxlength="30" onchange="renameTempSubject(${i},this.value)" style="width:125px;min-width:65px;border:0;border-bottom:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;padding:2px 0;outline-offset:3px">
+        <button class="chip-remove" aria-label="Remove ${s.name}" onclick="removeTempSubject(${i})">×</button>
+      </div>`).join('');
   }
-  el.innerHTML = tempSubjects.map((s, i) => `
-    <div class="chip" style="background:${hexToRgba(s.color,0.12)};color:${s.color};border-color:${hexToRgba(s.color,0.3)}">
-      <span style="width:8px;height:8px;border-radius:50%;background:${s.color};display:inline-block"></span>
-      ${s.name}
-      <button class="chip-remove" onclick="removeTempSubject(${i})">×</button>
-    </div>`).join('');
+  renderSubjectMoveOptions();
+}
+
+function renameTempSubject(i, value) {
+  const name = String(value || '').trim().slice(0,30);
+  if (!name) { renderSubjectChips(); return; }
+  tempSubjects[i].name = name;
+  renderSubjectMoveOptions();
+}
+
+function renderSubjectMoveOptions() {
+  const from = document.getElementById('move-from-subject');
+  const to = document.getElementById('move-to-subject');
+  const hint = document.getElementById('subject-move-hint');
+  if (!from || !to || !hint) return;
+  const previousFrom = from.value;
+  const previousTo = to.value;
+  from.innerHTML = tempSubjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  const selectedFrom = tempSubjects.some(s => s.id === previousFrom) ? previousFrom : (tempSubjects[0]?.id || '');
+  from.value = selectedFrom;
+  const destinations = tempSubjects.filter(s => s.id !== selectedFrom);
+  to.innerHTML = destinations.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  to.value = destinations.some(s => s.id === previousTo) ? previousTo : (destinations[0]?.id || '');
+  const count = selectedFrom ? tests.filter(t => t.subject === selectedFrom).length : 0;
+  hint.textContent = destinations.length ? `${count} assessment result${count===1?'':'s'} currently assigned to this subject. Past-paper marks are included too.` : 'Add at least two subjects to move scores between them.';
+  const button = document.querySelector('#subject-overlay button[onclick="moveSubjectScores()"]');
+  if (button) button.disabled = !destinations.length;
+}
+
+function moveSubjectScores() {
+  const from = document.getElementById('move-from-subject')?.value;
+  const to = document.getElementById('move-to-subject')?.value;
+  if (!from || !to || from === to) return;
+  const source = tempSubjects.find(s => s.id === from);
+  const destination = tempSubjects.find(s => s.id === to);
+  if (!source || !destination) return;
+  const assessmentCount = tests.filter(t => t.subject === from).length;
+  const paperCount = window.countTrackedPapersForSubject ? window.countTrackedPapersForSubject(from) : 0;
+  window.showConfirmDialog({
+    title: 'Move scores to ' + destination.name + '?',
+    message: assessmentCount + ' assessment result' + (assessmentCount===1?'':'s') + ' and ' + paperCount + ' past-paper entr' + (paperCount===1?'y':'ies') + ' will be reassigned from ' + source.name + '. Their marks and dates will stay the same.',
+    confirmText: 'Move scores',
+    onConfirm: function() {
+      tests.forEach(t => { if (t.subject === from) t.subject = to; });
+      Object.keys(topicMeta).forEach(key => {
+        if (!key.startsWith(from + '::')) return;
+        const topicKey = to + key.slice(from.length);
+        const oldMeta = topicMeta[key] || {};
+        const existing = topicMeta[topicKey] || {};
+        topicMeta[topicKey] = {
+          progress: Math.max(Number(existing.progress)||0, Number(oldMeta.progress)||0),
+          done: Boolean(existing.done || oldMeta.done)
+        };
+        delete topicMeta[key];
+      });
+      if (window.moveTrackedPapersSubject) window.moveTrackedPapersSubject(from, to);
+      save();
+      renderSubjectMoveOptions();
+      render();
+    }
+  });
 }
 
 function removeTempSubject(i) {
