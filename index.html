@@ -1984,18 +1984,52 @@ function renderTopics() {
     el.innerHTML = `<div class="panel"><div class="empty-msg"><strong>No data yet</strong>Log some tests first.</div></div>`;
     return;
   }
-  const heatTiles=topics.map(t=>{
+  // Build the heatmap hierarchy: subject → category (when configured) → topic.
+  const heatGroups = {};
+  for (const test of includedTests()) {
+    const subject = subjectById(test.subject);
+    if (!subject || !test.topic) continue;
+    const category = subjectCategories(subject).find(item => item.id === test.category);
+    const categoryKey = subjectCategories(subject).length ? (category?.id || '__uncategorised__') : '__all__';
+    const key = test.subject + '::' + categoryKey + '::' + test.topic.toLowerCase().trim();
+    if (!heatGroups[key]) heatGroups[key] = {
+      subject: test.subject, categoryKey,
+      categoryName: category?.name || (categoryKey === '__uncategorised__' ? 'Uncategorised' : ''),
+      topic: test.topic, total: 0, max: 0, count: 0
+    };
+    heatGroups[key].total += Number(test.score || 0);
+    heatGroups[key].max += Number(test.max || 0);
+    heatGroups[key].count++;
+  }
+  const heatStats = Object.values(heatGroups).map(item => ({
+    ...item, pct: item.max ? Math.round(item.total / item.max * 100) : 0
+  }));
+  const heatTile = t => {
     const cls=t.pct>=75?'heat-strong':t.pct>=50?'heat-mid':'heat-low';
-    const sub=subjectById(t.subject);
     return `<button class="heat-tile ${cls}" onclick="quickAddFromTopic('${t.subject}','${t.topic.replace(/'/g,"\\'")}')" title="Add another result for this topic">
-      <strong>${sub?.name||'Subject'} · ${t.topic}</strong><span>${t.pct}%</span><small>${t.count} assessment${t.count===1?'':'s'} · ${grade(t.pct)}</small>
+      <strong>${categorySafeText(t.topic)}</strong><span>${t.pct}%</span><small>${t.count} assessment${t.count===1?'':'s'} · ${grade(t.pct)}</small>
     </button>`;
+  };
+  const heatmapHtml = subjects.map(subject => {
+    const subjectTopics = heatStats.filter(item => item.subject === subject.id);
+    if (!subjectTopics.length) return '';
+    const hasCategories = subjectCategories(subject).length > 0;
+    const content = hasCategories
+      ? subjectCategories(subject).map(category => {
+          const items = subjectTopics.filter(item => item.categoryKey === category.id).sort((a,b) => a.pct-b.pct);
+          return items.length ? `<div class="heatmap-category"><div class="panel-sub" style="font-weight:650;margin:.8rem 0 .45rem">${categorySafeText(category.name)}</div><div class="heatmap-grid">${items.map(heatTile).join('')}</div></div>` : '';
+        }).join('') + (() => {
+          const uncategorised = subjectTopics.filter(item => item.categoryKey === '__uncategorised__').sort((a,b) => a.pct-b.pct);
+          return uncategorised.length ? `<div class="heatmap-category"><div class="panel-sub" style="font-weight:650;margin:.8rem 0 .45rem">Uncategorised</div><div class="heatmap-grid">${uncategorised.map(heatTile).join('')}</div></div>` : '';
+        })()
+      : `<div class="heatmap-grid">${subjectTopics.sort((a,b) => a.pct-b.pct).map(heatTile).join('')}</div>`;
+    return `<section class="heatmap-subject" style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)"><div class="panel-title" style="margin-bottom:.55rem;color:${subject.color}">${categorySafeText(subject.name)}</div>${content}</section>`;
   }).join('');
   el.innerHTML=`<div class="analytics-card wide" style="margin-bottom:1rem">
     <div class="analytics-heading">Performance heatmap</div>
-    <div class="analytics-sub">A quick view of topic strengths based on included results. Select a tile to log another result for that topic.</div>
+    <div class="analytics-sub">Topics are grouped by subject, then by category where you have created categories. Select a tile to log another result for that topic.</div>
     <div class="chart-legend" style="margin:0 0 .9rem"><span><i class="chart-dot" style="background:#4d9564"></i> Strong · 75%+</span><span><i class="chart-dot" style="background:#d4a638"></i> Developing · 50–74%</span><span><i class="chart-dot" style="background:#c65c55"></i> Needs attention · below 50%</span></div>
-    <div class="heatmap-grid">${heatTiles}</div>
+    ${heatmapHtml || '<div class="empty-msg">No topic results to display yet.</div>'}
   </div>`;
 
   const bySubject = {};
