@@ -1976,7 +1976,13 @@ function openCategoryTopicPicker(categoryId){
   if(subject)renderSubjectCategoryList(subject);
 }
 function toggleCategoryTopic(categoryId,index,checked){
-  const subject=subjectById(document.getElementById('subject-categories-overlay')?.dataset.subjectId);
+  const overlay=document.getElementById('subject-categories-overlay');
+  const list=document.getElementById('subject-categories-list');
+  const options=document.querySelector('.category-topic-options');
+  const listScroll=list?list.scrollTop:0;
+  const optionsScroll=options?options.scrollTop:0;
+  const overlayScroll=overlay?overlay.scrollTop:0;
+  const subject=subjectById(overlay?.dataset.subjectId);
   const category=subjectCategories(subject).find(c=>c.id===categoryId);
   if(!subject||!category)return;
   const names=[...new Set(tests.filter(t=>String(t.subject)===String(subject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
@@ -1992,6 +1998,15 @@ function toggleCategoryTopic(categoryId,index,checked){
   save();
   renderSubjectCategoryList(subject);
   render();
+  requestAnimationFrame(()=>{
+    const nextList=document.getElementById('subject-categories-list');
+    const nextOptions=document.querySelector('.category-topic-options');
+    if(nextList)nextList.scrollTop=listScroll;
+    if(nextOptions)nextOptions.scrollTop=optionsScroll;
+    if(overlay)overlay.scrollTop=overlayScroll;
+    const nextCheckbox=nextOptions?.querySelectorAll('input[type="checkbox"]')[index];
+    if(nextCheckbox)nextCheckbox.focus({preventScroll:true});
+  });
 }
 function addSubjectCategory(){
   const overlay=document.getElementById('subject-categories-overlay');
