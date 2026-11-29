@@ -1109,6 +1109,15 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 .account-page-heading h2{font:500 2rem 'Instrument Serif',serif}
 @media(max-width:900px){.account-page-wide{grid-template-columns:1fr}.account-hero-card,.account-achievements-card,.account-overview-card{grid-column:1;grid-row:auto}.account-overview-card{position:static}}
 @media(max-width:620px){.account-cover{height:95px}.account-identity{padding:0 1rem 1rem}.account-editor{padding:1rem}.profile-achievement-list{grid-template-columns:1fr}}
+
+/* Dashboard brand doubles as a home button */
+.nav-brand-home{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--text);padding:.42rem .6rem .42rem .15rem;margin-left:-.15rem;border-radius:9px;cursor:pointer;text-align:left;transition:transform .2s ease,background .2s ease,color .2s ease,box-shadow .2s ease}
+.nav-brand-home:hover{transform:translateY(-2px);background:var(--surface2);color:var(--accent);box-shadow:0 5px 16px rgba(0,0,0,.08)}
+.nav-brand-home:active{transform:translateY(0) scale(.98)}
+.nav-brand-home em{transition:color .2s ease}
+.nav-brand-home:hover em{color:var(--accent)}
+.nav-brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.nav-brand-home{transition:none}}
 </style>
 </head>
 <body>
@@ -1192,7 +1201,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 
   <!-- NAV -->
   <nav class="dashboard-nav">
-    <div class="nav-brand">Grade Tracker <em>beta</em></div>
+    <button class="nav-brand nav-brand-home" type="button" onclick="switchTab('overview')" aria-label="Go to overview" title="Go to overview">Grade Tracker <em>beta</em></button>
     <div class="nav-actions">
       <span id="account-label" hidden></span>
       <button id="logout-button" type="button" hidden></button>
