@@ -1299,6 +1299,60 @@ body.authenticated .home-dashboard-link { display:inline-flex; }
 @media(max-width:390px){
   .category-topic-options{grid-template-columns:1fr}
 }
+
+/* Dedicated full-screen topic assignment workspace */
+.topic-workspace-overlay{position:fixed;inset:0;z-index:250;background:var(--bg);color:var(--text);display:none;overflow:auto;padding:clamp(1rem,3vw,2.8rem)}
+.topic-workspace-overlay.open{display:block;animation:progressRise .22s ease both}
+body.topic-workspace-open{overflow:hidden}
+.topic-workspace-header{max-width:1500px;margin:0 auto 1.7rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
+.topic-workspace-eyebrow{font-size:.68rem;letter-spacing:.15em;font-weight:700;color:var(--muted);margin-bottom:.7rem}
+.topic-workspace-header h1{font:normal clamp(2rem,4vw,3.2rem)/1.05 'Instrument Serif',serif;letter-spacing:-.025em}
+.topic-workspace-header p{color:var(--dim);font-size:.88rem;margin-top:.55rem;max-width:680px;line-height:1.6}
+.topic-workspace-close{display:flex;align-items:center;gap:.55rem;border:1px solid var(--border);background:var(--surface);color:var(--dim);border-radius:10px;padding:.7rem .9rem;font:600 .8rem 'Instrument Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.topic-workspace-close:hover{border-color:var(--text);color:var(--text)}
+.topic-workspace-close:first-letter{font-size:1.3rem}
+.topic-workspace-layout{max-width:1500px;min-height:min(720px,calc(100vh - 190px));margin:0 auto;display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.topic-workspace-sidebar{background:var(--surface2);border-right:1px solid var(--border);padding:1.3rem;overflow-y:auto}
+.topic-workspace-side-label{font-size:.66rem;letter-spacing:.13em;font-weight:750;color:var(--muted);margin-bottom:.7rem}
+.topic-workspace-subject-list,.topic-workspace-category-list{display:grid;gap:.4rem}
+.topic-workspace-subject,.topic-workspace-category{width:100%;display:flex;align-items:center;gap:.65rem;text-align:left;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);padding:.75rem .8rem;font:600 .85rem 'Instrument Sans',sans-serif;cursor:pointer;transition:background .16s,border-color .16s}
+.topic-workspace-subject:hover,.topic-workspace-category:hover{background:var(--surface);border-color:var(--border)}
+.topic-workspace-subject.active,.topic-workspace-category.active{background:var(--surface);border-color:var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.topic-workspace-subject-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.topic-workspace-chevron{margin-left:auto;color:var(--muted);font-size:1.2rem}
+.topic-workspace-category-label{margin-top:1.8rem}
+.topic-workspace-category{justify-content:space-between;padding-left:1.05rem}
+.topic-workspace-category small{font-size:.68rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.topic-workspace-main{padding:clamp(1.2rem,3vw,2.3rem);min-width:0;display:flex;flex-direction:column}
+.topic-workspace-main-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;margin-bottom:1.3rem}
+.topic-workspace-main-head .topic-workspace-side-label{margin-bottom:.5rem}
+.topic-workspace-main-head h2{font:normal clamp(1.45rem,3vw,2.1rem) 'Instrument Serif',serif}
+.topic-workspace-main-head h2 span{color:var(--muted);font-style:italic}
+.topic-workspace-main-head p{color:var(--dim);font-size:.8rem;margin-top:.4rem}
+.topic-workspace-count{display:flex;align-items:baseline;gap:.35rem;color:var(--good);white-space:nowrap}
+.topic-workspace-count strong{font:2rem 'Instrument Serif',serif}
+.topic-workspace-count span{font-size:.7rem;color:var(--muted)}
+.topic-workspace-topic-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;align-content:start;overflow:auto;max-height:calc(100vh - 360px);padding:.15rem .35rem .6rem .1rem}
+.topic-workspace-topic{display:flex;align-items:center;gap:.8rem;min-width:0;min-height:68px;padding:.85rem 1rem;border:1px solid var(--border);border-radius:11px;background:var(--surface);cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.topic-workspace-topic:hover{transform:translateY(-1px);border-color:var(--good)}
+.topic-workspace-topic input{position:absolute;opacity:0;width:1px;height:1px}
+.topic-workspace-check{width:23px;height:23px;display:grid;place-items:center;border:1.5px solid var(--border);border-radius:7px;color:white;font-size:.85rem;font-weight:800;flex:0 0 auto}
+.topic-workspace-topic.selected{border-color:var(--good);background:color-mix(in srgb,var(--good) 7%,var(--surface))}
+.topic-workspace-topic.selected .topic-workspace-check{background:var(--good);border-color:var(--good)}
+.topic-workspace-topic-copy{display:grid;gap:.25rem;min-width:0}
+.topic-workspace-topic-copy strong{font-size:.84rem;overflow-wrap:anywhere}
+.topic-workspace-topic-copy small{font-size:.68rem;color:var(--muted)}
+.topic-workspace-topic.unavailable{background:var(--surface2);border-style:dashed;cursor:not-allowed;opacity:.82}
+.topic-workspace-topic.unavailable:hover{transform:none;border-color:var(--border)}
+.topic-workspace-topic.unavailable .topic-workspace-check{color:var(--danger);border-color:var(--border);background:transparent}
+.topic-workspace-topic.unavailable .topic-workspace-topic-copy small{color:var(--danger)}
+.topic-workspace-footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:1.2rem;border-top:1px solid var(--border);color:var(--muted);font-size:.72rem}
+.topic-workspace-no-topics{border:1px dashed var(--border);border-radius:12px;padding:3rem 1.5rem;text-align:center;margin:auto}
+.topic-workspace-no-topics strong{font:1.5rem 'Instrument Serif',serif}
+.topic-workspace-no-topics p,.topic-workspace-empty{font-size:.8rem;color:var(--muted);margin-top:.5rem;line-height:1.6}
+@media(max-width:850px){.topic-workspace-layout{grid-template-columns:230px minmax(0,1fr)}.topic-workspace-topic-list{grid-template-columns:1fr}}
+@media(max-width:620px){.topic-workspace-overlay{padding:.9rem}.topic-workspace-header{gap:.7rem}.topic-workspace-header p{font-size:.78rem}.topic-workspace-close{padding:.6rem}.topic-workspace-close span{display:none}.topic-workspace-layout{grid-template-columns:1fr;min-height:0}.topic-workspace-sidebar{border-right:0;border-bottom:1px solid var(--border);padding:1rem}.topic-workspace-subject-list{display:flex;overflow-x:auto;padding-bottom:.35rem}.topic-workspace-subject{width:auto;white-space:nowrap;flex:0 0 auto}.topic-workspace-chevron{display:none}.topic-workspace-category-label{margin-top:1rem}.topic-workspace-category-list{display:flex;overflow-x:auto;padding-bottom:.25rem}.topic-workspace-category{width:auto;white-space:nowrap;flex:0 0 auto;gap:.5rem}.topic-workspace-main{min-height:55vh}.topic-workspace-topic-list{max-height:55vh}.topic-workspace-main-head{align-items:flex-start}}
+
 </style>
 </head>
 <body>
@@ -1988,6 +2042,89 @@ function renderSubjectCategoryList(subject){
     return '<div class="subject-category-manage-card '+(expanded?'expanded':'')+'"><div class="subject-category-row"><span class="subject-category-name">'+categorySafeText(category.name)+'</span><small>'+count+' test'+(count===1?'':'s')+' · '+selected+' topic'+(selected===1?'':'s')+'</small><button type="button" class="category-topics-button" onclick="openCategoryTopicPicker(\''+category.id+'\')">'+(expanded?'Close':'Select topics')+'</button><button type="button" aria-label="Delete '+categorySafeText(category.name)+'" onclick="deleteSubjectCategory(\''+category.id+'\')">Remove</button></div>'+(expanded?renderCategoryTopicPicker(subject,category):'')+'</div>';
   }).join(''):'<div class="empty-msg">No categories yet. Add your first category below.</div>';
 }
+
+/* Full-page topic assignment workspace */
+let topicWorkspaceSubjectId='';
+let topicWorkspaceCategoryId='';
+function openTopicWorkspace(subjectId,categoryId){
+  const subject=subjectById(subjectId);
+  if(!subject||!subjectCategories(subject).some(c=>String(c.id)===String(categoryId)))return;
+  topicWorkspaceSubjectId=String(subjectId);
+  topicWorkspaceCategoryId=String(categoryId);
+  let page=document.getElementById('topic-workspace-overlay');
+  if(!page){
+    page=document.createElement('section');
+    page.id='topic-workspace-overlay';
+    page.className='topic-workspace-overlay';
+    page.setAttribute('aria-label','Topic assignment workspace');
+    document.body.appendChild(page);
+  }
+  renderTopicWorkspace();
+  page.classList.add('open');
+  document.body.classList.add('topic-workspace-open');
+}
+function closeTopicWorkspace(){
+  const page=document.getElementById('topic-workspace-overlay');
+  if(page)page.classList.remove('open');
+  document.body.classList.remove('topic-workspace-open');
+  render();
+}
+function renderTopicWorkspace(){
+  const page=document.getElementById('topic-workspace-overlay');
+  if(!page)return;
+  const activeSubject=subjectById(topicWorkspaceSubjectId);
+  if(!activeSubject){page.innerHTML='';return;}
+  const activeCategory=subjectCategories(activeSubject).find(c=>String(c.id)===String(topicWorkspaceCategoryId));
+  if(!activeCategory){topicWorkspaceCategoryId=subjectCategories(activeSubject)[0]?.id||'';}
+  const category=subjectCategories(activeSubject).find(c=>String(c.id)===String(topicWorkspaceCategoryId));
+  const categories=subjectCategories(activeSubject);
+  const names=[...new Set(tests.filter(t=>String(t.subject)===String(activeSubject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const chosen=category&&Array.isArray(category.topics)?category.topics:[];
+  const assignedCount=chosen.length;
+  page.innerHTML='<header class="topic-workspace-header"><div><div class="topic-workspace-eyebrow">OVERVIEW / SUBJECT CATEGORIES</div><h1>Organise your topics</h1><p>Choose a subject, open a category, then assign its topics. Each topic can belong to only one category.</p></div><button type="button" class="topic-workspace-close" onclick="closeTopicWorkspace()" aria-label="Close topic workspace">× <span>Back to categories</span></button></header>'+
+  '<div class="topic-workspace-layout"><aside class="topic-workspace-sidebar"><div class="topic-workspace-side-label">01 — SUBJECT</div><div class="topic-workspace-subject-list">'+subjects.map(item=>'<button type="button" class="topic-workspace-subject '+(String(item.id)===String(activeSubject.id)?'active':'')+'" onclick="selectWorkspaceSubject(\''+categorySafeText(item.id)+'\')"><span class="topic-workspace-subject-dot" style="background:'+categorySafeText(item.color||'#888')+'"></span>'+categorySafeText(item.name)+'<span class="topic-workspace-chevron">›</span></button>').join('')+'</div>'+
+  '<div class="topic-workspace-side-label topic-workspace-category-label">02 — CATEGORY</div><div class="topic-workspace-category-list">'+(categories.length?categories.map(item=>'<button type="button" class="topic-workspace-category '+(category&&String(item.id)===String(category.id)?'active':'')+'" onclick="selectWorkspaceCategory(\''+categorySafeText(item.id)+'\')"><span>'+categorySafeText(item.name)+'</span><small>'+(Array.isArray(item.topics)?item.topics.length:0)+' topics</small></button>').join(''):'<p class="topic-workspace-empty">This subject has no categories yet. Close this page and add one first.</p>')+'</div></aside>'+
+  '<main class="topic-workspace-main">'+(category?'<div class="topic-workspace-main-head"><div><div class="topic-workspace-side-label">03 — TOPIC SELECTION</div><h2>'+categorySafeText(activeSubject.name)+' <span>/</span> '+categorySafeText(category.name)+'</h2><p>Select every topic that belongs in this category.</p></div><div class="topic-workspace-count"><strong>'+assignedCount+'</strong><span>selected</span></div></div>'+
+  (names.length?'<div class="topic-workspace-topic-list">'+names.map((name,index)=>{
+    const isChosen=chosen.some(x=>String(x).trim().toLowerCase()===name.toLowerCase());
+    const owner=isChosen?null:categoryOwningTopic(activeSubject,name,category.id);
+    const blocked=!!owner;
+    return '<label class="topic-workspace-topic '+(isChosen?'selected':'')+(blocked?' unavailable':'')+'"><input type="checkbox" '+(isChosen?'checked ':'')+(blocked?'disabled ':'')+'onchange="toggleWorkspaceTopic('+index+',this.checked)"><span class="topic-workspace-check" aria-hidden="true">'+(isChosen?'✓':blocked?'×':'')+'</span><span class="topic-workspace-topic-copy"><strong>'+categorySafeText(name)+'</strong>'+(blocked?'<small><span aria-hidden="true">✕ </span>Already assigned to '+categorySafeText(owner.name)+'</small>':'<small>'+(isChosen?'Assigned to this category':'Available to select')+'</small>')+'</span></label>';
+  }).join('')+'</div>':'<div class="topic-workspace-no-topics"><strong>No topics available yet</strong><p>Log at least one test for '+categorySafeText(activeSubject.name)+' and its topic will appear here.</p></div>')+
+  '<div class="topic-workspace-footer"><span>'+names.length+' available topics · '+assignedCount+' selected</span><button type="button" class="btn btn-primary" onclick="closeTopicWorkspace()">Done</button></div>':'<div class="topic-workspace-no-topics"><strong>No categories yet</strong><p>Add a category before assigning topics.</p></div>')+'</main></div>';
+}
+function selectWorkspaceSubject(subjectId){
+  const subject=subjectById(subjectId);if(!subject)return;
+  topicWorkspaceSubjectId=String(subjectId);
+  topicWorkspaceCategoryId=subjectCategories(subject)[0]?.id||'';
+  renderTopicWorkspace();
+}
+function selectWorkspaceCategory(categoryId){
+  const subject=subjectById(topicWorkspaceSubjectId);
+  if(!subject||!subjectCategories(subject).some(c=>String(c.id)===String(categoryId)))return;
+  topicWorkspaceCategoryId=String(categoryId);
+  renderTopicWorkspace();
+}
+function toggleWorkspaceTopic(index,checked){
+  const subject=subjectById(topicWorkspaceSubjectId);
+  const category=subject&&subjectCategories(subject).find(c=>String(c.id)===String(topicWorkspaceCategoryId));
+  if(!subject||!category)return;
+  const names=[...new Set(tests.filter(t=>String(t.subject)===String(subject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const name=names[index];if(!name)return;
+  category.topics=Array.isArray(category.topics)?category.topics:[];
+  if(checked&&categoryOwningTopic(subject,name,category.id)){renderTopicWorkspace();return;}
+  if(checked&&!category.topics.some(x=>String(x).trim().toLowerCase()===name.toLowerCase()))category.topics.push(name);
+  if(!checked)category.topics=category.topics.filter(x=>String(x).trim().toLowerCase()!==name.toLowerCase());
+  tests.forEach(test=>{
+    if(String(test.subject)!==String(subject.id)||String(test.topic||'').trim().toLowerCase()!==name.toLowerCase())return;
+    if(checked)test.category=category.id;
+    else if(String(test.category)===String(category.id))delete test.category;
+  });
+  save();
+  renderTopicWorkspace();
+  render();
+}
+
 function categoryOwningTopic(subject,topicName,excludeCategoryId){
   const key=String(topicName||'').trim().toLowerCase();
   if(!key)return null;
