@@ -1,5 +1,5 @@
 (() => {
-  let extras={events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null};
+  let extras={events:[],sessions:[],goals:[],profile:{name:"",bio:"",avatar:"",accent:"#9185ef"},dark:false,notifications:false,classAverage:null};
   try{const saved=JSON.parse(localStorage.getItem("gt_extras")||"null");if(saved)extras=Object.assign(extras,saved);}catch(e){}
   let timer={seconds:1500,mode:"focus",running:false,id:null};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -10,7 +10,7 @@
   const oldGet=window.getGradeTrackerData;
   window.getGradeTrackerData=function(){return Object.assign({},oldGet(),{extras:extras});};
   const oldSet=window.setGradeTrackerData;
-  window.setGradeTrackerData=function(data){extras=data&&data.extras&&typeof data.extras==="object"?Object.assign({events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null},data.extras):{events:[],sessions:[],goals:[],profile:{name:""},dark:false,notifications:false,classAverage:null};oldSet(data);const dark=localStorage.getItem("gt_theme")==="dark";document.body.classList.toggle("dark-mode",dark);document.body.classList.toggle("theme-dark",dark);hubRender();};
+  window.setGradeTrackerData=function(data){extras=data&&data.extras&&typeof data.extras==="object"?Object.assign({events:[],sessions:[],goals:[],profile:{name:"",bio:"",avatar:"",accent:"#9185ef"},dark:false,notifications:false,classAverage:null},data.extras):{events:[],sessions:[],goals:[],profile:{name:"",bio:"",avatar:"",accent:"#9185ef"},dark:false,notifications:false,classAverage:null};oldSet(data);const dark=localStorage.getItem("gt_theme")==="dark";document.body.classList.toggle("dark-mode",dark);document.body.classList.toggle("theme-dark",dark);hubRender();};
   document.body.classList.toggle("dark-mode",!!extras.dark);
   const oldRender=window.render;
   window.render=function(){oldRender();hubRender();};
@@ -18,7 +18,7 @@
   function average(list){if(!list.length)return null;const a=list.reduce((x,t)=>x+Number(t.score||0),0),b=list.reduce((x,t)=>x+Number(t.max||0),0);return b?Math.round(a/b*100):null;}
   function counted(){return (tests||[]).filter(t=>t.includeInAverage!==false);}
   function topicStats(){const m={};counted().forEach(t=>{const k=t.subject+"::"+String(t.topic).toLowerCase();if(!m[k])m[k]={subject:t.subject,topic:t.topic,total:0,max:0};m[k].total+=Number(t.score);m[k].max+=Number(t.max);});return Object.values(m).map(t=>Object.assign(t,{pct:t.max?Math.round(t.total/t.max*100):0}));}
-  function hubRender(){renderCalendar();renderPlanner();renderGoals();renderBoundaries();renderTools();}
+  function hubRender(){renderCalendar();renderPlanner();renderGoals();renderBoundaries();renderTools();renderAccount();}
   window.editTestNote=function(id){const t=tests.find(x=>String(x.id)===String(id));if(!t)return;const note=prompt("Assessment notes:",t.notes||"");if(note===null)return;t.notes=note.trim().slice(0,240);window.save();window.render();};
   function renderCalendar(){
     const el=document.getElementById("tab-calendar");if(!el)return;
@@ -51,7 +51,52 @@
   }
   window.hubAddGoal=function(){const title=document.getElementById("hub-goal-title").value.trim(),subject=document.getElementById("hub-goal-subject").value,target=Number(document.getElementById("hub-goal-target").value),date=document.getElementById("hub-goal-date").value;if(!title||!subject||target<1||target>100){alert("Enter a goal and a target between 1 and 100%.");return;}extras.goals.push({id:Date.now(),title,subject,target,date:date||""});window.save();hubRender();};
   window.hubDeleteGoal=function(id){const item=extras.goals.find(g=>String(g.id)===String(id));if(!item)return;window.showConfirmDialog({title:"Delete this goal?",message:'“'+item.title+'” will be removed from your academic goals.',confirmText:"Delete goal",onConfirm:function(){extras.goals=extras.goals.filter(g=>String(g.id)!==String(id));window.save();hubRender();}});};
-  window.hubSaveProfile=function(){extras.profile.name=document.getElementById("hub-profile-name").value.trim();window.save();alert("Profile saved.");};
+  
+function renderAccount(){
+ const el=document.getElementById("tab-account");if(!el)return;
+ const p=extras.profile||(extras.profile={name:"",bio:"",avatar:"",accent:"#9185ef"});
+ const initials=(String(p.name||"").trim().split(/\s+/).map(x=>x[0]).join("").slice(0,2)||"GT").toUpperCase();
+ const photo=p.avatar?'<img src="'+esc(p.avatar)+'" alt="Your profile picture">':esc(initials);
+ const email=(document.getElementById("account-label")?.textContent||"").trim();
+ const accent=/^#[0-9a-f]{6}$/i.test(p.accent||"")?p.accent:"#9185ef";
+ el.innerHTML='<div class="account-page"><section class="account-profile-card"><div class="account-page-heading"><div class="home-eyebrow">YOUR PERSONAL SPACE</div><h2>Profile & account</h2><p>Make your Grade Tracker feel like yours. Your profile details are saved with your account and sync across devices.</p></div><div class="profile-photo-row"><div class="profile-photo" id="gt-profile-preview" style="--profile-accent:'+accent+'">'+photo+'</div><div><strong>Profile picture</strong><p class="account-help">Choose an image from your device. It is resized before being saved.</p><div class="profile-photo-actions"><label class="btn btn-ghost btn-sm" for="gt-profile-file" style="cursor:pointer">Choose picture</label><input id="gt-profile-file" type="file" accept="image/*" hidden onchange="gtProfileImageChanged(this)"><button class="btn btn-ghost btn-sm" type="button" onclick="gtRemoveProfileImage()">Remove</button></div></div></div><div class="profile-form-grid"><div class="field"><label for="gt-profile-name">Display name</label><input id="gt-profile-name" maxlength="40" value="'+esc(p.name||"")+'" placeholder="What should we call you?"></div><div class="field"><label for="gt-profile-accent">Profile accent</label><input id="gt-profile-accent" type="color" value="'+accent+'" onchange="gtPreviewProfileAccent(this.value)"></div><div class="field field-full"><label for="gt-profile-bio">Short bio</label><textarea id="gt-profile-bio" maxlength="180" placeholder="A little about your academic goals...">'+esc(p.bio||"")+'</textarea><p class="account-help">Up to 180 characters. You can leave this blank.</p></div></div><div class="profile-save-row"><button class="btn btn-primary" type="button" onclick="gtSaveAccountProfile()">Save changes</button></div><p class="account-help" id="gt-profile-status" role="status" aria-live="polite" style="margin-top:.7rem"></p></section><aside><section class="account-side-card"><h3 class="profile-side-card-title">Account overview</h3><div class="profile-side-stat"><span>Signed in as</span><strong>'+esc(email||"Your account")+'</strong></div><div class="profile-side-stat"><span>Profile status</span><strong>'+(p.name?"Personalised":"Not personalised")+'</strong></div><div class="profile-side-stat"><span>Data storage</span><strong>Account sync</strong></div></section><section class="account-side-card" style="margin-top:1rem"><h3 class="profile-side-card-title">Your profile, your choice</h3><p class="account-help">Your display name, bio, picture and accent colour are private to your Grade Tracker account. They are not shown publicly.</p></section></aside></div>';
+}
+window.gtPreviewProfileAccent=function(value){const preview=document.getElementById("gt-profile-preview");if(preview)preview.style.setProperty("--profile-accent",value);};
+window.gtProfileImageChanged=function(input){
+ const file=input.files&&input.files[0];if(!file)return;
+ const status=document.getElementById("gt-profile-status");
+ if(!file.type||!file.type.startsWith("image/")){if(status)status.textContent="Please choose an image file.";input.value="";return;}
+ if(file.size>8*1024*1024){if(status)status.textContent="Please choose an image smaller than 8 MB.";input.value="";return;}
+ const reader=new FileReader();
+ reader.onload=function(){
+  const img=new Image();
+  img.onload=function(){
+   const canvas=document.createElement("canvas"),max=420,scale=Math.min(1,max/Math.max(img.width,img.height));
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   extras.profile.avatar=canvas.toDataURL("image/jpeg",.78);
+   renderAccount();
+   const msg=document.getElementById("gt-profile-status");if(msg)msg.textContent="Picture ready. Select Save changes to sync it to your account.";
+  };
+  img.onerror=function(){if(status)status.textContent="That image could not be opened. Try another file.";};
+  img.src=reader.result;
+ };
+ reader.onerror=function(){if(status)status.textContent="Could not read that image. Please try again.";};
+ reader.readAsDataURL(file);
+};
+window.gtRemoveProfileImage=function(){extras.profile.avatar="";renderAccount();const msg=document.getElementById("gt-profile-status");if(msg)msg.textContent="Picture removed. Select Save changes to sync the update.";};
+window.gtSaveAccountProfile=function(){
+ const name=document.getElementById("gt-profile-name")?.value.trim()||"";
+ const bio=document.getElementById("gt-profile-bio")?.value.trim()||"";
+ const accent=document.getElementById("gt-profile-accent")?.value||"#9185ef";
+ extras.profile=Object.assign({},extras.profile,{name:name.slice(0,40),bio:bio.slice(0,180),accent:accent});
+ window.save();
+ const msg=document.getElementById("gt-profile-status");if(msg)msg.textContent="Profile saved. Your changes will sync to your account.";
+ if(window.syncAccountSidebar)window.syncAccountSidebar();
+};
+window.getGTProfile=function(){return Object.assign({name:"",bio:"",avatar:"",accent:"#9185ef"},extras.profile||{});};
+
+window.hubSaveProfile=function(){extras.profile.name=document.getElementById("hub-profile-name").value.trim();window.save();alert("Profile saved.");};
   window.hubDarkMode=function(){extras.dark=!extras.dark;document.body.classList.toggle("dark-mode",extras.dark);document.body.classList.toggle("theme-dark",extras.dark);localStorage.setItem("gt_theme",extras.dark?"dark":"light");window.save();hubRender();};
   window.hubClassCompare=function(){const n=Number(document.getElementById("hub-class-average").value);if(!Number.isFinite(n)||n<0||n>100){alert("Enter a percentage from 0 to 100.");return;}extras.classAverage=n;window.save();hubRender();};
   function download(name,type,data){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
