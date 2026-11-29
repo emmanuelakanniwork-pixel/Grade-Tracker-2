@@ -1625,8 +1625,12 @@ function render() {
 
 function switchTab(t) {
   activeTab = t;
+  if (t === 'account') {
+    try { render(); } catch (error) { console.error('Dashboard render issue while opening account:', error); }
+    if (window.renderGTAccount) window.renderGTAccount();
+    return;
+  }
   render();
-  if (t === 'account' && window.renderGTAccount) window.renderGTAccount();
 }
 
 // ── OVERVIEW ────────────────────────────────
