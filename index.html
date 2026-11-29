@@ -1010,6 +1010,13 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom p{color:#747a8e}
 body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a8e}
 @media(max-width:760px){.home-nav-actions{gap:.4rem}.home-theme-toggle{padding:.65rem}.home-theme-toggle .theme-label{display:none}.home-nav{padding:0 1rem}.journey-heading{grid-template-columns:1fr;gap:.8rem}.journey-track{grid-template-columns:1fr;gap:.65rem}.journey-connector{transform:rotate(90deg);justify-self:center}.journey-step{min-height:0}.home-journey{padding:4rem 1.3rem}.home-final-cta{gap:1.5rem}}
 @media(prefers-reduced-motion:reduce){.journey-step,.home-theme-toggle{transition:none!important}.journey-step:hover,.home-theme-toggle:hover{transform:none}}
+
+/* DASHBOARD FINISHING DETAILS */
+#main-content .tab-bar{scroll-padding-inline:50%}
+#main-content .tab.active{position:relative;color:var(--text);background:linear-gradient(145deg,var(--surface),var(--surface2));border-color:var(--accent);box-shadow:0 5px 18px rgba(143,128,255,.18),inset 0 1px 0 rgba(255,255,255,.12)}
+#main-content .tab.active:after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:9px;background:var(--accent);opacity:.85}
+#main-content .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#main-content .tab-bar{scroll-behavior:auto}#main-content .tab.active{animation:none}}
 </style>
 </head>
 <body>
@@ -1529,6 +1536,16 @@ function render() {
     <div class="tab-content ${activeTab==='tools'?'active':''}" id="tab-tools"></div>
     <div class="tab-content ${activeTab==='papers'?'active':''}" id="tab-papers"></div>
   `;
+
+  // Keep the selected navigation tile centred whenever the dashboard is rebuilt.
+  requestAnimationFrame(function(){
+    const bar = document.querySelector('#main-content .tab-bar');
+    const selected = bar && bar.querySelector('.tab.active');
+    if (!bar || !selected) return;
+    const target = selected.offsetLeft + selected.offsetWidth / 2 - bar.clientWidth / 2;
+    const max = Math.max(0, bar.scrollWidth - bar.clientWidth);
+    bar.scrollTo({ left: Math.max(0, Math.min(max, target)), behavior: 'smooth' });
+  });
 
   renderOverview();
   renderProgress();
