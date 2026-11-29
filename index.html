@@ -2424,6 +2424,22 @@ function saveSubjects() {
 // ──────────────────────────────────────────────
 // ADD TEST
 // ──────────────────────────────────────────────
+// Keep the last logged test date across subjects during an active session.
+function localDateInputValue(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+}
+let lastLoggedTestDate = localDateInputValue();
+let lastWebsiteActivityAt = Date.now();
+['click', 'keydown', 'input', 'scroll', 'pointerdown', 'touchstart'].forEach(eventName => {
+  document.addEventListener(eventName, () => { lastWebsiteActivityAt = Date.now(); }, { passive: true });
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') lastWebsiteActivityAt = Date.now() - 300001;
+});
+
 function openAddTest() {
   if (!subjects.length) { openSubjectManager(); return; }
   const sel = document.getElementById('m-subject');
@@ -2434,7 +2450,10 @@ function openAddTest() {
   document.getElementById('m-type').value = 'Assessment';
   document.getElementById('m-score').value = '';
   document.getElementById('m-max').value = '';
-  document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+  if (Date.now() - lastWebsiteActivityAt >= 300000) {
+    lastLoggedTestDate = localDateInputValue();
+  }
+  document.getElementById('m-date').value = lastLoggedTestDate;
   document.getElementById('live-pct-preview').textContent = '';
   document.getElementById('add-overlay').classList.add('open');
 
@@ -2491,8 +2510,9 @@ function submitTest() {
   if (score > max) { alert("Score can't exceed max."); return; }
 
   const dateStr = dateVal
-    ? new Date(dateVal).toLocaleDateString('en-GB')
+    ? new Date(dateVal + 'T00:00:00').toLocaleDateString('en-GB')
     : new Date().toLocaleDateString('en-GB');
+  lastLoggedTestDate = dateVal || localDateInputValue();
 
   const type = document.getElementById('m-type')?.value || 'Assessment';
   const notes = document.getElementById('m-notes')?.value.trim() || '';
