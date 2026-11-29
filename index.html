@@ -1521,7 +1521,7 @@ function calcStreak() {
 function render() {
   const mc = document.getElementById('main-content');
 
-  if (!subjects.length) {
+  if (!subjects.length && activeTab !== "account") {
     mc.innerHTML = `
       <div class="setup-banner">
         <h2>Welcome to Grade Tracker</h2>
@@ -2126,13 +2126,20 @@ render();
   function syncAccount(){
     var label=document.getElementById('account-label');
     var value=(label&&label.textContent.trim())||'Signed in to Grade Tracker';
+    var profile=window.getGTProfile?window.getGTProfile():{};
+    var displayName=(profile.name||'').trim();
     var email=document.getElementById('sidebar-account-email');
     var name=document.getElementById('sidebar-account-name');
     var avatar=document.getElementById('sidebar-avatar');
     if(email)email.textContent=value;
-    if(name)name.textContent=value.includes('@')?value.split('@')[0]:'Your account';
-    if(avatar)avatar.textContent=value.includes('@')?value.slice(0,1).toUpperCase():'GT';
+    if(name)name.textContent=displayName|| (value.includes('@')?value.split('@')[0]:'Your account');
+    if(avatar){
+      if(profile.avatar)avatar.innerHTML='<img src="'+profile.avatar+'" alt="">';
+      else avatar.textContent=displayName?displayName.split(/\\s+/).map(function(x){return x[0]||''}).join('').slice(0,2).toUpperCase():'GT';
+      if(profile.accent)avatar.style.background='linear-gradient(140deg,'+profile.accent+',#4e496d)';
+    }
   }
+  window.syncAccountSidebar=syncAccount;
   window.toggleSidebar=function(){var open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);scrim.classList.toggle('open',open);sidebar.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)syncAccount();};
   window.closeSidebar=function(){sidebar.classList.remove('open');scrim.classList.remove('open');sidebar.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');document.body.style.overflow='';};
   function syncThemeControls(dark){
