@@ -1118,6 +1118,22 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 .nav-brand-home:hover em{color:var(--accent)}
 .nav-brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.nav-brand-home{transition:none}}
+
+/* TEST LOG MORE OPTIONS */
+.log-subject-cell{display:flex;align-items:center;gap:.4rem;min-width:0}
+.test-more-wrap{position:relative;display:inline-flex}
+.test-more-btn{width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:700 1.15rem/1 'Instrument Sans',sans-serif;cursor:pointer;letter-spacing:1px}
+.test-more-btn:hover,.test-more-btn[aria-expanded="true"]{background:var(--surface2);border-color:var(--border);color:var(--text)}
+.test-more-menu{position:absolute;z-index:30;left:0;top:calc(100% + 5px);width:205px;padding:.4rem;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:0 12px 32px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:.2rem}
+.test-more-menu[hidden]{display:none}
+.test-more-menu>button,.test-move-row>button{width:100%;text-align:left;border:0;background:transparent;padding:.55rem .65rem;border-radius:6px;color:var(--text);font:500 .78rem 'Instrument Sans',sans-serif;cursor:pointer}
+.test-more-menu>button:hover,.test-move-row>button:hover{background:var(--surface2)}
+.test-move-row{border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.55rem .35rem;display:flex;flex-direction:column;gap:.4rem}
+.test-move-row label{font-size:.68rem;color:var(--muted);padding:0 .25rem}
+.test-move-row select{width:100%;min-width:0;padding:.45rem;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font: .75rem 'Instrument Sans',sans-serif}
+.test-move-row>button.test-menu-move{background:var(--surface2);text-align:center;font-weight:600}
+.test-move-row>button:disabled{opacity:.45;cursor:not-allowed}
+.test-more-menu>button.test-menu-delete{color:var(--danger)}
 </style>
 </head>
 <body>
@@ -1870,22 +1886,31 @@ function renderLog() {
     return `
       <tr>
         <td>${t.date}</td>
-        <td><span class="pill" style="background:${hexToRgba(sub.color,0.12)};color:${sub.color}">${sub.name}</span></td>
-        <td style="color:var(--text)">${t.topic}${t.notes?'<div style="font-size:.68rem;color:var(--muted);margin-top:.2rem">'+String(t.notes).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>":""}<div><button class="del-btn" onclick="editTestNote(${t.id})">edit note</button></div></td>
+        <td>
+          <div class="log-subject-cell">
+            <span class="pill" style="background:${hexToRgba(sub.color,0.12)};color:${sub.color}">${sub.name}</span>
+            <div class="test-more-wrap">
+              <button class="test-more-btn" type="button" aria-label="More options for ${t.topic}" aria-expanded="false" onclick="toggleTestMenu(${t.id},this)">⋯</button>
+              <div class="test-more-menu" id="test-menu-${t.id}" hidden>
+                <button type="button" onclick="editTestNote(${t.id})">Edit note</button>
+                <div class="test-move-row">
+                  <label for="move-test-${t.id}">Move to subject</label>
+                  <select id="move-test-${t.id}" aria-label="Move ${t.topic} to another subject">
+                    ${subjects.filter(x=>x.id!==t.subject).map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}
+                  </select>
+                  <button type="button" class="test-menu-move" onclick="moveSingleTest(${t.id})" ${subjects.length<2?'disabled':''}>Move test</button>
+                </div>
+                <button type="button" class="test-menu-delete" onclick="deleteTest(${t.id})">Delete test</button>
+              </div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--text)">${t.topic}${t.notes?'<div style="font-size:.68rem;color:var(--muted);margin-top:.2rem">'+String(t.notes).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>":""}</td>
         <td>${t.score}/${t.max}</td>
         <td><span class="pill" style="background:var(--surface2);color:var(--dim)">${t.type||'Assessment'}</span></td>
         <td class="${pctClass(p)}" style="font-weight:600">${p}%</td>
         <td><label class="include-toggle" title="Include this assessment in averages"><input type="checkbox" ${t.includeInAverage===false?'':'checked'} onchange="toggleAssessmentInAverage(${t.id},this.checked)"> Include</label></td>
-        <td><span class="grade-badge" style="background:${hexToRgba(gradeColor(p),0.12)};color:${gradeColor(p)}">${grade(p)}</span></td>
-        <td>
-          <div style="display:flex;flex-direction:column;gap:.35rem;min-width:125px">
-            <select id="move-test-${t.id}" aria-label="Move ${t.topic} to another subject" style="max-width:150px;padding:.35rem;font-size:.75rem">
-              ${subjects.filter(x=>x.id!==t.subject).map(x=>`<option value="${x.id}">${x.name}</option>`).join('')}
-            </select>
-            <button class="btn btn-ghost btn-sm" type="button" onclick="moveSingleTest(${t.id})">Move test</button>
-            <button class="del-btn" onclick="deleteTest(${t.id})">delete</button>
-          </div>
-        </td>
+        <td><span class="grade-badge" style="background:${hexToRgba(gradeColor(p),0.12);color:${gradeColor(p)}">${grade(p)}</span></td>
       </tr>`;
   }).join('');
 
@@ -1896,13 +1921,64 @@ function renderLog() {
       <div class="panel-sub">${tests.length} test${tests.length>1?'s':''} logged</div>
       <table class="log-table">
         <thead><tr>
-          <th>Date</th><th>Subject</th><th>Topic</th><th>Score</th><th>Type</th><th>%</th><th>Average</th><th>Grade</th><th>Actions</th>
+          <th>Date</th><th>Subject</th><th>Topic</th><th>Score</th><th>Type</th><th>%</th><th>Average</th><th>Grade</th>
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>`;
 }
 
+
+function closeAllTestMenus(exceptId) {
+  document.querySelectorAll('.test-more-menu').forEach(menu => {
+    if (exceptId && menu.id === 'test-menu-' + exceptId) return;
+    menu.hidden = true;
+  });
+  document.querySelectorAll('.test-more-btn').forEach(button => {
+    const id = button.getAttribute('aria-controls');
+    if (!exceptId || id !== 'test-menu-' + exceptId) button.setAttribute('aria-expanded','false');
+  });
+}
+function toggleTestMenu(id, button) {
+  const menu = document.getElementById('test-menu-' + id);
+  if (!menu) return;
+  const willOpen = menu.hidden;
+  closeAllTestMenus(id);
+  menu.hidden = !willOpen;
+  button.setAttribute('aria-expanded',String(willOpen));
+  button.setAttribute('aria-controls','test-menu-' + id);
+}
+document.addEventListener('click', function(event) {
+  if (!event.target.closest('.test-more-wrap')) closeAllTestMenus();
+});
+function editTestNote(id) {
+  const test = tests.find(t => String(t.id) === String(id));
+  if (!test) return;
+  closeAllTestMenus();
+  let overlay = document.getElementById('test-note-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'test-note-overlay';
+    overlay.className = 'overlay';
+    overlay.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="test-note-title"><h2 id="test-note-title">Edit note</h2><p id="test-note-description"></p><textarea id="test-note-input" rows="5" maxlength="1000" style="width:100%;resize:vertical;padding:.75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit"></textarea><div class="modal-actions"><button type="button" class="btn btn-ghost" id="test-note-cancel">Cancel</button><button type="button" class="btn btn-primary" id="test-note-save">Save note</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('test-note-cancel').addEventListener('click', () => overlay.classList.remove('open'));
+    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.classList.remove('open'); });
+    document.getElementById('test-note-save').addEventListener('click', function() {
+      const active = tests.find(t => String(t.id) === String(overlay.dataset.testId));
+      if (!active) return;
+      active.notes = document.getElementById('test-note-input').value.trim();
+      save();
+      overlay.classList.remove('open');
+      render();
+    });
+  }
+  overlay.dataset.testId = id;
+  document.getElementById('test-note-description').textContent = 'Add or update the note for “' + test.topic + '”.';
+  document.getElementById('test-note-input').value = test.notes || '';
+  overlay.classList.add('open');
+  document.getElementById('test-note-input').focus();
+}
 
 function moveSingleTest(id) {
   const test = tests.find(t => String(t.id) === String(id));
