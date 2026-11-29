@@ -980,6 +980,10 @@ body.theme-dark .heat-low,body.dark-mode .heat-low{background:#472d35;color:#f0a
 .journey-step p{max-width:260px;color:#9c9eb2;font-size:.78rem;line-height:1.7}
 .journey-connector{align-self:center;color:#a99cff;font-size:1.25rem}
 .home-feature,.journey-step,.journey-heading,.home-final-cta{will-change:transform,opacity}
+.journey-heading,.journey-step,.home-final-cta{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.journey-heading.revealed,.journey-step.revealed,.home-final-cta.revealed{opacity:1;transform:translateY(0)}
+.journey-step:nth-child(3){transition-delay:.1s}.journey-step:nth-child(5){transition-delay:.2s}
+
 body:not(.theme-dark):not(.dark-mode) #home-screen{--home-bg:#f5f6fb;--home-panel:#fff;--home-line:rgba(32,37,57,.12);--home-text:#202235;--home-muted:#656b82;background:var(--home-bg);color:var(--home-text)}
 body:not(.theme-dark):not(.dark-mode) #home-screen .home-nav{border-color:rgba(32,37,57,.1)}
 body:not(.theme-dark):not(.dark-mode) #home-screen .home-brand{color:#202235}
