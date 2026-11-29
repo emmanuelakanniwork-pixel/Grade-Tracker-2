@@ -1272,6 +1272,12 @@ body.authenticated .home-dashboard-link { display:inline-flex; }
 .category-topic-option{display:flex;align-items:center;gap:.65rem;padding:.8rem .85rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-size:.82rem;color:var(--text);cursor:pointer;transition:border-color .18s,transform .18s;min-height:48px}
 .category-topic-option:hover{border-color:var(--good);transform:translateY(-1px)}
 .category-topic-option input{accent-color:var(--good);width:17px;height:17px;flex:0 0 auto}
+.category-topic-option-copy{display:flex;flex-direction:column;gap:.2rem;min-width:0}
+.category-topic-option-name{font-weight:500}
+.category-topic-option-copy small{font-size:.68rem;color:var(--danger);line-height:1.35}
+.category-topic-option.topic-already-assigned{background:var(--surface2);border-style:dashed;border-color:var(--border);color:var(--muted);cursor:not-allowed;opacity:.78}
+.category-topic-option.topic-already-assigned:hover{border-color:var(--border);transform:none}
+.category-topic-option.topic-already-assigned input{accent-color:var(--muted);cursor:not-allowed}
 .category-topic-note{margin-top:.8rem!important;font-size:.72rem!important}
 @media(max-width:700px){.category-manager-modal{width:96vw;padding:1.2rem}.category-topic-options{grid-template-columns:repeat(2,minmax(0,1fr));max-height:56vh}}
 @media(max-width:520px){#subject-categories-overlay{padding:1vh 1vw}.subject-category-row{gap:.4rem}.subject-category-row small{width:100%;order:3}.category-topic-options{grid-template-columns:1fr;max-height:58vh}.subject-categories-list{max-height:55vh}}
@@ -1964,11 +1970,30 @@ function renderSubjectCategoryList(subject){
     return '<div class="subject-category-manage-card '+(expanded?'expanded':'')+'"><div class="subject-category-row"><span class="subject-category-name">'+categorySafeText(category.name)+'</span><small>'+count+' test'+(count===1?'':'s')+' · '+selected+' topic'+(selected===1?'':'s')+'</small><button type="button" class="category-topics-button" onclick="openCategoryTopicPicker(\''+category.id+'\')">'+(expanded?'Close':'Select topics')+'</button><button type="button" aria-label="Delete '+categorySafeText(category.name)+'" onclick="deleteSubjectCategory(\''+category.id+'\')">Remove</button></div>'+(expanded?renderCategoryTopicPicker(subject,category):'')+'</div>';
   }).join(''):'<div class="empty-msg">No categories yet. Add your first category below.</div>';
 }
+function categoryOwningTopic(subject,topicName,excludeCategoryId){
+  const key=String(topicName||'').trim().toLowerCase();
+  if(!key)return null;
+  const categories=subjectCategories(subject);
+  // The saved topic list is the primary source; existing test assignments also
+  // protect older data where a category's topic list may not have been populated.
+  return categories.find(item=>{
+    if(String(item.id)===String(excludeCategoryId))return false;
+    const listed=Array.isArray(item.topics)&&item.topics.some(name=>String(name).trim().toLowerCase()===key);
+    const assigned=tests.some(test=>String(test.subject)===String(subject.id)&&String(test.topic||'').trim().toLowerCase()===key&&String(test.category)===String(item.id));
+    return listed||assigned;
+  })||null;
+}
 function renderCategoryTopicPicker(subject,category){
   const names=[...new Set(tests.filter(t=>String(t.subject)===String(subject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const chosen=Array.isArray(category.topics)?category.topics:[];
   if(!names.length)return '<div class="category-topic-picker"><strong>No topics to choose yet</strong><p>Log a test with a topic in '+categorySafeText(subject.name)+' first. It will appear here.</p></div>';
-  return '<div class="category-topic-picker"><div class="category-topic-picker-heading"><div><strong>Topics in '+categorySafeText(category.name)+'</strong><p>Select the topics that belong in this category.</p></div><span>'+chosen.length+' selected</span></div><div class="category-topic-options">'+names.map((name,i)=>'<label class="category-topic-option"><input type="checkbox" '+(chosen.some(x=>String(x).toLowerCase()===name.toLowerCase())?'checked':'')+' onchange="toggleCategoryTopic(\''+category.id+'\','+i+',this.checked)"><span>'+categorySafeText(name)+'</span></label>').join('')+'</div><p class="category-topic-note">Selecting a topic moves its existing tests into this category. Unticking it removes this category assignment.</p></div>';
+  const availableCount=names.filter(name=>!categoryOwningTopic(subject,name,category.id)).length+chosen.length;
+  return '<div class="category-topic-picker"><div class="category-topic-picker-heading"><div><strong>Topics in '+categorySafeText(category.name)+'</strong><p>Select the topics that belong in this category.</p></div><span>'+chosen.length+' selected</span></div><div class="category-topic-options">'+names.map((name,i)=>{
+    const isChosen=chosen.some(x=>String(x).trim().toLowerCase()===name.toLowerCase());
+    const owner=isChosen?null:categoryOwningTopic(subject,name,category.id);
+    const blocked=!!owner;
+    return '<label class="category-topic-option '+(blocked?'topic-already-assigned':'')+'"><input type="checkbox" '+(isChosen?'checked ':'')+(blocked?'disabled ':'')+'onchange="toggleCategoryTopic(\''+category.id+'\','+i+',this.checked)"><span class="category-topic-option-copy"><span class="category-topic-option-name">'+categorySafeText(name)+'</span>'+(blocked?'<small><span aria-hidden="true">✕ </span>Already in '+categorySafeText(owner.name)+'</small>':'')+'</span></label>';
+  }).join('')+'</div><p class="category-topic-note">A topic can only belong to one category. Unavailable topics are marked with the category they already belong to.</p></div>';
 }
 function openCategoryTopicPicker(categoryId){
   categoryTopicPickerId=categoryTopicPickerId===categoryId?'':categoryId;
@@ -1988,7 +2013,13 @@ function toggleCategoryTopic(categoryId,index,checked){
   const names=[...new Set(tests.filter(t=>String(t.subject)===String(subject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   const name=names[index];if(!name)return;
   category.topics=Array.isArray(category.topics)?category.topics:[];
-  if(checked&&!category.topics.some(x=>String(x).toLowerCase()===name.toLowerCase()))category.topics.push(name);
+  // Enforce one-category-per-topic even if a disabled control is triggered indirectly.
+  const existingOwner=checked?categoryOwningTopic(subject,name,category.id):null;
+  if(existingOwner){
+    renderSubjectCategoryList(subject);
+    return;
+  }
+  if(checked&&!category.topics.some(x=>String(x).trim().toLowerCase()===name.toLowerCase()))category.topics.push(name);
   if(!checked)category.topics=category.topics.filter(x=>String(x).toLowerCase()!==name.toLowerCase());
   tests.forEach(test=>{
     if(String(test.subject)!==String(subject.id)||String(test.topic||'').trim().toLowerCase()!==name.toLowerCase())return;
