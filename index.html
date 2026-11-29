@@ -1250,6 +1250,28 @@ body.authenticated .home-dashboard-link { display:inline-flex; }
 @media(max-width:520px){.progress-heading-row{flex-direction:column}.progress-control-deck{grid-template-columns:1fr 1fr;gap:.55rem}.progress-filter-trigger{padding:.65rem .55rem}.progress-summary-strip{grid-template-columns:repeat(2,1fr)}.progress-point-detail{gap:.6rem}.progress-detail-row{min-width:120px}}
 @media(prefers-reduced-motion:reduce){.progress-analytics-card *{animation:none!important;transition:none!important}.progress-line{stroke-dashoffset:0}}
 
+
+/* Category-to-topic assignment */
+.category-manager-modal{max-width:620px;width:min(620px,94vw)}
+.subject-category-manage-card{border:1px solid var(--border);border-radius:12px;margin:.55rem 0;overflow:hidden;background:var(--surface)}
+.subject-category-manage-card.expanded{border-color:var(--accent,var(--good));box-shadow:0 5px 20px rgba(0,0,0,.06)}
+.subject-category-row{display:flex;align-items:center;gap:.55rem;padding:.7rem .75rem;flex-wrap:wrap}
+.subject-category-row .subject-category-name{font-weight:650;flex:1;min-width:90px}
+.subject-category-row small{color:var(--muted);font-size:.68rem;white-space:nowrap}
+.subject-category-row button{border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--dim);padding:.4rem .6rem;font:600 .68rem 'Instrument Sans',sans-serif;cursor:pointer;transition:all .18s}
+.subject-category-row button:hover{border-color:var(--good);color:var(--text);transform:translateY(-1px)}
+.subject-category-row button:last-child:hover{border-color:var(--danger);color:var(--danger)}
+.category-topic-picker{padding:.9rem;border-top:1px solid var(--border);background:var(--surface2);animation:progressRise .22s ease both}
+.category-topic-picker-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.75rem}
+.category-topic-picker-heading strong,.category-topic-picker>strong{font:1.15rem 'Instrument Serif',serif;color:var(--text)}
+.category-topic-picker-heading p,.category-topic-picker>p{font-size:.72rem;color:var(--muted);margin:.2rem 0 0}
+.category-topic-picker-heading>span{font-size:.65rem;font-weight:700;color:var(--good);padding:.35rem .55rem;border-radius:100px;background:var(--surface)}
+.category-topic-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.category-topic-option{display:flex;align-items:center;gap:.55rem;padding:.6rem .65rem;border:1px solid var(--border);border-radius:9px;background:var(--surface);font-size:.75rem;color:var(--text);cursor:pointer;transition:border-color .18s,transform .18s}
+.category-topic-option:hover{border-color:var(--good);transform:translateY(-1px)}
+.category-topic-option input{accent-color:var(--good);width:15px;height:15px;flex:0 0 auto}
+.category-topic-note{margin-top:.7rem!important;font-size:.65rem!important}
+@media(max-width:520px){.subject-category-row{gap:.4rem}.subject-category-row small{width:100%;order:3}.category-topic-options{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1907,50 +1929,77 @@ function renderSubjectCategoriesSummary(subject) {
     return '<div class="subject-category-stat"><span>' + categorySafeText(category.name) + '</span><small>' + average + '% · ' + list.length + ' test' + (list.length===1?'':'s') + '</small></div>';
   }).join('') + '</div>';
 }
+let categoryTopicPickerId='';
 function openSubjectCategories(subjectId) {
-  const subject = subjectById(subjectId);
-  if (!subject) return;
-  let overlay = document.getElementById('subject-categories-overlay');
-  if (!overlay) {
-    overlay = document.createElement('div');
-    overlay.id = 'subject-categories-overlay';
-    overlay.className = 'overlay';
-    overlay.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="subject-categories-title"><h2 id="subject-categories-title">Subject categories</h2><p id="subject-categories-description"></p><div id="subject-categories-list" class="subject-categories-list"></div><div class="subject-category-add"><input id="subject-category-name" maxlength="30" placeholder="e.g. Pure, Statistics, Mechanics" aria-label="New category name"><button type="button" class="btn btn-primary" id="subject-category-add-button">Add</button></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="subject-categories-done">Done</button></div></div>';
+  const subject=subjectById(subjectId);if(!subject)return;
+  let overlay=document.getElementById('subject-categories-overlay');
+  if(!overlay){
+    overlay=document.createElement('div');overlay.id='subject-categories-overlay';overlay.className='overlay';
+    overlay.innerHTML='<div class="modal category-manager-modal" role="dialog" aria-modal="true" aria-labelledby="subject-categories-title"><h2 id="subject-categories-title">Subject categories</h2><p id="subject-categories-description"></p><div id="subject-categories-list" class="subject-categories-list"></div><div class="subject-category-add"><input id="subject-category-name" maxlength="30" placeholder="e.g. Pure, Statistics, Mechanics" aria-label="New category name"><button type="button" class="btn btn-primary" id="subject-category-add-button">Add</button></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="subject-categories-done">Done</button></div></div>';
     document.body.appendChild(overlay);
-    document.getElementById('subject-categories-done').addEventListener('click', () => { overlay.classList.remove('open'); render(); });
-    document.getElementById('subject-category-add-button').addEventListener('click', addSubjectCategory);
-    document.getElementById('subject-category-name').addEventListener('keydown', event => { if(event.key==='Enter') addSubjectCategory(); });
-    overlay.addEventListener('click', event => { if(event.target===overlay){overlay.classList.remove('open');render();} });
+    document.getElementById('subject-categories-done').addEventListener('click',()=>{overlay.classList.remove('open');categoryTopicPickerId='';render();});
+    document.getElementById('subject-category-add-button').addEventListener('click',addSubjectCategory);
+    document.getElementById('subject-category-name').addEventListener('keydown',event=>{if(event.key==='Enter')addSubjectCategory();});
+    overlay.addEventListener('click',event=>{if(event.target===overlay){overlay.classList.remove('open');categoryTopicPickerId='';render();}});
   }
-  overlay.dataset.subjectId = subjectId;
-  document.getElementById('subject-categories-title').textContent = subject.name + ' categories';
-  document.getElementById('subject-categories-description').textContent = 'Split ' + subject.name + ' into sections. Assign individual tests to a category from the Test Log options menu.';
-  document.getElementById('subject-category-name').value = '';
+  overlay.dataset.subjectId=subjectId;
+  document.getElementById('subject-categories-title').textContent=subject.name+' categories';
+  document.getElementById('subject-categories-description').textContent='Create sections for '+subject.name+', then choose which topics belong in each category. Assignments will also update the categories shown on your tests.';
+  document.getElementById('subject-category-name').value='';
+  categoryTopicPickerId='';
   renderSubjectCategoryList(subject);
   overlay.classList.add('open');
   document.getElementById('subject-category-name').focus();
 }
-function renderSubjectCategoryList(subject) {
-  const host = document.getElementById('subject-categories-list');
-  if (!host) return;
-  const categories = subjectCategories(subject);
-  host.innerHTML = categories.length ? categories.map(category => {
-    const count = tests.filter(test => test.subject===subject.id && test.category===category.id).length;
-    return '<div class="subject-category-row"><span>' + categorySafeText(category.name) + '</span><small>' + count + ' test' + (count===1?'':'s') + '</small><button type="button" aria-label="Delete ' + categorySafeText(category.name) + '" onclick="deleteSubjectCategory(\'' + category.id + '\')">Remove</button></div>';
-  }).join('') : '<div class="empty-msg">No categories yet. Add your first category below.</div>';
+function renderSubjectCategoryList(subject){
+  const host=document.getElementById('subject-categories-list');if(!host)return;
+  const categories=subjectCategories(subject);
+  host.innerHTML=categories.length?categories.map(category=>{
+    const count=tests.filter(test=>test.subject===subject.id&&test.category===category.id).length;
+    const selected=Array.isArray(category.topics)?category.topics.length:0;
+    const expanded=categoryTopicPickerId===category.id;
+    return '<div class="subject-category-manage-card '+(expanded?'expanded':'')+'"><div class="subject-category-row"><span class="subject-category-name">'+categorySafeText(category.name)+'</span><small>'+count+' test'+(count===1?'':'s')+' · '+selected+' topic'+(selected===1?'':'s')+'</small><button type="button" class="category-topics-button" onclick="openCategoryTopicPicker(\''+category.id+'\')">'+(expanded?'Close':'Select topics')+'</button><button type="button" aria-label="Delete '+categorySafeText(category.name)+'" onclick="deleteSubjectCategory(\''+category.id+'\')">Remove</button></div>'+(expanded?renderCategoryTopicPicker(subject,category):'')+'</div>';
+  }).join(''):'<div class="empty-msg">No categories yet. Add your first category below.</div>';
 }
-function addSubjectCategory() {
-  const overlay = document.getElementById('subject-categories-overlay');
-  const subject = subjectById(overlay?.dataset.subjectId);
-  const input = document.getElementById('subject-category-name');
-  const name = String(input?.value||'').trim().slice(0,30);
-  if (!subject || !name) return;
-  const categories = subjectCategories(subject);
-  if (categories.some(category => category.name.toLowerCase()===name.toLowerCase())) { input.value=''; input.placeholder='That category already exists'; return; }
-  categories.push({id:'cat-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),name});
-  input.value='';
+function renderCategoryTopicPicker(subject,category){
+  const names=[...new Set(tests.filter(t=>String(t.subject)===String(subject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const chosen=Array.isArray(category.topics)?category.topics:[];
+  if(!names.length)return '<div class="category-topic-picker"><strong>No topics to choose yet</strong><p>Log a test with a topic in '+categorySafeText(subject.name)+' first. It will appear here.</p></div>';
+  return '<div class="category-topic-picker"><div class="category-topic-picker-heading"><div><strong>Topics in '+categorySafeText(category.name)+'</strong><p>Select the topics that belong in this category.</p></div><span>'+chosen.length+' selected</span></div><div class="category-topic-options">'+names.map((name,i)=>'<label class="category-topic-option"><input type="checkbox" '+(chosen.some(x=>String(x).toLowerCase()===name.toLowerCase())?'checked':'')+' onchange="toggleCategoryTopic(\''+category.id+'\','+i+',this.checked)"><span>'+categorySafeText(name)+'</span></label>').join('')+'</div><p class="category-topic-note">Selecting a topic moves its existing tests into this category. Unticking it removes this category assignment.</p></div>';
+}
+function openCategoryTopicPicker(categoryId){
+  categoryTopicPickerId=categoryTopicPickerId===categoryId?'':categoryId;
+  const subject=subjectById(document.getElementById('subject-categories-overlay')?.dataset.subjectId);
+  if(subject)renderSubjectCategoryList(subject);
+}
+function toggleCategoryTopic(categoryId,index,checked){
+  const subject=subjectById(document.getElementById('subject-categories-overlay')?.dataset.subjectId);
+  const category=subjectCategories(subject).find(c=>c.id===categoryId);
+  if(!subject||!category)return;
+  const names=[...new Set(tests.filter(t=>String(t.subject)===String(subject.id)).map(t=>String(t.topic||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const name=names[index];if(!name)return;
+  category.topics=Array.isArray(category.topics)?category.topics:[];
+  if(checked&&!category.topics.some(x=>String(x).toLowerCase()===name.toLowerCase()))category.topics.push(name);
+  if(!checked)category.topics=category.topics.filter(x=>String(x).toLowerCase()!==name.toLowerCase());
+  tests.forEach(test=>{
+    if(String(test.subject)!==String(subject.id)||String(test.topic||'').trim().toLowerCase()!==name.toLowerCase())return;
+    if(checked)test.category=category.id;
+    else if(test.category===category.id)delete test.category;
+  });
   save();
   renderSubjectCategoryList(subject);
+  render();
+}
+function addSubjectCategory(){
+  const overlay=document.getElementById('subject-categories-overlay');
+  const subject=subjectById(overlay?.dataset.subjectId);
+  const input=document.getElementById('subject-category-name');
+  const name=String(input?.value||'').trim().slice(0,30);
+  if(!subject||!name)return;
+  const categories=subjectCategories(subject);
+  if(categories.some(category=>category.name.toLowerCase()===name.toLowerCase())){input.value='';input.placeholder='That category already exists';return;}
+  categories.push({id:'cat-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,topics:[]});
+  input.value='';save();renderSubjectCategoryList(subject);
 }
 function deleteSubjectCategory(categoryId) {
   const overlay = document.getElementById('subject-categories-overlay');
