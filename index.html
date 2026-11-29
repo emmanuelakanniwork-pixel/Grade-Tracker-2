@@ -1136,6 +1136,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 .test-more-menu>button.test-menu-delete{color:var(--danger)}
 
 /* SUBJECT CATEGORIES */
+#confirm-overlay{z-index:130}
 .subject-card{padding-right:2.8rem}
 .subject-category-trigger{position:absolute;top:.75rem;right:.75rem;width:28px;height:28px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:700 1.15rem/1 'Instrument Sans',sans-serif;cursor:pointer;letter-spacing:1px}
 .subject-category-trigger:hover{background:var(--surface2);border-color:var(--border);color:var(--text)}
@@ -2107,6 +2108,7 @@ function moveSingleTest(id) {
     confirmText: 'Move test',
     onConfirm: function() {
       test.subject = destinationId;
+      delete test.category;
       save();
       render();
     }
