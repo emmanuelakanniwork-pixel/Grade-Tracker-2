@@ -1134,6 +1134,21 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 .test-move-row>button.test-menu-move{background:var(--surface2);text-align:center;font-weight:600}
 .test-move-row>button:disabled{opacity:.45;cursor:not-allowed}
 .test-more-menu>button.test-menu-delete{color:var(--danger)}
+
+/* SUBJECT CATEGORIES */
+.subject-card{padding-right:2.8rem}
+.subject-category-trigger{position:absolute;top:.75rem;right:.75rem;width:28px;height:28px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:700 1.15rem/1 'Instrument Sans',sans-serif;cursor:pointer;letter-spacing:1px}
+.subject-category-trigger:hover{background:var(--surface2);border-color:var(--border);color:var(--text)}
+.subject-category-summary{display:flex;flex-direction:column;gap:.3rem;margin-top:.85rem;padding-left:.5rem}
+.subject-category-stat{display:flex;align-items:center;justify-content:space-between;gap:.6rem;font-size:.72rem;color:var(--dim)}
+.subject-category-stat small{font-size:.68rem;color:var(--muted);white-space:nowrap}
+.subject-categories-list{display:flex;flex-direction:column;gap:.4rem;margin:.5rem 0 1rem;max-height:230px;overflow:auto}
+.subject-category-row{display:flex;align-items:center;gap:.6rem;padding:.65rem .75rem;border-radius:8px;background:var(--surface2);font-size:.82rem}
+.subject-category-row span{flex:1;font-weight:500;color:var(--text)}
+.subject-category-row small{color:var(--muted);font-size:.68rem}
+.subject-category-row button{border:0;background:transparent;color:var(--danger);font:500 .72rem 'Instrument Sans',sans-serif;cursor:pointer;padding:.25rem}
+.subject-category-add{display:flex;gap:.5rem;align-items:center}
+.subject-category-add input{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font: .85rem 'Instrument Sans',sans-serif}
 </style>
 </head>
 <body>
@@ -1695,6 +1710,100 @@ function switchTab(t) {
 }
 
 // ── OVERVIEW ────────────────────────────────
+
+// ── SUBJECT CATEGORIES ─────────────────────────
+function categorySafeText(value) {
+  return String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function subjectCategories(subject) {
+  if (!Array.isArray(subject.categories)) subject.categories = [];
+  return subject.categories;
+}
+function renderSubjectCategoriesSummary(subject) {
+  const categories = subjectCategories(subject);
+  if (!categories.length) return '';
+  return '<div class="subject-category-summary">' + categories.map(category => {
+    const list = includedTests().filter(test => test.subject === subject.id && test.category === category.id);
+    if (!list.length) return '<div class="subject-category-stat"><span>' + categorySafeText(category.name) + '</span><small>no tests</small></div>';
+    const total = list.reduce((n,test)=>n+Number(test.score||0),0);
+    const max = list.reduce((n,test)=>n+Number(test.max||0),0);
+    const average = max ? Math.round(total/max*100) : 0;
+    return '<div class="subject-category-stat"><span>' + categorySafeText(category.name) + '</span><small>' + average + '% · ' + list.length + ' test' + (list.length===1?'':'s') + '</small></div>';
+  }).join('') + '</div>';
+}
+function openSubjectCategories(subjectId) {
+  const subject = subjectById(subjectId);
+  if (!subject) return;
+  let overlay = document.getElementById('subject-categories-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'subject-categories-overlay';
+    overlay.className = 'overlay';
+    overlay.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="subject-categories-title"><h2 id="subject-categories-title">Subject categories</h2><p id="subject-categories-description"></p><div id="subject-categories-list" class="subject-categories-list"></div><div class="subject-category-add"><input id="subject-category-name" maxlength="30" placeholder="e.g. Pure, Statistics, Mechanics" aria-label="New category name"><button type="button" class="btn btn-primary" id="subject-category-add-button">Add</button></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="subject-categories-done">Done</button></div></div>';
+    document.body.appendChild(overlay);
+    document.getElementById('subject-categories-done').addEventListener('click', () => { overlay.classList.remove('open'); render(); });
+    document.getElementById('subject-category-add-button').addEventListener('click', addSubjectCategory);
+    document.getElementById('subject-category-name').addEventListener('keydown', event => { if(event.key==='Enter') addSubjectCategory(); });
+    overlay.addEventListener('click', event => { if(event.target===overlay){overlay.classList.remove('open');render();} });
+  }
+  overlay.dataset.subjectId = subjectId;
+  document.getElementById('subject-categories-title').textContent = subject.name + ' categories';
+  document.getElementById('subject-categories-description').textContent = 'Split ' + subject.name + ' into sections. Assign individual tests to a category from the Test Log options menu.';
+  document.getElementById('subject-category-name').value = '';
+  renderSubjectCategoryList(subject);
+  overlay.classList.add('open');
+  document.getElementById('subject-category-name').focus();
+}
+function renderSubjectCategoryList(subject) {
+  const host = document.getElementById('subject-categories-list');
+  if (!host) return;
+  const categories = subjectCategories(subject);
+  host.innerHTML = categories.length ? categories.map(category => {
+    const count = tests.filter(test => test.subject===subject.id && test.category===category.id).length;
+    return '<div class="subject-category-row"><span>' + categorySafeText(category.name) + '</span><small>' + count + ' test' + (count===1?'':'s') + '</small><button type="button" aria-label="Delete ' + categorySafeText(category.name) + '" onclick="deleteSubjectCategory(\'' + category.id + '\')">Remove</button></div>';
+  }).join('') : '<div class="empty-msg">No categories yet. Add your first category below.</div>';
+}
+function addSubjectCategory() {
+  const overlay = document.getElementById('subject-categories-overlay');
+  const subject = subjectById(overlay?.dataset.subjectId);
+  const input = document.getElementById('subject-category-name');
+  const name = String(input?.value||'').trim().slice(0,30);
+  if (!subject || !name) return;
+  const categories = subjectCategories(subject);
+  if (categories.some(category => category.name.toLowerCase()===name.toLowerCase())) { input.value=''; input.placeholder='That category already exists'; return; }
+  categories.push({id:'cat-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),name});
+  input.value='';
+  save();
+  renderSubjectCategoryList(subject);
+}
+function deleteSubjectCategory(categoryId) {
+  const overlay = document.getElementById('subject-categories-overlay');
+  const subject = subjectById(overlay?.dataset.subjectId);
+  if (!subject) return;
+  const category = subjectCategories(subject).find(item=>item.id===categoryId);
+  if (!category) return;
+  const count = tests.filter(test=>test.subject===subject.id && test.category===categoryId).length;
+  window.showConfirmDialog({title:'Remove category?',message:'“'+category.name+'” will be removed. The '+count+' assigned test'+(count===1?'':'s')+' will stay in '+subject.name+' but become uncategorised.',confirmText:'Remove category',onConfirm:function(){
+    subject.categories = subjectCategories(subject).filter(item=>item.id!==categoryId);
+    tests.forEach(test=>{if(test.subject===subject.id&&test.category===categoryId)delete test.category;});
+    save();
+    renderSubjectCategoryList(subject);
+    render();
+  }});
+}
+function setTestCategory(testId) {
+  const test = tests.find(item=>String(item.id)===String(testId));
+  const select = document.getElementById('test-category-' + testId);
+  if (!test || !select) return;
+  const next = select.value;
+  const subject = subjectById(test.subject);
+  const valid = next && subject && subjectCategories(subject).some(category=>category.id===next);
+  if (valid) test.category = next;
+  else delete test.category;
+  save();
+  render();
+}
+
 function renderOverview() {
   const el = document.getElementById('tab-overview');
   if (!el) return;
@@ -1733,7 +1842,9 @@ function renderOverview() {
       <div class="subject-card">
         <div class="sc-accent-bar" style="background:${s.color}"></div>
         <div class="sc-name">${s.name}</div>
+        <button class="subject-category-trigger" type="button" aria-label="Manage ${s.name} categories" onclick="openSubjectCategories('${s.id}')">⋯</button>
         <div class="sc-pct" style="color:var(--muted)">—</div>
+        ${renderSubjectCategoriesSummary(s)}
         <div class="sc-meta">No tests yet</div>
         <div class="sc-bar-bg"><div class="sc-bar-fill" style="width:0%;background:${s.color}"></div></div>
       </div>`;
@@ -1746,6 +1857,7 @@ function renderOverview() {
       <div class="subject-card">
         <div class="sc-accent-bar" style="background:${s.color}"></div>
         <div class="sc-name">${s.name}</div>
+        <button class="subject-category-trigger" type="button" aria-label="Manage ${s.name} categories" onclick="openSubjectCategories('${s.id}')">⋯</button>
         <div class="sc-pct" style="color:${pctColor(st.p)}">${st.p}%</div>
         <div class="sc-meta">${st.count} test${st.count>1?'s':''} · ${st.total}/${st.maxTotal} marks · grade ${grade(st.p)}</div>
         <div class="sc-bar-bg"><div class="sc-bar-fill" style="width:${st.p}%;background:${s.color}"></div></div>
@@ -1754,6 +1866,7 @@ function renderOverview() {
           <span>Best <strong style="color:var(--good)">${st.best}%</strong></span>
           <span>Worst <strong style="color:var(--danger)">${st.worst}%</strong></span>
         </div>
+        ${renderSubjectCategoriesSummary(s)}
       </div>`;
   }).join('');
 
@@ -1893,6 +2006,7 @@ function renderLog() {
               <button class="test-more-btn" type="button" aria-label="More options for ${t.topic}" aria-expanded="false" onclick="toggleTestMenu(${t.id},this)">⋯</button>
               <div class="test-more-menu" id="test-menu-${t.id}" hidden>
                 <button type="button" onclick="editTestNote(${t.id})">Edit note</button>
+                ${subjectCategories(sub).length ? '<div class="test-move-row"><label for="test-category-' + t.id + '">Category</label><select id="test-category-' + t.id + '" aria-label="Category for ' + categorySafeText(t.topic) + '"><option value="">Uncategorised</option>' + subjectCategories(sub).map(category=>'<option value="' + category.id + '"' + (t.category===category.id?' selected':'') + '>' + categorySafeText(category.name) + '</option>').join('') + '</select><button type="button" class="test-menu-move" onclick="setTestCategory(' + t.id + ')">Save category</button></div>' : ''}
                 <div class="test-move-row">
                   <label for="move-test-${t.id}">Move to subject</label>
                   <select id="move-test-${t.id}" aria-label="Move ${t.topic} to another subject">
