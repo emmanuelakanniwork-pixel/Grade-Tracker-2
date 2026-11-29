@@ -2098,6 +2098,7 @@ function renderLog() {
             <div class="test-more-wrap">
               <button class="test-more-btn" type="button" aria-label="More options for ${t.topic}" aria-expanded="false" onclick="toggleTestMenu(${t.id},this)">⋯</button>
               <div class="test-more-menu" id="test-menu-${t.id}" hidden>
+                <button type="button" onclick="editTestDetails(${t.id})">Edit test details</button>
                 <button type="button" onclick="editTestNote(${t.id})">Edit note</button>
                 ${subjectCategories(sub).length ? '<div class="test-move-row"><label for="test-category-' + t.id + '">Category</label><select id="test-category-' + t.id + '" aria-label="Category for ' + categorySafeText(t.topic) + '"><option value="">Uncategorised</option>' + subjectCategories(sub).map(category=>'<option value="' + category.id + '"' + (t.category===category.id?' selected':'') + '>' + categorySafeText(category.name) + '</option>').join('') + '</select><button type="button" class="test-menu-move" onclick="setTestCategory(' + t.id + ')">Save category</button></div>' : ''}
                 <div class="test-move-row">
@@ -2185,6 +2186,104 @@ function editTestNote(id) {
   document.getElementById('test-note-input').value = test.notes || '';
   overlay.classList.add('open');
   document.getElementById('test-note-input').focus();
+}
+
+function editTestDetails(id) {
+  const test = tests.find(item => String(item.id) === String(id));
+  if (!test) return;
+  closeAllTestMenus();
+  let overlay = document.getElementById('edit-test-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'edit-test-overlay';
+    overlay.className = 'overlay';
+    overlay.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="edit-test-title">
+        <h2 id="edit-test-title">Edit test details</h2>
+        <p id="edit-test-description" class="panel-sub"></p>
+        <div class="form-row">
+          <div class="field"><label for="edit-test-subject">Subject</label><select id="edit-test-subject"></select></div>
+          <div class="field"><label for="edit-test-topic">Topic</label><input id="edit-test-topic" maxlength="80"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="edit-test-category">Category</label><select id="edit-test-category"></select></div>
+          <div class="field"><label for="edit-test-type">Assessment type</label><select id="edit-test-type"><option>Topic test</option><option>Mock exam</option><option>Assessment</option></select></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="edit-test-score">Score achieved</label><input id="edit-test-score" type="number" min="0" step="any"></div>
+          <div class="field"><label for="edit-test-max">Maximum mark</label><input id="edit-test-max" type="number" min="0.01" step="any"></div>
+          <div class="field"><label for="edit-test-date">Date</label><input id="edit-test-date" type="date"></div>
+        </div>
+        <div class="field"><label for="edit-test-notes">Notes</label><textarea id="edit-test-notes" rows="3" maxlength="1000" style="width:100%;resize:vertical;padding:.7rem;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font:inherit"></textarea></div>
+        <label class="include-toggle" style="margin-top:.8rem"><input id="edit-test-include" type="checkbox"> Include this result in averages</label>
+        <div id="edit-test-error" role="alert" style="color:var(--danger);font-size:.78rem;margin-top:.6rem"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-ghost" id="edit-test-cancel">Cancel</button><button type="button" class="btn btn-primary" id="edit-test-save">Save changes</button></div>
+      </div>`;
+    document.body.appendChild(overlay);
+    document.getElementById('edit-test-cancel').addEventListener('click', () => overlay.classList.remove('open'));
+    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.classList.remove('open'); });
+    document.getElementById('edit-test-subject').addEventListener('change', function() {
+      const active = tests.find(item => String(item.id) === String(overlay.dataset.testId));
+      populateEditTestCategories(this.value, active?.category || '');
+    });
+    document.getElementById('edit-test-save').addEventListener('click', function() {
+      const active = tests.find(item => String(item.id) === String(overlay.dataset.testId));
+      if (!active) return;
+      const subjectId = document.getElementById('edit-test-subject').value;
+      const topic = document.getElementById('edit-test-topic').value.trim();
+      const score = Number(document.getElementById('edit-test-score').value);
+      const max = Number(document.getElementById('edit-test-max').value);
+      const error = document.getElementById('edit-test-error');
+      if (!topic) { error.textContent = 'Enter a topic name.'; return; }
+      if (!Number.isFinite(score) || !Number.isFinite(max) || max <= 0 || score < 0 || score > max) { error.textContent = 'Enter a valid score and maximum mark. The score cannot exceed the maximum.'; return; }
+      const chosenSubject = subjects.find(item => String(item.id) === String(subjectId));
+      if (!chosenSubject) { error.textContent = 'Choose a valid subject.'; return; }
+      active.subject = subjectId;
+      active.topic = topic;
+      active.score = score;
+      active.max = max;
+      const dateValue = document.getElementById('edit-test-date').value;
+      if (dateValue) active.date = new Date(dateValue + 'T12:00:00').toLocaleDateString('en-GB');
+      active.type = document.getElementById('edit-test-type').value;
+      active.notes = document.getElementById('edit-test-notes').value.trim();
+      active.includeInAverage = document.getElementById('edit-test-include').checked;
+      const categoryId = document.getElementById('edit-test-category').value;
+      if (Array.isArray(chosenSubject.categories) && chosenSubject.categories.some(category => category.id === categoryId)) active.category = categoryId;
+      else delete active.category;
+      save();
+      overlay.classList.remove('open');
+      render();
+    });
+  }
+  overlay.dataset.testId = id;
+  document.getElementById('edit-test-description').textContent = 'Update the details for “' + test.topic + '”. Changes will update your averages, grades and topic statistics.';
+  const subjectSelect = document.getElementById('edit-test-subject');
+  subjectSelect.innerHTML = subjects.map(subject => '<option value="' + categorySafeText(subject.id) + '">' + categorySafeText(subject.name) + '</option>').join('');
+  subjectSelect.value = test.subject;
+  document.getElementById('edit-test-topic').value = test.topic || '';
+  document.getElementById('edit-test-score').value = test.score;
+  document.getElementById('edit-test-max').value = test.max;
+  document.getElementById('edit-test-date').value = (() => {
+    const parts = String(test.date || '').split('/');
+    if (parts.length === 3) return parts[2] + '-' + parts[1].padStart(2,'0') + '-' + parts[0].padStart(2,'0');
+    const date = new Date(test.date);
+    return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0,10);
+  })();
+  document.getElementById('edit-test-type').value = test.type || 'Assessment';
+  document.getElementById('edit-test-notes').value = test.notes || '';
+  document.getElementById('edit-test-include').checked = test.includeInAverage !== false;
+  document.getElementById('edit-test-error').textContent = '';
+  populateEditTestCategories(test.subject, test.category || '');
+  overlay.classList.add('open');
+  document.getElementById('edit-test-topic').focus();
+}
+function populateEditTestCategories(subjectId, selectedId) {
+  const select = document.getElementById('edit-test-category');
+  if (!select) return;
+  const subject = subjects.find(item => String(item.id) === String(subjectId));
+  const categories = subject && Array.isArray(subject.categories) ? subject.categories : [];
+  select.innerHTML = '<option value="">Uncategorised</option>' + categories.map(category => '<option value="' + categorySafeText(category.id) + '">' + categorySafeText(category.name) + '</option>').join('');
+  select.value = categories.some(category => category.id === selectedId) ? selectedId : '';
 }
 
 function moveSingleTest(id) {
