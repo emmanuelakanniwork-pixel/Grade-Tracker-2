@@ -1084,6 +1084,31 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 @media(max-width:900px){.account-page-wide{grid-template-columns:minmax(0,1fr)}.account-hero-card,.account-achievements-card,.account-overview-card{grid-column:1;grid-row:auto}.account-overview-card{position:static}}
 @media(max-width:620px){.account-cover{height:155px;padding:.75rem}.account-identity{padding:0 1rem 1rem;gap:.75rem;flex-wrap:wrap}.account-hero-avatar{width:82px;height:82px;flex-basis:82px;margin-top:-38px;border-radius:22px}.account-display-name{font-size:1.5rem}.account-profile-badge{display:none}.account-editor{padding:1rem}.profile-achievement-list{grid-template-columns:1fr}.achievement-add-form{grid-template-columns:1fr 1fr}.achievement-add-form .field:first-child,.achievement-add-form .field:nth-child(2){grid-column:span 1}.achievement-add-form .btn{grid-column:1/-1}.account-section-heading{flex-wrap:wrap}}
 
+
+/* Account page visual alignment */
+.account-page-wide{grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:1rem}
+.account-profile-card,.account-side-card,.account-achievements-card,.account-overview-card{border-radius:10px;box-shadow:var(--shadow);border-color:var(--border)}
+.account-hero-card{background:var(--surface);padding:0}
+.account-cover{height:105px;padding:.75rem 1rem;background-color:var(--surface2);background-image:linear-gradient(135deg,var(--surface2),var(--bg));border-bottom:1px solid var(--border)}
+.account-cover:after{display:none}
+.account-cover-label,.account-cover-upload,.account-cover-remove{color:var(--dim);background:var(--surface);border:1px solid var(--border);backdrop-filter:none;font-size:.68rem;font-weight:500;letter-spacing:0;border-radius:7px;padding:.4rem .65rem}
+.account-identity{background:var(--surface);padding:0 1.25rem 1rem;gap:.9rem}
+.account-hero-avatar{width:76px;height:76px;flex-basis:76px;margin-top:-27px;border-radius:10px;border:3px solid var(--surface);font-size:1.25rem;box-shadow:var(--shadow)}
+.profile-photo{background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:none}
+.account-display-name{font-size:1.55rem}
+.account-profile-badge{display:none}
+.account-editor{padding:1rem 1.25rem 1.2rem}
+.account-section-heading h3{font-size:1.25rem}
+.account-section-kicker{color:var(--muted)}
+.account-achievements-card{grid-column:1;grid-row:2;padding:1.2rem}
+.account-overview-card{grid-column:2;grid-row:1 / span 2;position:static;align-self:start;padding:1.2rem}
+.profile-achievement{border-radius:8px;background:var(--surface2);padding:.7rem}
+.profile-achievement-icon{border-radius:7px;background:var(--surface);color:var(--text)}
+.achievement-count{border-radius:7px;background:var(--surface2);color:var(--text)}
+.account-page-heading{margin-bottom:1rem}
+.account-page-heading h2{font:500 2rem 'Instrument Serif',serif}
+@media(max-width:900px){.account-page-wide{grid-template-columns:1fr}.account-hero-card,.account-achievements-card,.account-overview-card{grid-column:1;grid-row:auto}.account-overview-card{position:static}}
+@media(max-width:620px){.account-cover{height:95px}.account-identity{padding:0 1rem 1rem}.account-editor{padding:1rem}.profile-achievement-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
