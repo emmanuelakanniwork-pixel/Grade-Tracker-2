@@ -2039,7 +2039,7 @@ function renderSubjectCategoryList(subject){
     const count=tests.filter(test=>test.subject===subject.id&&test.category===category.id).length;
     const selected=Array.isArray(category.topics)?category.topics.length:0;
     const expanded=categoryTopicPickerId===category.id;
-    return '<div class="subject-category-manage-card '+(expanded?'expanded':'')+'"><div class="subject-category-row"><span class="subject-category-name">'+categorySafeText(category.name)+'</span><small>'+count+' test'+(count===1?'':'s')+' · '+selected+' topic'+(selected===1?'':'s')+'</small><button type="button" class="category-topics-button" onclick="openCategoryTopicPicker(\''+category.id+'\')">'+(expanded?'Close':'Select topics')+'</button><button type="button" aria-label="Delete '+categorySafeText(category.name)+'" onclick="deleteSubjectCategory(\''+category.id+'\')">Remove</button></div>'+(expanded?renderCategoryTopicPicker(subject,category):'')+'</div>';
+    return '<div class="subject-category-manage-card '+(expanded?'expanded':'')+'"><div class="subject-category-row"><span class="subject-category-name">'+categorySafeText(category.name)+'</span><small>'+count+' test'+(count===1?'':'s')+' · '+selected+' topic'+(selected===1?'':'s')+'</small><button type="button" class="category-topics-button" onclick="openTopicWorkspace(\''+subject.id+'\',\''+category.id+'\')">'+(expanded?'Close':'Select topics')+'</button><button type="button" aria-label="Delete '+categorySafeText(category.name)+'" onclick="deleteSubjectCategory(\''+category.id+'\')">Remove</button></div>'+(expanded?renderCategoryTopicPicker(subject,category):'')+'</div>';
   }).join(''):'<div class="empty-msg">No categories yet. Add your first category below.</div>';
 }
 
