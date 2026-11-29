@@ -1152,6 +1152,29 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 .subject-category-row button{border:0;background:transparent;color:var(--danger);font:500 .72rem 'Instrument Sans',sans-serif;cursor:pointer;padding:.25rem}
 .subject-category-add{display:flex;gap:.5rem;align-items:center}
 .subject-category-add input{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--border);border-radius:8px;background:var(--surface2);color:var(--text);font: .85rem 'Instrument Sans',sans-serif}
+
+/* Homepage/dashboard navigation and expanded workspace guide */
+body.authenticated.homepage-open #home-screen { display:block !important; }
+body.authenticated.homepage-open .app { display:none !important; }
+.home-dashboard-link { display:none; }
+body.authenticated #home-login-button { display:none; }
+body.authenticated .home-dashboard-link { display:inline-flex; }
+.dashboard-home-button { white-space:nowrap; }
+.home-guide { padding:5rem max(2rem,calc((100vw - 1100px)/2)); background:#10121c; color:#f0eff8; }
+.home-guide-head { display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; margin-bottom:2rem; }
+.home-guide-head h2 { font:500 clamp(2.2rem,4vw,3.3rem)/1.05 'Space Grotesk',sans-serif; letter-spacing:-.055em; margin-top:.8rem; }
+.home-guide-head>p { max-width:460px; color:#a4a6b9; font-size:.85rem; line-height:1.8; }
+.home-guide-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.85rem; }
+.home-guide-card { padding:1.25rem; min-height:205px; border:1px solid rgba(255,255,255,.1); border-radius:13px; background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.025)); transition:transform .2s,border-color .2s,background .2s; }
+.home-guide-card:hover { transform:translateY(-4px); border-color:rgba(177,164,255,.4); background:rgba(255,255,255,.07); }
+.home-guide-card>span { color:#a99bff; font-size:.59rem; letter-spacing:.13em; font-weight:700; }
+.home-guide-card h3 { margin:.8rem 0 .55rem; font:500 1.3rem 'Space Grotesk',sans-serif; color:#f3f1ff; }
+.home-guide-card p { color:#a8aabd; font-size:.76rem; line-height:1.75; }
+.home-guide-tip { margin-top:1rem; padding:1.25rem 1.4rem; border:1px solid rgba(169,155,255,.22); border-radius:12px; background:rgba(143,128,255,.08); }
+.home-guide-tip strong { display:block; color:#d2ccff; font:500 1.1rem 'Space Grotesk',sans-serif; margin-bottom:.4rem; }
+.home-guide-tip p { color:#b4b5c7; font-size:.78rem; line-height:1.75; }
+@media(max-width:800px) { .home-guide-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .home-guide-head { display:block; } .home-guide-head>p { margin-top:1rem; } }
+@media(max-width:540px) { .home-guide { padding:3.5rem 1.2rem; } .home-guide-grid { grid-template-columns:1fr; } .home-guide-card { min-height:0; } .dashboard-home-button { padding:.4rem .6rem; font-size:.7rem; } }
 </style>
 </head>
 <body>
@@ -1163,7 +1186,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
   <div class="home-ambient home-ambient-one"></div><div class="home-ambient home-ambient-two"></div>
   <header class="home-nav">
     <a class="home-brand" href="#" aria-label="Grade Tracker home"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span><span class="brand-beta">BETA</span></a>
-    <div class="home-nav-actions"><button class="home-theme-toggle" id="home-theme-toggle" type="button" aria-label="Switch to light mode" title="Switch appearance"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span></button><button class="home-nav-login" id="home-login-button" type="button">Log in <span>↗</span></button></div>
+    <div class="home-nav-actions"><button class="home-theme-toggle" id="home-theme-toggle" type="button" aria-label="Switch to light mode" title="Switch appearance"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span></button><button class="home-nav-login" id="home-login-button" type="button">Log in <span>↗</span></button><button class="home-nav-login home-dashboard-link" id="home-dashboard-button" type="button" onclick="document.body.classList.remove('homepage-open')">Open dashboard <span>↗</span></button></div>
   </header>
   <main>
     <section class="home-hero">
@@ -1208,6 +1231,24 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
       </div>
     </section>
     <section class="home-journey" aria-label="How Grade Tracker supports your progress"><div class="journey-heading"><span class="home-eyebrow">A LOOP THAT BUILDS MOMENTUM</span><h2>Every result moves<br>you forward.</h2><p>Keep the cycle simple: record what happened, understand what it means, then decide what comes next.</p></div><div class="journey-track"><article class="journey-step"><span>01</span><div class="journey-step-icon">↳</div><h3>Record</h3><p>Add marks, topics and notes as you complete assessments.</p></article><div class="journey-connector">→</div><article class="journey-step"><span>02</span><div class="journey-step-icon">⌁</div><h3>Reflect</h3><p>Use trends and insights to see where you are improving.</p></article><div class="journey-connector">→</div><article class="journey-step"><span>03</span><div class="journey-step-icon">✳</div><h3>Refine</h3><p>Choose a useful next step and make your revision count.</p></article></div></section>
+    <section class="home-guide" id="workspace-guide">
+      <div class="home-guide-head"><div><div class="home-eyebrow">A TOUR OF YOUR WORKSPACE</div><h2>What each section<br>is for.</h2></div><p>Once you sign in, use the section bar across the dashboard to move between these tools. You can return to this homepage at any time using the Homepage button at the top of your dashboard.</p></div>
+      <div class="home-guide-grid">
+        <article class="home-guide-card"><span>01 / START HERE</span><h3>Overview</h3><p>Your main summary. Add your subjects first, then log assessments to see your overall average, number of tests, best result and subject-by-subject performance. Use the three-dot menu on a subject card to rename or manage its categories.</p></article>
+        <article class="home-guide-card"><span>02 / TRACK CHANGE</span><h3>Progress</h3><p>Follow how your results change over time. Add tests regularly so the graphs and comparisons have enough information to show patterns. Use this to check whether your recent results are moving in the direction you want.</p></article>
+        <article class="home-guide-card"><span>03 / FIND PATTERNS</span><h3>Insights</h3><p>Review the performance summaries to spot stronger areas and subjects or topics that may need more attention. Treat the insights as prompts for your next revision choices, rather than as a judgement of your ability.</p></article>
+        <article class="home-guide-card"><span>04 / BUILD THE DETAIL</span><h3>Topics</h3><p>Organise learning by topic or unit. Track how confident you feel, update topic progress and mark areas as completed when you are happy with them. Logging a test against a topic helps connect results to the content you studied.</p></article>
+        <article class="home-guide-card"><span>05 / KEEP A RECORD</span><h3>Test log</h3><p>Choose Log test and enter the subject, topic, category (if you use categories), assessment type, score, maximum mark and date. Add a note about what went well or what to revisit. Use the three-dot menu beside a result to edit its note, change its category, move it to another subject or delete it.</p></article>
+        <article class="home-guide-card"><span>06 / SEE WHAT'S COMING</span><h3>Calendar</h3><p>Keep important academic dates together, such as exams, mocks, deadlines and study events. Add dates as soon as you know them, then check the calendar when deciding how to organise the weeks ahead.</p></article>
+        <article class="home-guide-card"><span>07 / MAKE A PLAN</span><h3>Revision plan</h3><p>Create revision sessions and organise what you intend to cover. Give sessions a date and a subject or topic, then use the plan as a practical guide. Update or complete sessions as your schedule changes.</p></article>
+        <article class="home-guide-card"><span>08 / SET TARGETS</span><h3>Goals & reports</h3><p>Set targets you can work towards and review your progress against them. Reports help you take stock of recorded results and study activity, so you can reflect on what has changed and what you want to do next.</p></article>
+        <article class="home-guide-card"><span>09 / UNDERSTAND GRADES</span><h3>Grade boundaries</h3><p>Use the grade-boundary area to look up or compare the marks associated with grades. Boundaries can change between exam series, so check the exam board and year carefully and use official exam-board information where available.</p></article>
+        <article class="home-guide-card"><span>10 / SUPPORT YOUR STUDY</span><h3>Study tools</h3><p>Open the available study utilities and resources when you need help organising or supporting a study session. Use them alongside your own class notes, textbooks and exam-board materials.</p></article>
+        <article class="home-guide-card"><span>11 / PRACTISE WITH PAPERS</span><h3>Past papers</h3><p>Keep a record of practice papers, including the subject, exam board, year, date, marks and completion status. Add a link to the paper if useful, then revisit your history to see what you have completed and which papers need reviewing.</p></article>
+        <article class="home-guide-card"><span>12 / MAKE IT YOURS</span><h3>Account</h3><p>Personalise your profile and appearance, manage your account details and use the account menu for quick actions such as exporting a backup of your tracker data. Sign in to keep your tracker data associated with your account.</p></article>
+      </div>
+      <div class="home-guide-tip"><strong>A simple way to begin</strong><p>1. Sign in or create an account. 2. Add your subjects. 3. Create subject categories if useful. 4. Log your first test. 5. Explore Progress and Insights as your results build up. You do not need to fill in every section straight away.</p></div>
+    </section>
     <section class="home-final-cta"><div><div class="home-eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Make your effort<br><em>add up.</em></h2></div><button class="home-cta home-cta-primary" type="button" onclick="document.getElementById('home-start-button').click()">Get started <span>↗</span></button></section>
   </main>
   <footer class="home-bottom"><a class="home-brand" href="#"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span></a><p>Your academic progress, in perspective.</p><span>GRADE TRACKER · BETA</span></footer>
@@ -1237,6 +1278,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
   <nav class="dashboard-nav">
     <button class="nav-brand nav-brand-home" type="button" onclick="switchTab('overview')" aria-label="Go to overview" title="Go to overview">Grade Tracker <em>beta</em></button>
     <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm dashboard-home-button" type="button" onclick="closeSidebar();document.body.classList.add('homepage-open')">Homepage</button>
       <span id="account-label" hidden></span>
       <button id="logout-button" type="button" hidden></button>
       <button class="btn btn-primary btn-sm nav-log-button" onclick="openAddTest()" type="button">＋ Log test</button>
