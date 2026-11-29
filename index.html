@@ -959,6 +959,53 @@ body.theme-dark .heat-low,body.dark-mode .heat-low{background:#472d35;color:#f0a
 @media(max-width:760px){.dashboard-intro{align-items:flex-start;flex-direction:column;padding:1.3rem}.dash-widget-grid{grid-template-columns:1fr}.dash-widget.wide{grid-column:auto}.dash-trajectory{align-items:flex-start;flex-direction:column}.dash-trajectory-chart{width:100%}.dash-streak-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.dash-widget{transition:none!important}}
 
+
+/* CONTINUOUS HOMEPAGE EXPERIENCE + SHARED APPEARANCE CONTROL */
+.home-nav-actions{display:flex;align-items:center;gap:.65rem}
+.home-theme-toggle{display:inline-flex;align-items:center;gap:.5rem;padding:.68rem .85rem;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.04);color:#e9e7f5;font:600 .73rem 'DM Sans',sans-serif;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.home-theme-toggle:hover{transform:translateY(-2px);border-color:rgba(163,151,255,.55);background:rgba(163,151,255,.1)}
+.theme-icon{font-size:1rem;color:#c3baff}
+.home-marquee{position:relative}
+.home-journey{max-width:1160px;margin:0 auto;padding:5.5rem 2rem 6rem;border-top:1px solid rgba(255,255,255,.07)}
+.journey-heading{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem;align-items:end;margin-bottom:2.5rem}
+.journey-heading .home-eyebrow{grid-column:1/-1;margin-bottom:.8rem}
+.journey-heading h2{font:500 clamp(2.5rem,4.4vw,4rem)/1.02 'Space Grotesk',sans-serif;letter-spacing:-.065em;color:#f2f0fb}
+.journey-heading p{max-width:390px;color:#9fa1b5;font-size:.86rem;line-height:1.8}
+.journey-track{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:1rem}
+.journey-step{position:relative;min-height:220px;padding:1.35rem;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.015));transition:transform .3s,border-color .3s,background .3s}
+.journey-step:hover{transform:translateY(-6px);border-color:rgba(163,151,255,.4);background:linear-gradient(145deg,rgba(143,128,255,.12),rgba(255,255,255,.02))}
+.journey-step>span{font:600 .65rem 'Space Grotesk',sans-serif;letter-spacing:.12em;color:#9294aa}
+.journey-step-icon{width:42px;height:42px;display:grid;place-items:center;margin:1.1rem 0 .85rem;border-radius:13px;background:rgba(163,151,255,.13);color:#c2b9ff;font-size:1.35rem}
+.journey-step h3{font:500 1.4rem 'Space Grotesk',sans-serif;color:#f2f0fb;margin-bottom:.5rem}
+.journey-step p{max-width:260px;color:#9c9eb2;font-size:.78rem;line-height:1.7}
+.journey-connector{align-self:center;color:#a99cff;font-size:1.25rem}
+.home-feature,.journey-step,.journey-heading,.home-final-cta{will-change:transform,opacity}
+body:not(.theme-dark):not(.dark-mode) #home-screen{--home-bg:#f5f6fb;--home-panel:#fff;--home-line:rgba(32,37,57,.12);--home-text:#202235;--home-muted:#656b82;background:var(--home-bg);color:var(--home-text)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-nav{border-color:rgba(32,37,57,.1)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-brand{color:#202235}
+body:not(.theme-dark):not(.dark-mode) #home-screen .brand-light{color:#777d91}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-nav-links{color:#626980}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-nav-links a:hover{color:#202235}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-nav-login,body:not(.theme-dark):not(.dark-mode) #home-screen .home-theme-toggle{color:#30344b;border-color:rgba(32,37,57,.16);background:rgba(255,255,255,.72)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-copy h1,body:not(.theme-dark):not(.dark-mode) #home-screen .home-section-head h2,body:not(.theme-dark):not(.dark-mode) #home-screen .journey-heading h2,body:not(.theme-dark):not(.dark-mode) #home-screen .journey-step h3{color:#202235}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-lede,body:not(.theme-dark):not(.dark-mode) #home-screen .home-section-head>p,body:not(.theme-dark):not(.dark-mode) #home-screen .journey-heading p,body:not(.theme-dark):not(.dark-mode) #home-screen .journey-step p{color:#626980}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-cta-secondary{color:#34384e;border-color:rgba(32,37,57,.18);background:rgba(255,255,255,.7)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-proof{color:#72788e}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-marquee{color:#72788e;border-color:rgba(32,37,57,.1);background:rgba(255,255,255,.55)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-features{background:linear-gradient(180deg,#edf0f8,#f3f4fa)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-feature,body:not(.theme-dark):not(.dark-mode) #home-screen .journey-step{background:rgba(255,255,255,.82);border-color:rgba(32,37,57,.1);box-shadow:0 12px 30px rgba(37,43,70,.045)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-feature h3{color:#25283d}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-feature p{color:#697087}
+body:not(.theme-dark):not(.dark-mode) #home-screen .feature-index,body:not(.theme-dark):not(.dark-mode) #home-screen .journey-step>span{color:#737a91}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-journey{border-color:rgba(32,37,57,.1)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-final-cta{background:linear-gradient(120deg,#e8eaff,#f2f4fb);border-color:rgba(32,37,57,.1)}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-final-cta h2{color:#202235}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom{color:#656b82}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom .home-brand{color:#202235}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom p{color:#747a8e}
+body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a8e}
+@media(max-width:760px){.home-nav-actions{gap:.4rem}.home-theme-toggle{padding:.65rem}.home-theme-toggle .theme-label{display:none}.home-nav{padding:0 1rem}.journey-heading{grid-template-columns:1fr;gap:.8rem}.journey-track{grid-template-columns:1fr;gap:.65rem}.journey-connector{transform:rotate(90deg);justify-self:center}.journey-step{min-height:0}.home-journey{padding:4rem 1.3rem}.home-final-cta{gap:1.5rem}}
+@media(prefers-reduced-motion:reduce){.journey-step,.home-theme-toggle{transition:none!important}.journey-step:hover,.home-theme-toggle:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -970,8 +1017,7 @@ body.theme-dark .heat-low,body.dark-mode .heat-low{background:#472d35;color:#f0a
   <div class="home-ambient home-ambient-one"></div><div class="home-ambient home-ambient-two"></div>
   <header class="home-nav">
     <a class="home-brand" href="#" aria-label="Grade Tracker home"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span><span class="brand-beta">BETA</span></a>
-    <nav class="home-nav-links" aria-label="Homepage navigation"><a href="#home-features">Features</a><a href="#home-how">How it works</a></nav>
-    <button class="home-nav-login" id="home-login-button" type="button">Log in <span>↗</span></button>
+    <div class="home-nav-actions"><button class="home-theme-toggle" id="home-theme-toggle" type="button" aria-label="Switch to light mode" title="Switch appearance"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span></button><button class="home-nav-login" id="home-login-button" type="button">Log in <span>↗</span></button></div>
   </header>
   <main>
     <section class="home-hero">
@@ -1015,7 +1061,7 @@ body.theme-dark .heat-low,body.dark-mode .heat-low{background:#472d35;color:#f0a
         <article class="home-feature"><span class="feature-index">06 / REFLECT</span><div class="feature-symbol">✧</div><h3>Notice the<br>milestones.</h3><p>Set personal targets, build consistent habits and recognise the progress you make.</p></article>
       </div>
     </section>
-    <section class="home-how" id="home-how"><div class="how-number">01—03</div><div><div class="home-eyebrow">A SIMPLE ROUTINE</div><h2>Record. Reflect. Refine.</h2></div><div class="how-steps"><div><b>01</b><span><strong>Record your work</strong><small>Add results as you complete assessments.</small></span></div><div><b>02</b><span><strong>Understand the patterns</strong><small>Use your dashboard to spot changes and priorities.</small></span></div><div><b>03</b><span><strong>Choose your next step</strong><small>Set a target and plan what to work on next.</small></span></div></div></section>
+    <section class="home-journey" aria-label="How Grade Tracker supports your progress"><div class="journey-heading"><span class="home-eyebrow">A LOOP THAT BUILDS MOMENTUM</span><h2>Every result moves<br>you forward.</h2><p>Keep the cycle simple: record what happened, understand what it means, then decide what comes next.</p></div><div class="journey-track"><article class="journey-step"><span>01</span><div class="journey-step-icon">↳</div><h3>Record</h3><p>Add marks, topics and notes as you complete assessments.</p></article><div class="journey-connector">→</div><article class="journey-step"><span>02</span><div class="journey-step-icon">⌁</div><h3>Reflect</h3><p>Use trends and insights to see where you are improving.</p></article><div class="journey-connector">→</div><article class="journey-step"><span>03</span><div class="journey-step-icon">✳</div><h3>Refine</h3><p>Choose a useful next step and make your revision count.</p></article></div></section>
     <section class="home-final-cta"><div><div class="home-eyebrow">YOUR NEXT CHAPTER STARTS HERE</div><h2>Make your effort<br><em>add up.</em></h2></div><button class="home-cta home-cta-primary" type="button" onclick="document.getElementById('home-start-button').click()">Get started <span>↗</span></button></section>
   </main>
   <footer class="home-bottom"><a class="home-brand" href="#"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span></a><p>Your academic progress, in perspective.</p><span>GRADE TRACKER · BETA</span></footer>
@@ -1917,7 +1963,7 @@ render();
   function revealHome() {
     var home = document.getElementById('home-screen');
     if (!home) return;
-    var revealItems = home.querySelectorAll('.home-eyebrow, .home-features h2, .home-feature');
+    var revealItems = home.querySelectorAll('.home-eyebrow, .home-features h2, .home-feature, .journey-heading, .journey-step, .home-final-cta');
     if (reduceMotion || !('IntersectionObserver' in window)) {
       revealItems.forEach(function (el) { el.classList.add('revealed'); });
     } else {
@@ -2045,11 +2091,30 @@ render();
   }
   window.toggleSidebar=function(){var open=!sidebar.classList.contains('open');sidebar.classList.toggle('open',open);scrim.classList.toggle('open',open);sidebar.setAttribute('aria-hidden',String(!open));toggle.setAttribute('aria-expanded',String(open));document.body.style.overflow=open?'hidden':'';if(open)syncAccount();};
   window.closeSidebar=function(){sidebar.classList.remove('open');scrim.classList.remove('open');sidebar.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');document.body.style.overflow='';};
-  window.setDashboardTheme=function(dark){document.body.classList.toggle('theme-dark',dark);document.body.classList.toggle('dark-mode',dark);localStorage.setItem('gt_theme',dark?'dark':'light');};
+  function syncThemeControls(dark){
+    var dashboardToggle=document.getElementById('theme-toggle');
+    if(dashboardToggle)dashboardToggle.checked=dark;
+    var homeToggle=document.getElementById('home-theme-toggle');
+    if(homeToggle){
+      homeToggle.querySelector('.theme-icon').textContent=dark?'☼':'☾';
+      homeToggle.querySelector('.theme-label').textContent=dark?'Light mode':'Dark mode';
+      homeToggle.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+      homeToggle.title=dark?'Switch to light mode':'Switch to dark mode';
+    }
+  }
+  window.setDashboardTheme=function(dark){
+    document.body.classList.toggle('theme-dark',dark);
+    document.body.classList.toggle('dark-mode',dark);
+    localStorage.setItem('gt_theme',dark?'dark':'light');
+    syncThemeControls(dark);
+  };
   var storedTheme=localStorage.getItem('gt_theme');var savedTheme=storedTheme===null?true:storedTheme==='dark';
   if(storedTheme===null)localStorage.setItem('gt_theme','dark');
   document.body.classList.toggle('theme-dark',savedTheme);document.body.classList.toggle('dark-mode',savedTheme);
-  var themeToggle=document.getElementById('theme-toggle');if(themeToggle)themeToggle.checked=savedTheme;
+  syncThemeControls(savedTheme);
+  var homeThemeToggle=document.getElementById('home-theme-toggle');
+  if(homeThemeToggle)homeThemeToggle.addEventListener('click',function(){window.setDashboardTheme(!document.body.classList.contains('theme-dark'));});
+  var themeToggle=document.getElementById('theme-toggle');
   window.showAccountInfo=function(){syncAccount();var label=document.getElementById('sidebar-account-email');alert('Signed-in account: '+(label?label.textContent:'Grade Tracker account'));};
   window.exportGradeTrackerData=function(){
     var data=window.getGradeTrackerData?window.getGradeTrackerData():{};
