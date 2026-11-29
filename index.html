@@ -1910,7 +1910,7 @@ function renderLog() {
         <td><span class="pill" style="background:var(--surface2);color:var(--dim)">${t.type||'Assessment'}</span></td>
         <td class="${pctClass(p)}" style="font-weight:600">${p}%</td>
         <td><label class="include-toggle" title="Include this assessment in averages"><input type="checkbox" ${t.includeInAverage===false?'':'checked'} onchange="toggleAssessmentInAverage(${t.id},this.checked)"> Include</label></td>
-        <td><span class="grade-badge" style="background:${hexToRgba(gradeColor(p),0.12);color:${gradeColor(p)}">${grade(p)}</span></td>
+        <td><span class="grade-badge" style="background:${hexToRgba(gradeColor(p),0.12)};color:${gradeColor(p)}">${grade(p)}</span></td>
       </tr>`;
   }).join('');
 
