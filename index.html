@@ -1121,6 +1121,8 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#747a
 
 /* TEST LOG MORE OPTIONS */
 .log-subject-cell{display:flex;align-items:center;gap:.4rem;min-width:0}
+.test-subject-labels{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem}
+.test-category-label{font-size:.62rem;color:var(--muted);padding-left:.35rem}
 .test-more-wrap{position:relative;display:inline-flex}
 .test-more-btn{width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font:700 1.15rem/1 'Instrument Sans',sans-serif;cursor:pointer;letter-spacing:1px}
 .test-more-btn:hover,.test-more-btn[aria-expanded="true"]{background:var(--surface2);border-color:var(--border);color:var(--text)}
@@ -2002,7 +2004,10 @@ function renderLog() {
         <td>${t.date}</td>
         <td>
           <div class="log-subject-cell">
-            <span class="pill" style="background:${hexToRgba(sub.color,0.12)};color:${sub.color}">${sub.name}</span>
+            <div class="test-subject-labels">
+              <span class="pill" style="background:${hexToRgba(sub.color,0.12)};color:${sub.color}">${sub.name}</span>
+              ${subjectCategories(sub).find(category=>category.id===t.category) ? '<span class="test-category-label">' + categorySafeText(subjectCategories(sub).find(category=>category.id===t.category).name) + '</span>' : ''}
+            </div>
             <div class="test-more-wrap">
               <button class="test-more-btn" type="button" aria-label="More options for ${t.topic}" aria-expanded="false" onclick="toggleTestMenu(${t.id},this)">⋯</button>
               <div class="test-more-menu" id="test-menu-${t.id}" hidden>
@@ -2188,7 +2193,7 @@ function moveSubjectScores() {
     message: assessmentCount + ' assessment result' + (assessmentCount===1?'':'s') + ' and ' + paperCount + ' past-paper entr' + (paperCount===1?'y':'ies') + ' will be reassigned from ' + source.name + '. Their marks and dates will stay the same.',
     confirmText: 'Move scores',
     onConfirm: function() {
-      tests.forEach(t => { if (t.subject === from) t.subject = to; });
+      tests.forEach(t => { if (t.subject === from) { t.subject = to; delete t.category; } });
       Object.keys(topicMeta).forEach(key => {
         if (!key.startsWith(from + '::')) return;
         const topicKey = to + key.slice(from.length);
