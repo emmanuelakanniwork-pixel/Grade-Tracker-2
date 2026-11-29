@@ -1629,8 +1629,9 @@ function subjectById(id) { return subjects.find(s => s.id === id); }
 function getTopicStats() {
   const map = {};
   for (const t of includedTests()) {
-    const key = t.subject + '::' + t.topic.toLowerCase().trim();
-    if (!map[key]) map[key] = { subject: t.subject, topic: t.topic, total: 0, max: 0, count: 0, scores: [] };
+    const category = t.category || '';
+    const key = t.subject + '::' + category + '::' + t.topic.toLowerCase().trim();
+    if (!map[key]) map[key] = { subject: t.subject, category, topic: t.topic, total: 0, max: 0, count: 0, scores: [] };
     map[key].total += t.score;
     map[key].max += t.max;
     map[key].count++;
@@ -2006,7 +2007,7 @@ function renderTopics() {
   }));
   const heatTile = t => {
     const cls=t.pct>=75?'heat-strong':t.pct>=50?'heat-mid':'heat-low';
-    return `<button class="heat-tile ${cls}" onclick="quickAddFromTopic('${t.subject}','${t.topic.replace(/'/g,"\\'")}')" title="Add another result for this topic">
+    return `<button class="heat-tile ${cls}" onclick="quickAddFromTopic('${t.subject}','${t.topic.replace(/'/g,"\\'")}','${t.category || ''}')" title="Add another result for this topic">
       <strong>${categorySafeText(t.topic)}</strong><span>${t.pct}%</span><small>${t.count} assessment${t.count===1?'':'s'} · ${grade(t.pct)}</small>
     </button>`;
   };
@@ -2044,7 +2045,7 @@ function renderTopics() {
       return `
         <tr>
           <td style="color:var(--text);font-weight:500;cursor:pointer;text-decoration:underline;"
-    onclick="quickAddFromTopic('${t.subject}', '${t.topic.replace(/'/g, "\\'")}')">
+    onclick="quickAddFromTopic('${t.subject}', '${t.topic.replace(/'/g, "\\'")}', '${t.category || ''}')">
   ${t.topic}
 </td>
           <td>${t.count} test${t.count>1?'s':''}</td>
@@ -2443,15 +2444,21 @@ function deleteTest(id) {
     }
   });
 }
-function quickAddFromTopic(subjectId, topicName) {
+function quickAddFromTopic(subjectId, topicName, categoryId = '') {
   openAddTest();
 
-  // wait for modal to render properly
+  // Reuse the existing topic's category so a follow-up result stays grouped with it.
   setTimeout(() => {
     document.getElementById('m-subject').value = subjectId;
+    updateAddTestCategoryOptions();
     document.getElementById('m-topic').value = topicName;
-
-    // focus score field for fast input
+    const categorySelect = document.getElementById('m-category');
+    if (categorySelect) {
+      categorySelect.value = categoryId || '';
+      const hint = document.getElementById('m-category-hint');
+      if (hint && categoryId) hint.textContent = 'This topic already belongs to this category. The new result will be added to the same category.';
+      else if (hint) hint.textContent = 'This topic is currently uncategorised. You can choose a category for this result if needed.';
+    }
     document.getElementById('m-score').focus();
   }, 50);
 }
