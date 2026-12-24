@@ -1961,6 +1961,85 @@ body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card:nth-child(3n
   }
 }
 
+
+/* HOMEPAGE SCROLL REVEALS — polished staggered entrance */
+#home-screen .home-scroll-reveal {
+  opacity:0;
+  transform:translate3d(0,34px,0) scale(.985);
+  filter:blur(5px);
+  transition:
+    opacity .72s cubic-bezier(.2,.7,.2,1),
+    transform .78s cubic-bezier(.2,.7,.2,1),
+    filter .72s ease;
+  transition-delay:var(--reveal-delay,0ms);
+  will-change:opacity,transform,filter;
+}
+#home-screen .home-scroll-reveal.revealed {
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+  filter:blur(0);
+}
+#home-screen .home-feature,
+#home-screen .home-guide-card,
+#home-screen .journey-step {
+  transform-origin:center bottom;
+  transition:
+    transform .28s cubic-bezier(.2,.8,.2,1),
+    border-color .28s ease,
+    box-shadow .28s ease,
+    background .28s ease;
+}
+#home-screen .home-feature:hover,
+#home-screen .home-guide-card:hover,
+#home-screen .journey-step:hover {
+  transform:translate3d(0,-7px,0) scale(1.012);
+  border-color:rgba(169,155,255,.48);
+  box-shadow:0 20px 48px rgba(5,7,18,.22),0 0 28px rgba(143,128,255,.09);
+}
+#home-screen .home-guide-card {
+  position:relative;
+  overflow:hidden;
+}
+#home-screen .home-guide-card:before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:2px;
+  background:linear-gradient(90deg,#a99bff,#6ed7bc,#f0aa91);
+  opacity:.78;
+  transform:scaleX(.35);
+  transform-origin:left;
+  transition:transform .45s ease;
+}
+#home-screen .home-guide-card:hover:before { transform:scaleX(1); }
+#home-screen .home-section-head h2,
+#home-screen .journey-heading h2,
+#home-screen .home-guide-head h2 {
+  text-wrap:balance;
+}
+#home-screen .home-final-cta {
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 22px 65px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease;
+}
+#home-screen .home-final-cta:hover {
+  transform:translateY(-5px);
+  border-color:rgba(169,155,255,.5);
+  box-shadow:0 28px 75px rgba(0,0,0,.22),0 0 36px rgba(143,128,255,.1);
+}
+#home-screen .home-marquee { transition:background .3s ease; }
+@media(prefers-reduced-motion:reduce) {
+  #home-screen .home-scroll-reveal {
+    opacity:1!important;transform:none!important;filter:none!important;
+    transition:none!important;will-change:auto;
+  }
+  #home-screen .home-feature:hover,
+  #home-screen .home-guide-card:hover,
+  #home-screen .journey-step:hover,
+  #home-screen .home-final-cta:hover { transform:none!important; }
+}
+
 </style>
 </head>
 <body>
@@ -4001,7 +4080,14 @@ render();
   function revealHome() {
     var home = document.getElementById('home-screen');
     if (!home) return;
-    var revealItems = home.querySelectorAll('.home-eyebrow, .home-features h2, .home-feature, .journey-heading, .journey-step, .home-final-cta');
+    var revealItems = home.querySelectorAll(
+      '.home-section-head, .home-feature, .journey-heading, .journey-step, ' +
+      '.home-guide-head, .home-guide-card, .home-guide-tip, .home-final-cta, .home-marquee'
+    );
+    revealItems.forEach(function (el, index) {
+      el.classList.add('home-scroll-reveal');
+      el.style.setProperty('--reveal-delay', (Math.min(index % 3, 2) * 90) + 'ms');
+    });
     if (reduceMotion || !('IntersectionObserver' in window)) {
       revealItems.forEach(function (el) { el.classList.add('revealed'); });
     } else {
@@ -4012,7 +4098,7 @@ render();
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.14, rootMargin: '0px 0px -6% 0px' });
       revealItems.forEach(function (el) { revealObserver.observe(el); });
     }
     home.querySelectorAll('.preview-track i').forEach(function (bar) {
