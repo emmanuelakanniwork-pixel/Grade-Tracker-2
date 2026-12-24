@@ -2282,6 +2282,13 @@ body:not(.theme-dark):not(.dark-mode) input[type="date"]::-webkit-calendar-picke
 .gt-cal-day:hover,.gt-overview-day:hover{transform:translateY(-1px);border-color:#a995ff}
 @media(max-width:760px){.gt-overview-exams-grid{grid-template-columns:1fr}.gt-overview-calendar{max-width:100%}}
 
+
+.gt-subject-month{font-size:.65rem;font-weight:700;color:var(--muted);margin:.25rem 0}
+.gt-subject-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:.65rem}
+.gt-subject-day{position:relative;display:grid;place-items:center;min-height:25px;border-radius:6px;background:var(--surface);font-size:.61rem;color:var(--dim)}
+.gt-subject-day.has-events{background:rgba(151,132,255,.16);color:var(--text);outline:1px solid rgba(151,132,255,.35)}
+.gt-subject-day i{position:absolute;right:2px;top:0;font-size:.45rem;color:#a995ff;font-style:normal}
+.gt-subject-day.empty{background:transparent}
 </style>
 </head>
 <body>
@@ -3356,7 +3363,10 @@ function overviewSubjectExamDates(subject){
   if(!items.length)return '<div class="gt-subject-exams-empty">No exams or deadlines scheduled for this subject yet.</div>';
   const groups={};
   items.forEach(e=>{const key=String(e.topic||"Subject-wide assessments");(groups[key]||(groups[key]=[])).push(e);});
-  return '<div class="gt-subject-exams"><div class="gt-subject-exams-title">Upcoming dates</div>'+Object.keys(groups).map(topic=>'<div class="gt-topic-exam-group"><strong>'+categorySafeText(topic)+'</strong>'+groups[topic].map(e=>'<div class="gt-topic-exam-row"><span>'+categorySafeText(e.title)+'</span><time>'+categorySafeText(new Date(String(e.date)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+'</time><small>'+categorySafeText(e.type||"Assessment")+'</small></div>').join("")+'</div>').join("")+'</div>';
+  const year=gtOverviewCalendarMonth.getFullYear(),month=gtOverviewCalendarMonth.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),cells=[];
+  for(let i=0;i<offset;i++)cells.push('<span class="gt-subject-day empty"></span>');
+  for(let d=1;d<=days;d++){const date=year+"-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),hits=items.filter(e=>e.date===date);cells.push('<span class="gt-subject-day '+(hits.length?'has-events':'')+'" title="'+hits.map(e=>categorySafeText(e.title)).join(", ")+'">'+d+(hits.length?'<i>'+hits.length+'</i>':'')+'</span>');}
+  return '<div class="gt-subject-exams"><div class="gt-subject-exams-title">Exam dates & topic schedule</div><div class="gt-subject-month">'+gtOverviewCalendarMonth.toLocaleDateString("en-GB",{month:"short",year:"numeric"})+'</div><div class="gt-subject-calendar">'+cells.join("")+'</div>'+Object.keys(groups).map(topic=>'<div class="gt-topic-exam-group"><strong>'+categorySafeText(topic)+'</strong>'+groups[topic].map(e=>'<div class="gt-topic-exam-row"><span>'+categorySafeText(e.title)+'</span><time>'+categorySafeText(new Date(String(e.date)+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))+'</time><small>'+categorySafeText(e.type||"Assessment")+'</small></div>').join("")+'</div>').join("")+'</div>';
 }
 function overviewCalendarMarkup(){
   const events=overviewEvents().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
