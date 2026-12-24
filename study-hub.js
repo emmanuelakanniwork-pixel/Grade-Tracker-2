@@ -18,7 +18,13 @@
   function average(list){if(!list.length)return null;const a=list.reduce((x,t)=>x+Number(t.score||0),0),b=list.reduce((x,t)=>x+Number(t.max||0),0);return b?Math.round(a/b*100):null;}
   function counted(){return (tests||[]).filter(t=>t.includeInAverage!==false);}
   function topicStats(){const m={};counted().forEach(t=>{const k=t.subject+"::"+String(t.topic).toLowerCase();if(!m[k])m[k]={subject:t.subject,topic:t.topic,total:0,max:0};m[k].total+=Number(t.score);m[k].max+=Number(t.max);});return Object.values(m).map(t=>Object.assign(t,{pct:t.max?Math.round(t.total/t.max*100):0}));}
-  function hubRender(){try{renderAccount();}catch(e){console.error("Account page render failed:",e);} [renderCalendar,renderPlanner,renderGoals,renderBoundaries,renderTools].forEach(function(fn){try{fn();}catch(e){console.error("Study section render failed:",e);}});}
+  function hubRender(){
+    const page=typeof activeTab==="string"?activeTab:"overview";
+    if(page==="account"){try{renderAccount();}catch(e){console.error("Account page render failed:",e);}return;}
+    const renderers={calendar:renderCalendar,planner:renderPlanner,goals:renderGoals,boundaries:renderBoundaries,tools:renderTools};
+    const renderer=renderers[page];
+    if(renderer){try{renderer();}catch(e){console.error("Study section render failed:",e);}}
+  }
   window.editTestNote=function(id){const t=tests.find(x=>String(x.id)===String(id));if(!t)return;const note=prompt("Assessment notes:",t.notes||"");if(note===null)return;t.notes=note.trim().slice(0,240);window.save();window.render();};
   function renderCalendar(){
     const el=document.getElementById("tab-calendar");if(!el)return;
