@@ -43,6 +43,8 @@
   }
 
   function datePickerHTML(value,events){
+    const parts=String(value||"").split("-").map(Number);
+    if(parts.length===3&&parts[0]>1900&&parts[1]>=1&&parts[1]<=12)calendarMonth=new Date(parts[0],parts[1]-1,1);
     return '<div class="gt-date-picker"><input type="hidden" id="hub-event-date" value="'+esc(value)+'"><button type="button" class="gt-date-trigger" id="hub-date-trigger" onclick="hubToggleDatePicker()"><span class="gt-date-trigger-icon">▦</span><span><small>EXAM DATE</small><strong>'+dateLabel(value)+'</strong></span><span>⌄</span></button><div class="gt-date-popover" id="hub-date-popover" hidden>'+calendarMonthHTML(events)+'</div></div>';
   }
   window.hubToggleDatePicker=function(){const pop=document.getElementById("hub-date-popover");if(pop)pop.hidden=!pop.hidden;};
