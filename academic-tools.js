@@ -28,10 +28,13 @@
   const dataDate = (t) => {const s=String(t.date||"");if(/^\d{2}\/\d{2}\/\d{4}$/.test(s)){const p=s.split("/");return localDate(new Date(+p[2],+p[1]-1,+p[0],12));}return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:"";};
 
   function renderHeatmap(){
-    const ex=getExtras(), allTests=tests(), doneSessions=ex.sessions.filter(s=>s.done);
+    const ex=getExtras();
     const end=new Date();end.setHours(12,0,0,0);
     const start=new Date(end);start.setDate(start.getDate()-363);
     start.setDate(start.getDate()-start.getDay());
+    const startKey=localDate(start),endKey=localDate(end);
+    const allTests=tests().filter(t=>{const d=dataDate(t);return d&&d>=startKey&&d<=endKey;});
+    const doneSessions=ex.sessions.filter(s=>s.done&&s.date>=startKey&&s.date<=endKey);
     const dayMap={};
     const add=(date,type,item)=>{
       if(!date)return;
@@ -48,11 +51,6 @@
     const active=days.filter(d=>d.revision.length||d.assessments.length).length;
     const minutes=doneSessions.reduce((n,s)=>n+Number(s.minutes||0),0);
     
-    const tiles=days.map(d=>{
-      const n=d.revision.length+d.assessments.length,level=Math.min(4,n);
-      const title=fmt(d.date)+": "+d.revision.length+" revision session(s), "+d.assessments.length+" assessment(s), "+d.topics.length+" distinct topic(s)";
-      return '<button type="button" class="gt-heat-day level-'+level+'" data-date="'+d.date+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" onclick="gtHeatmapDay(\''+d.date+'\')"><span class="gt-heat-rev" style="width:'+Math.min(100,d.revision.length*22)+'%"></span><span class="gt-heat-test" style="width:'+Math.min(100,d.assessments.length*22)+'%"></span></button>';
-    }).join("");
     const monthLabels=[];
     let lastMonth="";
     days.forEach((d,i)=>{const dt=parseLocal(d.date),m=dt.toLocaleDateString("en-GB",{month:"short"});if(dt.getDate()<=7&&m!==lastMonth){monthLabels.push({i,label:m});lastMonth=m;}});
