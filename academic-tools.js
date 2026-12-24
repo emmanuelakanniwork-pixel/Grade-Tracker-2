@@ -150,7 +150,7 @@
     const selected=exact.length?exact:prior;
     if(!selected.length)return null;
     const signatures=new Set(selected.map(r=>String(r.max)+"|"+JSON.stringify(r.grades||{})));
-    return {rows:selected,year:exact.length?Number(cfg.year):Number(cfg.year)-1,fallback:!exact.length,ambiguous:!cfg.code&&signatures.size>1};
+    return {rows:selected,year:exact.length?Number(cfg.year):Number(cfg.year)-1,fallback:!exact.length,ambiguous:signatures.size>1};
   }
   function boundaryForGrade(match,grade){
     if(!match||match.ambiguous)return null;
