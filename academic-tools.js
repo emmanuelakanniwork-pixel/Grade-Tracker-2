@@ -184,7 +184,7 @@
   window.renderTargets=renderTargets;
   ensureBuiltInBoundaries();
   const originalSetData=window.setGradeTrackerData;
-  if(typeof originalSetData==="function")window.setGradeTrackerData=function(data){const result=originalSetData.apply(this,arguments);ensureBuiltInBoundaries();return result;};
+  if(typeof originalSetData==="function")window.setGradeTrackerData=function(data){const result=originalSetData.apply(this,arguments);ensureBuiltInBoundaries();setTimeout(()=>{if(window.gtMakeBackup)window.gtMakeBackup(true);},0);return result;};
 
   function download(name,type,text){
     const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
