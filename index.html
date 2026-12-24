@@ -1773,6 +1773,194 @@ body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card:nth-child(3n
 body:not(.theme-dark):not(.dark-mode) #tab-overview .subject-card:nth-child(3n),
 body:not(.theme-dark):not(.dark-mode) #tab-topics .panel:nth-child(3n),
 body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card:nth-child(3n){background:linear-gradient(145deg,#fff,#fff1eb)}
+
+/* INTERACTIVE ISLAND HOVER — restored across the dashboard */
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  :is(.stat-card,.subject-card,.panel,.analytics-card,.study-card,.dash-widget,
+      .revision-stat,.revision-glass-panel,.revision-topic-card,.priority-item,
+      .category-topic-option,.subject-category-row,.sidebar-account,.sidebar-link) {
+    transform:translateY(0);
+    transition:transform .24s cubic-bezier(.2,.8,.2,1),
+      box-shadow .24s ease,border-color .24s ease,background-color .24s ease;
+    will-change:transform;
+  }
+  :is(.stat-card,.subject-card,.panel,.analytics-card,.study-card,.dash-widget,
+      .revision-stat,.revision-glass-panel,.revision-topic-card,.priority-item,
+      .category-topic-option,.subject-category-row,.sidebar-account,.sidebar-link)
+      :not(button):not(a) {}
+  body.theme-dark :is(.stat-card,.subject-card,.panel,.analytics-card,.study-card,.dash-widget,
+      .revision-stat,.revision-glass-panel,.revision-topic-card:not(.revised),.priority-item,
+      .category-topic-option,.subject-category-row,.sidebar-account,.sidebar-link):hover,
+  body.dark-mode :is(.stat-card,.subject-card,.panel,.analytics-card,.study-card,.dash-widget,
+      .revision-stat,.revision-glass-panel,.revision-topic-card:not(.revised),.priority-item,
+      .category-topic-option,.subject-category-row,.sidebar-account,.sidebar-link):hover {
+    transform:translateY(-4px) scale(1.004);
+    border-color:rgba(190,181,255,.62);
+    box-shadow:0 20px 48px rgba(0,0,0,.3),inset 0 0 0 999px rgba(255,255,255,.065);
+  }
+  body:not(.theme-dark):not(.dark-mode) :is(.stat-card,.subject-card,.panel,.analytics-card,.study-card,.dash-widget,
+      .revision-stat,.revision-glass-panel,.revision-topic-card:not(.revised),.priority-item,
+      .category-topic-option,.subject-category-row,.sidebar-account,.sidebar-link):hover {
+    transform:translateY(-4px) scale(1.004);
+    border-color:rgba(125,108,218,.48);
+    box-shadow:0 18px 42px rgba(80,68,145,.16),inset 0 0 0 999px rgba(104,91,170,.045);
+  }
+  .revision-topic-card.revised:hover {
+    transform:translateY(-4px) scale(1.004);
+    box-shadow:0 18px 42px rgba(35,150,100,.2),inset 0 0 0 1px rgba(54,190,127,.22);
+  }
+}
+
+/* WORKSPACE MENU — clearer groups, tighter alignment and consistent spacing */
+.account-sidebar {
+  gap:.9rem;
+  padding:1.35rem;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(143,128,255,.10),transparent 38%),
+    var(--surface);
+}
+.sidebar-head { align-items:center; margin-bottom:0; }
+.sidebar-head h2 { letter-spacing:-.025em; }
+.sidebar-account {
+  margin:0;
+  padding:.9rem 1rem;
+  border-radius:15px;
+}
+.sidebar-group {
+  margin:0;
+  padding:.95rem;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:rgba(127,127,127,.035);
+}
+.sidebar-section-label {
+  margin:0 0 .7rem .1rem;
+  display:flex;
+  align-items:center;
+  gap:.55rem;
+}
+.sidebar-section-label:after {
+  content:"";
+  height:1px;
+  flex:1;
+  background:var(--border);
+}
+.sidebar-quick-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.55rem;
+}
+.sidebar-quick-actions .sidebar-section-label { grid-column:1/-1; }
+.sidebar-quick-actions .sidebar-link {
+  min-width:0;
+  min-height:106px;
+  padding:.75rem;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:.55rem;
+  border:1px solid var(--border);
+  background:var(--surface);
+}
+.sidebar-quick-actions .sidebar-link>span:nth-child(2) {
+  min-width:0;
+  width:100%;
+  flex:1;
+  gap:.25rem;
+}
+.sidebar-quick-actions .sidebar-link strong { font-size:.75rem; }
+.sidebar-quick-actions .sidebar-link small { font-size:.63rem; line-height:1.4; }
+.sidebar-quick-actions .sidebar-chevron {
+  position:absolute;
+  top:.58rem;
+  right:.7rem;
+  font-size:1rem;
+}
+.sidebar-quick-actions .sidebar-link { position:relative; }
+.sidebar-quick-actions .sidebar-link-icon {
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:var(--surface2);
+}
+.sidebar-preferences { padding:.8rem .95rem; }
+.sidebar-preferences .sidebar-setting {
+  min-width:0;
+  padding:.75rem .1rem;
+  gap:.7rem;
+}
+.sidebar-preferences .sidebar-setting + .sidebar-setting {
+  border-top:1px solid var(--border);
+}
+.sidebar-preferences .sidebar-setting>span:first-child { min-width:0; }
+.sidebar-preferences .sidebar-setting strong { display:block; }
+.sidebar-preferences .sidebar-setting small {
+  display:block;
+  line-height:1.4;
+  margin-top:.16rem;
+}
+.sidebar-preferences .sidebar-setting-stack {
+  display:block;
+  padding:.85rem .1rem;
+}
+.sidebar-preferences .sidebar-font-select {
+  width:100%;
+  margin-top:.65rem;
+  padding:.65rem .75rem;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface2);
+  color:var(--text);
+  font:500 .76rem 'Instrument Sans',sans-serif;
+}
+.sidebar-preferences .font-preview-sample {
+  margin-top:.55rem;
+  padding:.65rem .7rem;
+  border-radius:10px;
+  background:var(--surface2);
+  color:var(--dim);
+  font-size:.68rem;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+}
+.sidebar-preferences .font-size-control {
+  margin-top:.6rem;
+  padding:.55rem .65rem;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface2);
+}
+.sidebar-preferences .font-size-control output { min-width:50px; }
+.sidebar-more {
+  padding:.8rem .95rem;
+}
+.sidebar-more .sidebar-link {
+  min-height:48px;
+  padding:.5rem .25rem;
+  border-radius:10px;
+}
+.sidebar-more .sidebar-link + .sidebar-link {
+  border-top:1px solid var(--border);
+  border-radius:0;
+}
+.sidebar-footer {
+  padding-top:.8rem;
+  margin-top:auto;
+}
+@media(max-width:700px) {
+  .account-sidebar { gap:.75rem; padding:1rem; }
+  .sidebar-group { padding:.8rem; }
+  .sidebar-quick-actions .sidebar-link { min-height:100px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  :is(.stat-card,.subject-card,.panel,.analytics-card,.study-card,.dash-widget,
+      .revision-stat,.revision-glass-panel,.revision-topic-card,.priority-item,
+      .category-topic-option,.subject-category-row,.sidebar-account,.sidebar-link) {
+    transition:none!important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1897,12 +2085,12 @@ body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card:nth-child(3n
       <div class="sidebar-account-copy"><strong id="sidebar-account-name">Your account</strong><span id="sidebar-account-email">Signed in</span></div>
       <span class="account-status" title="Account active"></span>
     </section>
-    <div class="sidebar-group">
+    <div class="sidebar-group sidebar-quick-actions">
       <span class="sidebar-section-label">QUICK ACTIONS</span>
       <button class="sidebar-link" type="button" onclick="closeSidebar();openAddTest()"><span class="sidebar-link-icon">＋</span><span><strong>Log a result</strong><small>Add a new test or assessment</small></span><span class="sidebar-chevron">›</span></button>
       <button class="sidebar-link" type="button" onclick="closeSidebar();openSubjectManager()"><span class="sidebar-link-icon">▦</span><span><strong>Manage subjects</strong><small>Add, remove or recolour subjects</small></span><span class="sidebar-chevron">›</span></button>
     </div>
-    <div class="sidebar-group">
+    <div class="sidebar-group sidebar-preferences">
       <span class="sidebar-section-label">PREFERENCES</span>
       <div class="sidebar-setting">
         <span><strong>Dark appearance</strong><small>Switch the site between light and dark</small></span>
