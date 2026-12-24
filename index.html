@@ -4681,7 +4681,7 @@ render();
   function restoreDynamicFields(){
     var draft;
     try{draft=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){}
-    if(!draft||!draft.awayAt||Date.now()-draft.awayAt>LIMIT)return;
+    if(!draft||!draft.savedAt||Date.now()-draft.savedAt>LIMIT)return;
     restoring=true;
     (draft.fields||[]).forEach(function(item){
       try{
