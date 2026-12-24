@@ -2,7 +2,7 @@
 "use strict";
 const PMT_URL="https://www.physicsandmathstutor.com/past-papers/";
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 let papers=[];
 try{const saved=JSON.parse(localStorage.getItem("gt_papers")||"[]");if(Array.isArray(saved))papers=saved;}catch(e){}
 const originalGet=window.getGradeTrackerData,originalSet=window.setGradeTrackerData,originalSave=window.save,originalRender=window.render;
