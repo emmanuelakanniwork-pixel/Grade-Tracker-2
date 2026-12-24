@@ -180,7 +180,7 @@
   window.gtTargetChange=function(id,key,value){const sub=subjects().find(s=>String(s.id)===String(id));if(!sub)return;const cfg=cfgFor(sub);cfg[key]=key==="year"?Number(value):value;if(key==="level"&&!gradesFor(value).includes(cfg.target))cfg.target=value==="GCSE"?"7":"A";save();renderTargets();};
   function renderTargets(){
     const host=$("tab-targets");if(!host)return;
-    host.innerHTML='<div class="gt-target-shell"><header class="gt-target-hero"><span class="gt-academic-kicker">PLAN WITH REAL BOUNDARIES</span><h1>Grade targets</h1><p>Set the qualification, exam board, series and target grade for each subject. Calculations use matching official raw-mark boundaries you have imported, preferring the exact year and falling back only to the previous year.</p></header><div class="gt-target-grid">'+subjects().map((sub,i)=>targetCard(sub,i)).join("")+'</div><section class="gt-academic-panel gt-boundary-import"><div class="gt-academic-head"><div><span class="gt-academic-kicker">OFFICIAL BOUNDARY DATA</span><h2>Import grade boundaries</h2><p>Download the relevant official board spreadsheet, save the relevant rows as CSV, then import it here. One row per grade is required.</p></div></div><div class="gt-boundary-format"><code>subject,board,level,year,series,code,max,grade,mark</code><small>Example: Physics,Pearson Edexcel,A-level,2026,June,9PH0,300,A*,239</small></div><label class="gt-file-button">Import boundary CSV<input type="file" accept=".csv,text/csv" onchange="gtImportBoundaries(this.files[0]);this.value=&quot;&quot;"></label><span class="gt-boundary-count">'+getExtras().gradeBoundaryRows.length+' grade-boundary row(s) stored.</span><div class="gt-boundary-sources"><a href="'+boardLinks["Pearson Edexcel"]+'" target="_blank" rel="noopener">Pearson official tables ↗</a><a href="'+boardLinks["AQA"]+'" target="_blank" rel="noopener">AQA official tables ↗</a><a href="'+boardLinks["OCR"]+'" target="_blank" rel="noopener">OCR official tables ↗</a></div></section><section class="gt-academic-panel gt-backup-panel"><div class="gt-academic-head"><div><span class="gt-academic-kicker">PROTECT YOUR RECORDS</span><h2>Data & backups</h2><p>Automatic local snapshots are created periodically. Download a full JSON backup for safekeeping, or export/import your assessment and revision records as CSV.</p></div><span id="gt-backup-state" class="gt-sync-pill">Local backup active</span></div><div class="gt-backup-actions"><button class="btn btn-primary" onclick="gtDownloadBackup()">Download full JSON backup</button><button class="btn btn-ghost" onclick="gtExportCSV()">Export records as CSV</button><label class="gt-file-button">Import JSON backup<input type="file" accept=".json,application/json" onchange="gtImportJSON(this.files[0]);this.value=&quot;&quot;"></label><label class="gt-file-button">Import records CSV<input type="file" accept=".csv,text/csv" onchange="gtImportCSV(this.files[0]);this.value=&quot;&quot;"></label><button class="btn btn-ghost" onclick="gtRestoreLatest()">Restore latest automatic backup</button><button class="btn btn-ghost" onclick="gtMakeBackup(true)">Create local backup now</button></div><p class="gt-backup-note">JSON restore replaces current tracker data after creating a safety snapshot. CSV import adds records and skips duplicates. Keep downloaded backups somewhere separate from this browser.</p></section></div>';
+    host.innerHTML='<div class="gt-target-shell"><header class="gt-target-hero"><span class="gt-academic-kicker">PLAN WITH REAL BOUNDARIES</span><h1>Grade targets</h1><p>Set the qualification, exam board, series and target grade for each subject. Calculations use matching official raw-mark boundaries you have imported, preferring the exact year and falling back only to the previous year.</p></header><div class="gt-target-grid">'+subjects().map((sub,i)=>targetCard(sub,i)).join("")+'</div><section class="gt-academic-panel gt-boundary-import"><div class="gt-academic-head"><div><span class="gt-academic-kicker">OFFICIAL BOUNDARY DATA</span><h2>Import grade boundaries</h2><p>Download the relevant official board spreadsheet, save the relevant rows as CSV, then import it here. One row per grade is required.</p></div></div><div class="gt-boundary-format"><code>subject,board,level,year,series,code,max,grade,mark</code><small>Example: Physics,Pearson Edexcel,A-level,2026,June,9PH0,300,A*,239</small></div><label class="gt-file-button">Import boundary CSV<input type="file" accept=".csv,text/csv" onchange="gtImportBoundaries(this.files[0]);this.value=&quot;&quot;"></label><span class="gt-boundary-count">'+getExtras().gradeBoundaryRows.length+' grade-boundary row(s) stored.</span><div class="gt-boundary-sources"><a href="'+boardLinks["Pearson Edexcel"]+'" target="_blank" rel="noopener">Pearson official tables ↗</a><a href="'+boardLinks["AQA"]+'" target="_blank" rel="noopener">AQA official tables ↗</a><a href="'+boardLinks["OCR"]+'" target="_blank" rel="noopener">OCR official tables ↗</a></div></section><section class="gt-academic-panel gt-backup-panel"><div class="gt-academic-head"><div><span class="gt-academic-kicker">PROTECT YOUR RECORDS</span><h2>Data & backups</h2><p>Automatic local snapshots are created periodically. Download a full JSON backup for safekeeping, or export/import your assessment and revision records as CSV.</p></div><span id="gt-backup-state" class="gt-sync-pill">Local backup active</span></div><div class="gt-backup-actions"><button class="btn btn-primary" onclick="gtDownloadBackup()">Download full JSON backup</button><button class="btn btn-ghost" onclick="gtExportCSV()">Export records as CSV</button><label class="gt-file-button">Import JSON backup<input type="file" accept=".json,application/json" onchange="gtImportJSON(this.files[0]);this.value=&quot;&quot;"></label><label class="gt-file-button">Import assessments & revision CSV<input type="file" accept=".csv,text/csv" onchange="gtImportCSV(this.files[0]);this.value=&quot;&quot;"></label><button class="btn btn-ghost" onclick="gtRestoreLatest()">Restore latest automatic backup</button><button class="btn btn-ghost" onclick="gtMakeBackup(true)">Create local backup now</button></div><p class="gt-backup-note">JSON restore replaces current tracker data after creating a safety snapshot. CSV import adds records and skips duplicates. Keep downloaded backups somewhere separate from this browser.</p></section></div>';
   }
 
   window.renderTargets=renderTargets;
@@ -206,13 +206,13 @@
       localStorage.setItem("gt_last_auto_backup",String(now));
       localStorage.setItem("gt_last_auto_backup_label",new Date(now).toLocaleString("en-GB"));
       const state=$("gt-backup-state");if(state)state.textContent="Backed up "+new Date(now).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
-    }catch(e){console.warn("Automatic local backup could not be saved:",e);}
+    }catch(e){const state=$("gt-backup-state");if(state)state.textContent="Backup storage unavailable";console.warn("Automatic local backup could not be saved:",e);}
   };
   window.gtDownloadBackup=function(){download("grade-tracker-backup-"+localDate(new Date())+".json","application/json",JSON.stringify(snapshot(),null,2));};
   window.gtRestoreLatest=function(){
     const list=backupList(),item=list[list.length-1];if(!item||!item.data){alert("No automatic backup is available in this browser yet.");return;}
     if(!confirm("Restore the latest local backup from "+new Date(item.createdAt).toLocaleString("en-GB")+"? A safety backup of your current data will be created first."))return;
-    window.gtMakeBackup(true);window.setGradeTrackerData(item.data);alert("Backup restored.");
+    window.gtMakeBackup(true);window.setGradeTrackerData(item.data);save();alert("Backup restored.");
   };
   const csvCell=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
   window.gtExportCSV=function(){
@@ -241,6 +241,7 @@
           group[key].grades[grade]=mark;
         });
         const incoming=Object.values(group);if(!incoming.length)throw new Error("No valid rows found. Check the required CSV columns.");
+        window.gtMakeBackup(true);
         ex.gradeBoundaryRows=ex.gradeBoundaryRows.filter(old=>!incoming.some(n=>String(old.subject||"").toLowerCase()===n.subject.toLowerCase()&&old.board===n.board&&old.level===n.level&&Number(old.year)===n.year&&old.series===n.series&&old.code===n.code));
         ex.gradeBoundaryRows.push(...incoming);save();renderTargets();alert("Imported "+incoming.length+" boundary set(s).");
       }catch(e){alert("Could not import boundary CSV: "+e.message);}
@@ -253,7 +254,7 @@
         const parsed=JSON.parse(String(reader.result||"")),payload=parsed.data||parsed;
         if(!Array.isArray(payload.subjects)||!Array.isArray(payload.tests))throw new Error("This file does not contain a valid Grade Tracker backup.");
         if(!confirm("Replace your current Grade Tracker data with this backup? A safety snapshot will be created first."))return;
-        window.gtMakeBackup(true);window.setGradeTrackerData(payload);alert("JSON backup imported successfully.");
+        window.gtMakeBackup(true);window.setGradeTrackerData(payload);save();alert("JSON backup imported successfully.");
       }catch(e){alert("Could not import backup: "+e.message);}
     };reader.readAsText(file);
   };
@@ -261,7 +262,7 @@
     if(!file)return;const reader=new FileReader();
     reader.onload=()=>{
       try{
-        const rows=parseCSV(String(reader.result||"")),d=getData(),ex=getExtras();let addedTests=0,addedSessions=0;
+        const rows=parseCSV(String(reader.result||"")),d=getData(),ex=getExtras();window.gtMakeBackup(true);let addedTests=0,addedSessions=0;
         rows.forEach(r=>{
           const subject=String(r.subject||""),topic=String(r.topic||"").trim(),date=String(r.date||"");
           if(!topic||!date||!subjects().some(s=>String(s.id)===subject))return;
@@ -294,8 +295,8 @@
 
   const oldSave=window.save;
   if(typeof oldSave==="function")window.save=function(){const result=oldSave.apply(this,arguments);setTimeout(()=>window.gtMakeBackup(false),0);return result;};
-  window.addEventListener("pagehide",()=>window.gtMakeBackup(false));
-  window.addEventListener("beforeunload",()=>window.gtMakeBackup(false));
+  window.addEventListener("pagehide",()=>window.gtMakeBackup(true));
+  window.addEventListener("beforeunload",()=>window.gtMakeBackup(true));
 
   const oldRender=window.render;
   if(typeof oldRender==="function")window.render=function(){
