@@ -2537,6 +2537,17 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-film-bottom{color:#7374
 .gt-boundary-table tbody tr.is-target td:first-child:after{content:" TARGET";font:700 .53rem 'DM Mono',monospace;color:#a99af4;margin-left:.35rem}
 #tab-boundaries:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-1rem -1.2rem auto;height:360px;background:radial-gradient(ellipse at 8% 0%,rgba(143,128,255,.16),transparent 44%),radial-gradient(ellipse at 92% 0%,rgba(76,191,190,.12),transparent 40%)}
 
+
+/* Radar subject islands: one orderly vertical list below the chart. */
+#gt-subject-radar .gt-radar-layout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:1rem!important}
+#gt-subject-radar .gt-radar-chart{width:100%;max-width:760px;margin:0 auto}
+#gt-subject-radar .gt-radar-legend-list{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:.55rem!important;width:100%;max-width:760px;margin:0 auto}
+#gt-subject-radar .gt-radar-legend{display:grid!important;grid-template-columns:12px minmax(0,1fr) auto!important;grid-template-rows:auto!important;align-items:center!important;justify-items:stretch!important;column-gap:.75rem!important;row-gap:0!important;width:100%!important;min-height:54px!important;padding:.7rem .9rem!important;text-align:left!important;white-space:normal!important}
+#gt-subject-radar .gt-radar-legend i{grid-column:1!important;grid-row:1!important;width:10px;height:10px;border-radius:50%;display:block}
+#gt-subject-radar .gt-radar-legend-name{grid-column:2!important;grid-row:1!important;min-width:0;overflow-wrap:anywhere;font-weight:750}
+#gt-subject-radar .gt-radar-legend small{grid-column:3!important;grid-row:1!important;justify-self:end!important;white-space:nowrap!important;font-size:.72rem!important;font-weight:600!important;opacity:.72}
+@media(max-width:520px){#gt-subject-radar .gt-radar-legend{padding:.65rem .7rem!important;column-gap:.55rem!important}#gt-subject-radar .gt-radar-legend small{font-size:.66rem!important}}
+
 </style>
 </head>
 <body>
