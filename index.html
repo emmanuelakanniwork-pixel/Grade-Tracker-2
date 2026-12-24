@@ -1526,7 +1526,7 @@ body.theme-dark .revision-priority-actions button,body.dark-mode .revision-prior
 .revision-topic-card.revised .revision-topic-name,.revision-topic-card.revised .revision-topic-percent{color:#239765!important}
 .revision-topic-card.revised .revision-topic-rank{color:#269d70}
 .revision-topic-card.revised:after{content:"✓ REVISED";grid-column:2/4;justify-self:start;color:#269b70;font-size:.58rem;font-weight:850;letter-spacing:.12em;margin-top:-.1rem}
-.revision-topic-island{position:fixed;z-index:9999;left:50%;bottom:24px;width:min(660px,calc(100vw - 32px));padding:1.25rem 1.35rem 1.1rem;border:1px solid rgba(151,139,220,.38);border-radius:24px;background:rgba(249,248,255,.97);color:#242238;box-shadow:0 24px 90px rgba(24,20,55,.32),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(26px) saturate(1.35);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,28px) scale(.96);transition:opacity .24s,transform .32s cubic-bezier(.2,.85,.2,1),background .2s,border-color .2s;overflow:hidden;cursor:pointer}
+.revision-topic-island{position:fixed;z-index:9999;left:50%;top:24px;bottom:auto;width:min(660px,calc(100vw - 32px));padding:1.25rem 1.35rem 1.1rem;border:1px solid rgba(151,139,220,.38);border-radius:24px;background:rgba(249,248,255,.97);color:#242238;box-shadow:0 24px 90px rgba(24,20,55,.32),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(26px) saturate(1.35);opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,28px) scale(.96);transition:opacity .24s,transform .32s cubic-bezier(.2,.85,.2,1),background .2s,border-color .2s;overflow:hidden;cursor:pointer}
 .revision-topic-island.open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
 .revision-topic-island.revised{border-color:rgba(48,181,119,.8);background:rgba(231,250,239,.98);box-shadow:0 24px 90px rgba(24,100,65,.25),inset 0 0 0 2px rgba(48,181,119,.18)}
 body.theme-dark .revision-topic-island,body.dark-mode .revision-topic-island{background:rgba(27,27,44,.98);color:#f3f1ff}
@@ -1556,6 +1556,21 @@ body.theme-dark .revision-topic-island.revised,body.dark-mode .revision-topic-is
 @media(max-width:560px){.revision-topic-island{bottom:10px;padding:1rem;border-radius:19px}.revision-island-heading h3{font-size:1.35rem}.revision-island-score strong{font-size:2rem}.revision-island-footer{align-items:flex-start;flex-direction:column}.revision-island-hint{text-align:left}}
 @media(prefers-reduced-motion:reduce){.revision-topic-island{transition:none}}
 
+
+/* Refined horizontal navigation scrollbar */
+#main-content .tab-bar{
+  scrollbar-width:thin;
+  scrollbar-color:rgba(143,128,255,.58) transparent;
+  scrollbar-gutter:stable;
+  scroll-behavior:auto;
+  padding-bottom:.48rem;
+}
+#main-content .tab-bar::-webkit-scrollbar{height:6px}
+#main-content .tab-bar::-webkit-scrollbar-track{background:transparent;border-radius:99px}
+#main-content .tab-bar::-webkit-scrollbar-thumb{background:linear-gradient(90deg,rgba(143,128,255,.35),rgba(143,128,255,.8));border:1px solid rgba(255,255,255,.16);border-radius:99px}
+#main-content .tab-bar::-webkit-scrollbar-thumb:hover{background:rgba(143,128,255,.9)}
+body.theme-dark #main-content .tab-bar,body.dark-mode #main-content .tab-bar{scrollbar-color:rgba(163,151,255,.68) transparent}
+.revision-topic-island{bottom:auto;transition:opacity .2s,transform .24s cubic-bezier(.2,.85,.2,1),background .2s,border-color .2s}
 </style>
 </head>
 <body>
@@ -2177,15 +2192,14 @@ function render() {
     <div class="tab-content ${activeTab==='account'?'active':''}" id="tab-account"></div>
   `;
 
-  // Keep the selected navigation tile centred whenever the dashboard is rebuilt.
-  requestAnimationFrame(function(){
-    const bar = document.querySelector('#main-content .tab-bar');
-    const selected = bar && bar.querySelector('.tab.active');
-    if (!bar || !selected) return;
+  // Centre the active navigation tile immediately, without a visible sweep from the left.
+  const bar = document.querySelector('#main-content .tab-bar');
+  const selected = bar && bar.querySelector('.tab.active');
+  if (bar && selected) {
     const target = selected.offsetLeft + selected.offsetWidth / 2 - bar.clientWidth / 2;
     const max = Math.max(0, bar.scrollWidth - bar.clientWidth);
-    bar.scrollTo({ left: Math.max(0, Math.min(max, target)), behavior: 'smooth' });
-  });
+    bar.scrollLeft = Math.max(0, Math.min(max, target));
+  }
 
   // Render only the active section. Other sections are built when opened,
   // avoiding repeated work across every test whenever the user changes tabs.
@@ -2627,6 +2641,16 @@ function renderRevisionIsland() {
     '<div class="revision-island-footer"><span>'+trend+'</span><span class="revision-island-hint">'+(revised?'Double-click to remove revised status':'Double-click this panel or the topic name to mark revised')+'</span></div>';
   root.classList.toggle('revised',revised);
   root.classList.add('open');
+  positionRevisionIsland();
+}
+function positionRevisionIsland() {
+  const root = document.getElementById('revision-topic-island');
+  if (!root || !root.classList.contains('open') || revisionSelectedTopic === '') return;
+  const card = document.querySelector('.revision-topic-card[data-revision-index="'+Number(revisionSelectedTopic)+'"]');
+  if (!card) return;
+  const rect = card.getBoundingClientRect();
+  root.style.left = Math.max(16, Math.min(window.innerWidth - 16, rect.left + rect.width / 2)) + 'px';
+  root.style.top = (rect.top - root.offsetHeight - 12) + 'px';
 }
 function openRevisionIsland(index) {
   revisionSelectedTopic = String(index);
@@ -3578,37 +3602,17 @@ render();
     var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='grade-tracker-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   };
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sidebar.classList.contains('open'))window.closeSidebar();});
-  document.addEventListener('wheel',function(e){
-    var bar=e.target.closest&&e.target.closest('.tab-bar');
-    if(!bar||bar.scrollWidth<=bar.clientWidth)return;
-    var delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-    if(delta){bar.scrollLeft+=delta;e.preventDefault();}
-  },{passive:false});
-  // Auto-scroll the navigation island while the pointer rests near either edge.
-  var edgeBar=null,edgeSpeed=0,edgeFrame=0;
-  function stopEdgeScroll(){edgeBar=null;edgeSpeed=0;if(edgeFrame){cancelAnimationFrame(edgeFrame);edgeFrame=0;}}
-  function edgeScrollFrame(){
-    if(!edgeBar||!edgeSpeed||!edgeBar.isConnected){stopEdgeScroll();return;}
-    edgeBar.scrollLeft+=edgeSpeed;
-    if((edgeBar.scrollLeft<=0&&edgeSpeed<0)||(edgeBar.scrollLeft+edgeBar.clientWidth>=edgeBar.scrollWidth-1&&edgeSpeed>0)){stopEdgeScroll();return;}
-    edgeFrame=requestAnimationFrame(edgeScrollFrame);
+  // Keep the topic summary attached to its topic as the page or an inner panel scrolls.
+  var revisionPositionFrame=0;
+  function scheduleRevisionIslandPosition(){
+    if(revisionPositionFrame)return;
+    revisionPositionFrame=requestAnimationFrame(function(){
+      revisionPositionFrame=0;
+      positionRevisionIsland();
+    });
   }
-  document.addEventListener('pointermove',function(e){
-    var bar=e.target.closest&&e.target.closest('.tab-bar');
-    if(!bar||bar.scrollWidth<=bar.clientWidth){stopEdgeScroll();return;}
-    var rect=bar.getBoundingClientRect(),edge=48,x=e.clientX-rect.left;
-    var speed=0;
-    if(x<edge)speed=-Math.ceil((edge-x)/edge*11);
-    else if(x>rect.width-edge)speed=Math.ceil((x-(rect.width-edge))/edge*11);
-    if(!speed){stopEdgeScroll();return;}
-    edgeBar=bar;edgeSpeed=speed;
-    if(!edgeFrame)edgeFrame=requestAnimationFrame(edgeScrollFrame);
-  });
-  document.addEventListener('pointerout',function(e){
-    var from=e.target.closest&&e.target.closest('.tab-bar');
-    var to=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.tab-bar');
-    if(from&&from!==to)stopEdgeScroll();
-  });
+  document.addEventListener('scroll',scheduleRevisionIslandPosition,true);
+  window.addEventListener('resize',scheduleRevisionIslandPosition);
   document.addEventListener('keydown',function(e){
     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
     var bar=e.target.closest&&e.target.closest('.tab-bar');
