@@ -39,7 +39,7 @@
     try{sessionStorage.setItem("gt_calendar_date_draft",JSON.stringify({date:value,savedAt:Date.now()}));}catch(e){}
   }
   function eventTypes(){
-    return ["Exam","Mock","A-Levels","GCSEs","T-Levels","University exam","BTEC","International equivalent","Homework","Coursework","Revision","Other"];
+    return ["Exam","Mock","A-Levels","GCSEs","T-Levels","University exam","BTEC","Cambridge Technicals","International Baccalaureate","Scottish Highers","Advanced Highers","National 5s","Functional Skills","Apprenticeship assessment","International equivalent","Homework","Coursework","Revision","Other"].concat(Array.isArray(extras.customEventTypes)?extras.customEventTypes:[]);
   }
   function calendarMonthHTML(events){
     const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
@@ -72,7 +72,7 @@
     const title=document.getElementById("hub-event-title").value.trim(),date=document.getElementById("hub-event-date").value,subject=document.getElementById("hub-event-subject").value,topic=document.getElementById("hub-event-topic").value.trim();
     const selected=document.getElementById("hub-event-type").value,custom=(document.getElementById("hub-event-custom-type")||{}).value||"",type=selected==="__custom__"?custom.trim():selected;
     if(!title||!date||!type){alert("Add an event name, date and type.");return;}
-    extras.events.push({id:Date.now(),title,date,type,subject,topic});rememberCalendarDate(date);window.save();hubRender();
+    if(selected==="__custom__"){extras.customEventTypes=Array.isArray(extras.customEventTypes)?extras.customEventTypes:[];if(!extras.customEventTypes.some(x=>x.toLowerCase()===type.toLowerCase()))extras.customEventTypes.push(type);}\n    extras.events.push({id:Date.now(),title,date,type,subject,topic});rememberCalendarDate(date);window.save();hubRender();
   };
   window.hubEditEvent=function(id){
     const item=extras.events.find(e=>String(e.id)===String(id));if(!item)return;
