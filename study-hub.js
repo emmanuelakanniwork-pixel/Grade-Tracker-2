@@ -26,18 +26,64 @@
     if(renderer){try{renderer();}catch(e){console.error("Study section render failed:",e);}}
   }
   window.editTestNote=function(id){const t=tests.find(x=>String(x.id)===String(id));if(!t)return;const note=prompt("Assessment notes:",t.notes||"");if(note===null)return;t.notes=note.trim().slice(0,240);window.save();window.render();};
+  let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  function calendarDraftDate(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem("gt_calendar_date_draft")||"null");
+      if(saved&&saved.date&&Date.now()-saved.savedAt<5*60*1000)return saved.date;
+      sessionStorage.removeItem("gt_calendar_date_draft");
+    }catch(e){}
+    return dateNow();
+  }
+  function rememberCalendarDate(value){
+    try{sessionStorage.setItem("gt_calendar_date_draft",JSON.stringify({date:value,savedAt:Date.now()}));}catch(e){}
+  }
+  function eventTypes(){
+    return ["Exam","Mock","A-Levels","GCSEs","T-Levels","University exam","BTEC","International equivalent","Homework","Coursework","Revision","Other"];
+  }
+  function calendarMonthHTML(events){
+    const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();
+    const first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+    const cells=[];
+    for(let i=0;i<offset;i++)cells.push('<span class="gt-cal-day is-empty"></span>');
+    for(let day=1;day<=days;day++){
+      const date=year+"-"+String(month+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+      const hits=events.filter(e=>e.date===date);
+      cells.push('<button type="button" class="gt-cal-day '+(date===dateNow()?'is-today ':'')+(hits.length?'has-events':'')+'" onclick="hubChooseCalendarDate(\''+date+'\')" title="'+esc(hits.map(e=>e.title).join(", "))+'"><span>'+day+'</span>'+(hits.length?'<i>'+hits.length+'</i>':'')+'</button>');
+    }
+    return '<div class="gt-calendar-widget"><div class="gt-calendar-head"><button type="button" class="btn btn-ghost btn-sm" onclick="hubCalendarMonth(-1)">‹</button><strong>'+calendarMonth.toLocaleDateString("en-GB",{month:"long",year:"numeric"})+'</strong><button type="button" class="btn btn-ghost btn-sm" onclick="hubCalendarMonth(1)">›</button></div><div class="gt-cal-weekdays">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>'<span>'+x+'</span>').join("")+'</div><div class="gt-cal-grid">'+cells.join("")+'</div></div>';
+  }
+  window.hubCalendarMonth=function(delta){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);hubRender();};
+  window.hubChooseCalendarDate=function(date){rememberCalendarDate(date);const input=document.getElementById("hub-event-date");if(input)input.value=date;hubRender();const next=document.getElementById("hub-event-date");if(next)next.value=date;};
   function renderCalendar(){
     const el=document.getElementById("tab-calendar");if(!el)return;
     const events=extras.events.slice().sort((a,b)=>a.date.localeCompare(b.date));
-    if(extras.notifications && "Notification" in window && Notification.permission==="granted"){
+    const types=eventTypes();
+    if(extras.notifications&&"Notification"in window&&Notification.permission==="granted"){
       let seen=[];try{seen=JSON.parse(localStorage.getItem("gt_notified_events")||"[]");}catch(e){}
-      events.filter(e=>e.date===dateNow()).forEach(e=>{const key=String(e.id)+"-"+dateNow();if(!seen.includes(key)){new Notification("Due today: "+e.title,{body:"You have a "+e.type.toLowerCase()+" scheduled for today."});seen.push(key);}});
+      events.filter(e=>e.date===dateNow()).forEach(e=>{const key=String(e.id)+"-"+dateNow();if(!seen.includes(key)){new Notification("Due today: "+e.title,{body:"You have a "+e.type+" scheduled for today."});seen.push(key);}});
       localStorage.setItem("gt_notified_events",JSON.stringify(seen));
     }
-    el.innerHTML='<div class="study-grid"><section class="study-card study-wide"><div class="study-title">Assessment calendar</div><div class="study-sub">Track exams, mocks, coursework, homework and revision deadlines. Events sync with your account.</div><div class="study-form"><div class="field"><label>Event</label><input id="hub-event-title" maxlength="90" placeholder="e.g. Physics mock exam"></div><div class="field"><label>Date</label><input id="hub-event-date" type="date" value="'+dateNow()+'"></div><div class="field"><label>Subject (optional)</label><select id="hub-event-subject"><option value="">General</option>'+subjectsOptions()+'</select></div><div class="field"><label>Type</label><select id="hub-event-type"><option>Exam</option><option>Mock</option><option>Homework</option><option>Coursework</option><option>Revision</option><option>Other</option></select></div><button class="btn btn-primary" onclick="hubAddEvent()">Add event</button></div><label class="include-toggle"><input type="checkbox" '+(extras.notifications?"checked":"")+' onchange="hubNotifications(this.checked)"> Enable browser reminders</label></section><section class="study-card study-wide"><div class="study-title">Upcoming events</div><div class="study-list">'+(events.length?events.map(e=>'<div class="study-row"><div><strong>'+esc(e.title)+'</strong><small>'+dateLabel(e.date)+' · '+esc(e.type)+'</small></div><button class="del-btn" onclick="hubDeleteEvent('+e.id+')">Remove</button></div>').join(""):'<div class="chart-empty">No events yet. Add your next exam or deadline above.</div>')+'</div></section></div>';
+    const dateValue=calendarDraftDate();
+    const list=events.length?events.map(e=>'<div class="study-row gt-event-row"><div><strong>'+esc(e.title)+'</strong><small>'+dateLabel(e.date)+' · '+esc(e.type)+(e.subject?' · '+esc((subjects.find(s=>String(s.id)===String(e.subject))||{}).name||"Subject"):"")+(e.topic?' · '+esc(e.topic):"")+'</small></div><div class="study-actions"><button class="btn btn-ghost btn-sm" onclick="hubEditEvent(\''+String(e.id)+'\')">Edit</button><button class="del-btn" onclick="hubDeleteEvent(\''+String(e.id)+'\')">Remove</button></div></div>').join(""):'<div class="chart-empty">No events yet. Add your next exam or deadline above.</div>';
+    el.innerHTML='<div class="study-grid gt-calendar-page"><section class="study-card study-wide"><div class="study-title">Assessment calendar</div><div class="study-sub">Plan GCSEs, A-levels, mocks, university exams and your own assessment types. Select a date on the calendar to use it in the form.</div><div class="study-form"><div class="field"><label>Exam / event name</label><input id="hub-event-title" maxlength="90" placeholder="e.g. Physics mock exam"></div><div class="field"><label>Date</label><input id="hub-event-date" type="date" value="'+dateValue+'" onchange="rememberCalendarDate(this.value)"></div><div class="field"><label>Subject</label><select id="hub-event-subject"><option value="">General</option>'+subjectsOptions()+'</select></div><div class="field"><label>Topic (optional)</label><input id="hub-event-topic" maxlength="70" placeholder="e.g. Mechanics"></div><div class="field"><label>Type</label><select id="hub-event-type" onchange="document.getElementById(\'hub-event-custom-type-wrap\').hidden=this.value!==\'__custom__\'">'+types.map(t=>'<option>'+esc(t)+'</option>').join("")+'<option value="__custom__">＋ Add my own type…</option></select></div><div class="field" id="hub-event-custom-type-wrap" hidden><label>Custom type</label><input id="hub-event-custom-type" maxlength="40" placeholder="e.g. STEP, IB, Scottish Highers"></div><button class="btn btn-primary" onclick="hubAddEvent()">Add to calendar</button></div><label class="include-toggle"><input type="checkbox" '+(extras.notifications?"checked":"")+' onchange="hubNotifications(this.checked)"> Enable browser reminders</label></section><section class="study-card"><div class="study-title">Calendar view</div><div class="study-sub">A live month view of all your scheduled assessments.</div>'+calendarMonthHTML(events)+'</section><section class="study-card"><div class="study-title">Exam & assessment list</div><div class="study-sub">'+events.length+' scheduled event'+(events.length===1?'':'s')+' · select Edit to customise an entry.</div><div class="study-list">'+list+'</div></section></div>';
   }
-  window.hubAddEvent=function(){const title=document.getElementById("hub-event-title").value.trim(),date=document.getElementById("hub-event-date").value,type=document.getElementById("hub-event-type").value,subject=document.getElementById("hub-event-subject").value;if(!title||!date){alert("Add an event name and date.");return;}extras.events.push({id:Date.now(),title,date,type,subject});window.save();hubRender();};
-  window.hubDeleteEvent=function(id){const item=extras.events.find(e=>String(e.id)===String(id));if(!item)return;window.showConfirmDialog({title:"Delete this event?",message:'“'+item.title+'” will be removed from your assessment calendar.',confirmText:"Delete event",onConfirm:function(){extras.events=extras.events.filter(e=>String(e.id)!==String(id));window.save();hubRender();}});};
+  window.hubAddEvent=function(){
+    const title=document.getElementById("hub-event-title").value.trim(),date=document.getElementById("hub-event-date").value,subject=document.getElementById("hub-event-subject").value,topic=document.getElementById("hub-event-topic").value.trim();
+    const selected=document.getElementById("hub-event-type").value,custom=(document.getElementById("hub-event-custom-type")||{}).value||"",type=selected==="__custom__"?custom.trim():selected;
+    if(!title||!date||!type){alert("Add an event name, date and type.");return;}
+    extras.events.push({id:Date.now(),title,date,type,subject,topic});rememberCalendarDate(date);window.save();hubRender();
+  };
+  window.hubEditEvent=function(id){
+    const item=extras.events.find(e=>String(e.id)===String(id));if(!item)return;
+    const title=prompt("Exam / event name:",item.title||"");if(title===null)return;
+    const date=prompt("Date (YYYY-MM-DD):",item.date||dateNow());if(date===null)return;
+    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(new Date(date+"T12:00:00").getTime())){alert("Enter a valid date in YYYY-MM-DD format.");return;}
+    const type=prompt("Type (e.g. A-Levels, GCSEs, T-Levels, University exam, Mock):",item.type||"Exam");if(type===null)return;
+    const subject=prompt("Subject ID (leave blank for general):",item.subject||"");if(subject===null)return;
+    const topic=prompt("Topic (optional):",item.topic||"");if(topic===null)return;
+    Object.assign(item,{title:title.trim()||item.title,date,type:type.trim()||item.type,subject,topic:topic.trim()});rememberCalendarDate(date);window.save();hubRender();
+  };
   window.hubNotifications=async function(on){if(on&&"Notification"in window){const p=await Notification.requestPermission();extras.notifications=p==="granted";if(!extras.notifications)alert("Notifications were not enabled. The calendar will still work without them.");}else extras.notifications=false;window.save();hubRender();};
   function revisionStreak(){const days=[...new Set(extras.sessions.filter(x=>x.done).map(x=>x.date))].sort();if(!days.length)return 0;let n=1;for(let i=days.length-1;i>0;i--){const d1=new Date(days[i]+"T12:00:00"),d0=new Date(days[i-1]+"T12:00:00");if((d1-d0)/86400000===1)n++;else break;}return n;}
   function renderPlanner(){
