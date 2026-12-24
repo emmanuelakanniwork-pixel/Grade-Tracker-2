@@ -286,7 +286,7 @@
     el.innerHTML='<i></i><span>'+labels[status]+'</span>'+(detail?'<small>'+esc(detail)+'</small>':"");
   }
   window.addEventListener("gt-sync-status",e=>{const d=e.detail||{};syncPill(d.status||"idle",d.detail||"");});
-  window.addEventListener("online",()=>syncPill("queued","Connection restored"));
+  window.addEventListener("online",()=>{syncPill("queued","Connection restored · retrying sync");if(window.syncGradeTrackerData)window.syncGradeTrackerData();});
   window.addEventListener("offline",()=>syncPill("local","Offline · changes remain on this device"));
   if(!navigator.onLine)syncPill("local","Offline · changes remain on this device");
   else syncPill(document.body.classList.contains("authenticated")?"idle":"local",document.body.classList.contains("authenticated")?"Cloud sync ready":"Sign in to sync across devices");
@@ -294,7 +294,6 @@
   const oldSave=window.save;
   if(typeof oldSave==="function")window.save=function(){const result=oldSave.apply(this,arguments);setTimeout(()=>window.gtMakeBackup(false),0);return result;};
   window.addEventListener("pagehide",()=>window.gtMakeBackup(true));
-  window.addEventListener("beforeunload",()=>window.gtMakeBackup(true));
 
   const oldRender=window.render;
   if(typeof oldRender==="function")window.render=function(){
