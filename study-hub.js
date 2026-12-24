@@ -79,7 +79,8 @@
     const item=extras.events.find(e=>String(e.id)===String(id));if(!item)return;
     const title=prompt("Exam / event name:",item.title||"");if(title===null)return;
     const date=prompt("Date (YYYY-MM-DD):",item.date||dateNow());if(date===null)return;
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(new Date(date+"T12:00:00").getTime())){alert("Enter a valid date in YYYY-MM-DD format.");return;}
+    const dateParts=date.split("-").map(Number),parsedDate=dateParts.length===3?new Date(dateParts[0],dateParts[1]-1,dateParts[2],12):null;
+    if(date.length!==10||!parsedDate||parsedDate.getFullYear()!==dateParts[0]||parsedDate.getMonth()+1!==dateParts[1]||parsedDate.getDate()!==dateParts[2]){alert("Enter a valid date in YYYY-MM-DD format.");return;}
     const type=prompt("Type (e.g. A-Levels, GCSEs, T-Levels, University exam, Mock):",item.type||"Exam");if(type===null)return;
     const currentSubject=(subjects.find(s=>String(s.id)===String(item.subject))||{}).name||"";
     const subjectName=prompt("Subject name (leave blank for general):",currentSubject);if(subjectName===null)return;
