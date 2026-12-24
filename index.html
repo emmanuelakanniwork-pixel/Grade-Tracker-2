@@ -2650,7 +2650,8 @@ function positionRevisionIsland() {
   if (!card) return;
   const rect = card.getBoundingClientRect();
   root.style.left = Math.max(16, Math.min(window.innerWidth - 16, rect.left + rect.width / 2)) + 'px';
-  root.style.top = (rect.top - root.offsetHeight - 12) + 'px';
+  const top = rect.top >= root.offsetHeight + 16 ? rect.top - root.offsetHeight - 12 : rect.bottom + 12;
+  root.style.top = top + 'px';
 }
 function openRevisionIsland(index) {
   revisionSelectedTopic = String(index);
