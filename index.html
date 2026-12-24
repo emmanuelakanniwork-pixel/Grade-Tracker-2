@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Grade Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=Lora:wght@400;500;600;700&family=Nunito:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.cdnfonts.com/css/open-dyslexic');
+@font-face{font-family:'OpenDyslexic';src:url('https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@5.3.0/latin-400-normal.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'OpenDyslexic';src:url('https://cdn.jsdelivr.net/fontsource/fonts/opendyslexic@5.3.0/latin-700-normal.woff2') format('woff2');font-style:normal;font-weight:700;font-display:swap}
   td[onclick]:hover {
   opacity: 0.7;
 }
@@ -1595,6 +1596,66 @@ body.theme-dark .gt-loading-card,body.dark-mode .gt-loading-card{background:line
 @keyframes gt-loading-progress{to{width:100%}}
 .gt-loading-card>small{font-size:.7rem;opacity:.58}
 @media(prefers-reduced-motion:reduce){.gt-loading-orbit,.gt-loading-progress span{animation:none}}
+
+
+/* DISTINCT FONT PREVIEW + COLOUR-RICH LIGHT APPEARANCE */
+.font-preview-sample{margin:.65rem .65rem .1rem;padding:.8rem .85rem;border:1px solid rgba(133,119,205,.2);border-radius:12px;background:linear-gradient(120deg,rgba(142,126,230,.09),rgba(102,183,196,.09),rgba(244,170,150,.09));color:var(--dim);font-size:.82rem;line-height:1.55;min-height:58px}
+body:not(.theme-dark):not(.dark-mode){
+  --bg:#f2f1fb;--surface:#fff;--surface2:#eeedf9;--border:#dedcf0;--text:#25243b;--dim:#66647f;--muted:#9290aa;--accent:#7668d8;--good:#299d83;--warn:#d99a42;--danger:#d96c7e;
+  --shadow:0 8px 26px rgba(70,62,125,.075),0 2px 6px rgba(70,62,125,.035);
+  background:radial-gradient(ellipse at 4% 0%,rgba(174,159,255,.23),transparent 34%),radial-gradient(ellipse at 96% 9%,rgba(121,204,213,.2),transparent 31%),radial-gradient(ellipse at 58% 100%,rgba(255,190,171,.16),transparent 38%),#f2f1fb;
+  color:var(--text)
+}
+body:not(.theme-dark):not(.dark-mode) .dashboard-nav{background:rgba(255,255,255,.78);border-color:rgba(148,139,196,.2);box-shadow:0 8px 30px rgba(68,61,118,.07);backdrop-filter:blur(22px)}
+body:not(.theme-dark):not(.dark-mode) .tab-bar{background:rgba(255,255,255,.72);border-color:rgba(148,139,196,.2);box-shadow:0 10px 30px rgba(68,61,118,.075);backdrop-filter:blur(20px)}
+body:not(.theme-dark):not(.dark-mode) .tab{color:#77748f}
+body:not(.theme-dark):not(.dark-mode) .tab.active{background:linear-gradient(130deg,#8d7bea,#6f81d9 58%,#61aeb4);color:white;box-shadow:0 7px 20px rgba(111,112,202,.25)}
+body:not(.theme-dark):not(.dark-mode) .panel,
+body:not(.theme-dark):not(.dark-mode) .stat-card,
+body:not(.theme-dark):not(.dark-mode) .add-panel,
+body:not(.theme-dark):not(.dark-mode) .analytics-card,
+body:not(.theme-dark):not(.dark-mode) .study-card{background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(247,246,255,.91));border-color:rgba(151,141,202,.2);box-shadow:0 12px 32px rgba(66,59,120,.065),inset 0 1px 0 rgba(255,255,255,.9)}
+body:not(.theme-dark):not(.dark-mode) .stat-card:nth-child(4n+1){background:linear-gradient(145deg,#fff 35%,#f0edff)}
+body:not(.theme-dark):not(.dark-mode) .stat-card:nth-child(4n+2){background:linear-gradient(145deg,#fff 35%,#eaf7f7)}
+body:not(.theme-dark):not(.dark-mode) .stat-card:nth-child(4n+3){background:linear-gradient(145deg,#fff 35%,#fff1eb)}
+body:not(.theme-dark):not(.dark-mode) .stat-card:nth-child(4n){background:linear-gradient(145deg,#fff 35%,#f2f5e9)}
+body:not(.theme-dark):not(.dark-mode) .btn-primary{background:linear-gradient(120deg,#8876e6,#7189dc 62%,#62afb2);color:white;border-color:transparent;box-shadow:0 7px 18px rgba(116,111,202,.2)}
+body:not(.theme-dark):not(.dark-mode) .btn-primary:hover{filter:saturate(1.12);transform:translateY(-1px)}
+body:not(.theme-dark):not(.dark-mode) .btn-ghost{background:rgba(255,255,255,.68);border-color:rgba(139,129,190,.25);color:#5d587e}
+body:not(.theme-dark):not(.dark-mode) .btn-ghost:hover{background:#efedff;border-color:#aaa0e8}
+body:not(.theme-dark):not(.dark-mode) .field input,
+body:not(.theme-dark):not(.dark-mode) .field select,
+body:not(.theme-dark):not(.dark-mode) .study-form input,
+body:not(.theme-dark):not(.dark-mode) .study-form select{background:rgba(255,255,255,.88);border-color:#dedaf0;color:#292740}
+body:not(.theme-dark):not(.dark-mode) .account-sidebar{background:linear-gradient(160deg,#fff,#f2f0ff 62%,#edf8f7);border-color:rgba(142,130,196,.24);box-shadow:-18px 0 55px rgba(58,51,112,.16)}
+body:not(.theme-dark):not(.dark-mode) .sidebar-account{background:linear-gradient(120deg,#eeebff,#e9f7f6);border-color:rgba(144,132,204,.2)}
+body:not(.theme-dark):not(.dark-mode) .sidebar-link-icon{background:linear-gradient(145deg,#fff,#efedff);border-color:rgba(144,132,204,.22);color:#7668c8}
+body:not(.theme-dark):not(.dark-mode) .sidebar-link:hover{background:rgba(137,122,222,.09)}
+body:not(.theme-dark):not(.dark-mode) .revision-shell{background:radial-gradient(ellipse at 0% 0%,rgba(157,139,255,.25),transparent 38%),radial-gradient(ellipse at 100% 12%,rgba(91,194,193,.2),transparent 34%),radial-gradient(ellipse at 65% 100%,rgba(255,177,157,.18),transparent 38%),linear-gradient(135deg,rgba(255,255,255,.9),rgba(243,242,255,.88));border-color:rgba(145,132,207,.26);box-shadow:0 24px 75px rgba(66,57,125,.11),inset 0 1px 0 white}
+body:not(.theme-dark):not(.dark-mode) .revision-stat{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(241,239,255,.78));border-color:rgba(145,132,207,.22);box-shadow:0 10px 28px rgba(66,57,125,.07)}
+body:not(.theme-dark):not(.dark-mode) .revision-stat:nth-child(2){background:linear-gradient(145deg,#fff,#e9f7f5)}
+body:not(.theme-dark):not(.dark-mode) .revision-stat:nth-child(3){background:linear-gradient(145deg,#fff,#fff0e9)}
+body:not(.theme-dark):not(.dark-mode) .revision-stat:nth-child(4){background:linear-gradient(145deg,#fff,#f3f0ff)}
+body:not(.theme-dark):not(.dark-mode) .revision-glass-panel{background:rgba(255,255,255,.68);border-color:rgba(145,132,207,.22);box-shadow:0 14px 36px rgba(66,57,125,.065)}
+body:not(.theme-dark):not(.dark-mode) .revision-topic-card{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(245,244,255,.78));border-color:rgba(145,132,207,.17)}
+body:not(.theme-dark):not(.dark-mode) .revision-topic-card:nth-child(4n+2){background:linear-gradient(135deg,#fff,#eef8f7)}
+body:not(.theme-dark):not(.dark-mode) .revision-topic-card:nth-child(4n+3){background:linear-gradient(135deg,#fff,#fff3ed)}
+body:not(.theme-dark):not(.dark-mode) .revision-topic-card:nth-child(4n){background:linear-gradient(135deg,#fff,#f5f2ff)}
+body:not(.theme-dark):not(.dark-mode) .revision-filter-chip{background:rgba(255,255,255,.72);border-color:rgba(145,132,207,.24)}
+body:not(.theme-dark):not(.dark-mode) .revision-topic-card.revised{background:linear-gradient(135deg,#e7f8ed,#dff5eb)!important}
+body:not(.theme-dark):not(.dark-mode) .heat-strong{background:#d8f2e8;color:#24795e;border-color:#b8e4d2}
+body:not(.theme-dark):not(.dark-mode) .heat-mid{background:#fff0d6;color:#9a6924;border-color:#f0d8a9}
+body:not(.theme-dark):not(.dark-mode) .heat-low{background:#fbe2e7;color:#a64f66;border-color:#efc2cd}
+body:not(.theme-dark):not(.dark-mode) .table-wrap,
+body:not(.theme-dark):not(.dark-mode) table{border-color:rgba(145,132,207,.2)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.theme-dark):not(.dark-mode) .panel,
+ body:not(.theme-dark):not(.dark-mode) .stat-card,
+ body:not(.theme-dark):not(.dark-mode) .analytics-card{transition:transform .22s,box-shadow .22s,border-color .22s}
+ body:not(.theme-dark):not(.dark-mode) .panel:hover,
+ body:not(.theme-dark):not(.dark-mode) .stat-card:hover,
+ body:not(.theme-dark):not(.dark-mode) .analytics-card:hover{border-color:rgba(139,123,225,.32);box-shadow:0 16px 38px rgba(66,57,125,.1)}
+}
 </style>
 </head>
 <body>
@@ -1733,13 +1794,17 @@ body.theme-dark .gt-loading-card,body.dark-mode .gt-loading-card{background:line
       <div class="sidebar-setting sidebar-setting-stack">
         <span><strong>Website font</strong><small>Choose a typeface that's comfortable to read</small></span>
         <select id="gt-font-select" class="sidebar-font-select" aria-label="Website font" onchange="setWebsiteFont(this.value)">
-          <option value="Arial">Arial</option>
-          <option value="Georgia">Georgia</option>
-          <option value="Verdana">Verdana</option>
-          <option value="Tahoma">Tahoma</option>
-          <option value="Trebuchet MS">Trebuchet MS</option>
-          <option value="OpenDyslexic">OpenDyslexic (dyslexia-friendly)</option>
+          <option value="Arial">Arial — classic sans-serif</option>
+          <option value="Georgia">Georgia — traditional serif</option>
+          <option value="Lora">Lora — editorial serif</option>
+          <option value="Nunito">Nunito — rounded and friendly</option>
+          <option value="Space Grotesk">Space Grotesk — geometric</option>
+          <option value="Roboto Mono">Roboto Mono — monospaced</option>
+          <option value="DM Sans">DM Sans — modern sans-serif</option>
+          <option value="Verdana">Verdana — wide and clear</option>
+          <option value="OpenDyslexic">OpenDyslexic — dyslexia-friendly</option>
         </select>
+        <p id="gt-font-preview" class="font-preview-sample">The quick brown fox jumps over the lazy dog. 0123456789</p>
       </div>
       <div class="sidebar-setting">
         <span><strong>Loading tips</strong><small>Show a short tips screen when changing pages</small></span>
@@ -2316,13 +2381,26 @@ const revisionAndStudyTips = [
 let lastRevisionTipIndex = -1;
 let pageSwitchToken = 0;
 function setWebsiteFont(font) {
-  const allowed = ['Arial','Georgia','Verdana','Tahoma','Trebuchet MS','OpenDyslexic'];
+  const allowed = ['Arial','Georgia','Lora','Nunito','Space Grotesk','Roboto Mono','DM Sans','Verdana','OpenDyslexic'];
   const chosen = allowed.includes(font) ? font : 'Arial';
-  document.documentElement.style.setProperty('--gt-user-font', chosen === 'OpenDyslexic' ? '"OpenDyslexic", Arial, sans-serif' : '"'+chosen+'", sans-serif');
+  const families = {
+    Arial: 'Arial, Helvetica, sans-serif',
+    Georgia: 'Georgia, serif',
+    Lora: '"Lora", Georgia, serif',
+    Nunito: '"Nunito", sans-serif',
+    'Space Grotesk': '"Space Grotesk", sans-serif',
+    'Roboto Mono': '"Roboto Mono", monospace',
+    'DM Sans': '"DM Sans", sans-serif',
+    Verdana: 'Verdana, sans-serif',
+    OpenDyslexic: '"OpenDyslexic", Arial, sans-serif'
+  };
+  document.documentElement.style.setProperty('--gt-user-font', families[chosen]);
   document.body.classList.add('gt-user-font-enabled');
   localStorage.setItem('gt_font', chosen);
   const select = document.getElementById('gt-font-select');
   if (select) select.value = chosen;
+  const preview = document.getElementById('gt-font-preview');
+  if (preview) preview.style.fontFamily = families[chosen];
 }
 function setLoadingTipsEnabled(enabled) {
   localStorage.setItem('gt_loading_tips', enabled ? 'on' : 'off');
