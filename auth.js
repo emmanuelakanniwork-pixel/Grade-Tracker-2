@@ -152,8 +152,8 @@
   async function loadUserData(userId,userEmail) {
     const {data,error} = await getClient().from("grade_tracker_data").select("data").eq("user_id",userId).maybeSingle();
     if (error) throw error;
-    window.setGradeTrackerData(data?.data || {subjects:[],tests:[],topicMeta:{}});
     currentUserId = userId;
+    window.setGradeTrackerData(data?.data || {subjects:[],tests:[],topicMeta:{}});
     const accountLabel = document.getElementById("account-label");
     if (accountLabel) accountLabel.textContent = userEmail || "Signed in";
     if (window.syncAccountSidebar) window.syncAccountSidebar();
