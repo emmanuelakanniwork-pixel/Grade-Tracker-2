@@ -1353,6 +1353,44 @@ body.topic-workspace-open{overflow:hidden}
 @media(max-width:850px){.topic-workspace-layout{grid-template-columns:230px minmax(0,1fr)}.topic-workspace-topic-list{grid-template-columns:1fr}}
 @media(max-width:620px){.topic-workspace-overlay{padding:.9rem}.topic-workspace-header{gap:.7rem}.topic-workspace-header p{font-size:.78rem}.topic-workspace-close{padding:.6rem}.topic-workspace-close span{display:none}.topic-workspace-layout{grid-template-columns:1fr;min-height:0}.topic-workspace-sidebar{border-right:0;border-bottom:1px solid var(--border);padding:1rem}.topic-workspace-subject-list{display:flex;overflow-x:auto;padding-bottom:.35rem}.topic-workspace-subject{width:auto;white-space:nowrap;flex:0 0 auto}.topic-workspace-chevron{display:none}.topic-workspace-category-label{margin-top:1rem}.topic-workspace-category-list{display:flex;overflow-x:auto;padding-bottom:.25rem}.topic-workspace-category{width:auto;white-space:nowrap;flex:0 0 auto;gap:.5rem}.topic-workspace-main{min-height:55vh}.topic-workspace-topic-list{max-height:55vh}.topic-workspace-main-head{align-items:flex-start}}
 
+
+/* REVISION PRIORITIES */
+.revision-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;margin-bottom:1.2rem}
+.revision-eyebrow{font-size:.66rem;letter-spacing:.15em;font-weight:700;color:var(--muted);margin-bottom:.45rem}
+.revision-page-head h2{font:normal 2rem 'Instrument Serif',serif}
+.revision-page-head p{max-width:680px;color:var(--dim);font-size:.82rem;line-height:1.65;margin-top:.35rem}
+.revision-filter-label{display:grid;gap:.35rem;min-width:190px;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
+.revision-filter-label select{font:500 .82rem 'Instrument Sans',sans-serif;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem;min-width:190px}
+.revision-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);gap:1rem;align-items:start}
+.revision-ranking-panel,.revision-priority-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.15rem;box-shadow:var(--shadow)}
+.revision-panel-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1rem}
+.revision-panel-head h3{font:normal 1.25rem 'Instrument Serif',serif}
+.revision-panel-head p{font-size:.72rem;color:var(--muted);margin-top:.2rem}
+.revision-sort-note{font-size:.6rem;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.revision-topic-row{display:grid;grid-template-columns:2rem minmax(0,1fr) 3.2rem;gap:.8rem;align-items:center;padding:.8rem .25rem;border-top:1px solid var(--surface2)}
+.revision-topic-rank{font-size:.68rem;color:var(--muted);font-weight:700;text-align:center}
+.revision-topic-heading{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
+.revision-topic-heading>strong{font-size:.86rem;font-weight:600}
+.revision-topic-subject{display:inline-flex;align-items:center;gap:.3rem;font-size:.67rem;color:var(--dim)}
+.revision-topic-subject i,.revision-subject-name i{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.revision-topic-meta{font-size:.67rem;color:var(--muted);margin-top:.25rem}
+.revision-topic-track{height:5px;border-radius:10px;background:var(--surface2);overflow:hidden;margin-top:.55rem}
+.revision-topic-track span{height:100%;display:block;border-radius:10px}
+.revision-topic-track span.priority{background:var(--danger)}
+.revision-topic-track span.developing{background:var(--warn)}
+.revision-topic-track span.strong{background:var(--good)}
+.revision-topic-percent{text-align:right;font-size:.9rem;font-variant-numeric:tabular-nums}
+.revision-topic-percent.low{color:var(--danger)}.revision-topic-percent.mid{color:var(--warn)}.revision-topic-percent.high{color:var(--good)}
+.revision-subject-priority{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.55rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--surface2)}
+.revision-subject-rank{font-size:.68rem;color:var(--muted);text-align:center}
+.revision-subject-name{display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:600;min-width:0}
+.revision-priority-actions{display:flex;gap:.25rem}
+.revision-priority-actions .btn{padding:.3rem .55rem;min-width:30px}
+.revision-priority-actions .btn:disabled{opacity:.3;cursor:not-allowed}
+.revision-footnote{font-size:.67rem;line-height:1.55;color:var(--muted);margin-top:1rem}
+@media(max-width:800px){.revision-layout{grid-template-columns:1fr}.revision-page-head{align-items:stretch;flex-direction:column}.revision-filter-label,.revision-filter-label select{width:100%}}
+@media(max-width:480px){.revision-topic-row{grid-template-columns:1.5rem minmax(0,1fr) 2.8rem;gap:.45rem;padding:.7rem 0}.revision-topic-heading>strong{font-size:.8rem}.revision-topic-percent{font-size:.82rem}.revision-ranking-panel,.revision-priority-panel{padding:.85rem}}
+
 </style>
 </head>
 <body>
@@ -1625,17 +1663,24 @@ let tests = JSON.parse(localStorage.getItem('gt_tests') || '[]');
 let topicMeta = JSON.parse(localStorage.getItem('gt_topicMeta') || '{}');
 let tempSubjects = [];
 let activeTab = 'overview';
-
-
+let revisionSubjectFilter = '';
+let includedTestsCache = null;
+let topicStatsCache = null;
+function invalidateAnalyticsCache() { includedTestsCache = null; topicStatsCache = null; }
 
 function save() {
+  invalidateAnalyticsCache();
   localStorage.setItem('gt_subjects', JSON.stringify(subjects));
   localStorage.setItem('gt_tests', JSON.stringify(tests));
   localStorage.setItem('gt_topicMeta', JSON.stringify(topicMeta));
   if (window.syncGradeTrackerData) window.syncGradeTrackerData();
 }
 
-function includedTests(list=tests) { return list.filter(t => t.includeInAverage !== false); }
+function includedTests(list=tests) {
+  if (list !== tests) return list.filter(t => t.includeInAverage !== false);
+  if (!includedTestsCache) includedTestsCache = tests.filter(t => t.includeInAverage !== false);
+  return includedTestsCache;
+}
 function testDateValue(value) {
   if (!value) return 0;
   const parts=String(value).split('/');
@@ -1851,6 +1896,7 @@ function hexToRgba(hex, a) {
 function subjectById(id) { return subjects.find(s => s.id === id); }
 
 function getTopicStats() {
+  if (topicStatsCache) return topicStatsCache;
   const map = {};
   for (const t of includedTests()) {
     const category = t.category || '';
@@ -1861,11 +1907,12 @@ function getTopicStats() {
     map[key].count++;
     map[key].scores.push({ pct: pct(t.score, t.max), date: t.date });
   }
-  return Object.values(map).map(m => ({
+  topicStatsCache = Object.values(map).map(m => ({
     ...m,
     pct: pct(m.total, m.max),
     trend: trendDir(m.scores)
   }));
+  return topicStatsCache;
 }
 
 function trendDir(scores) {
@@ -1938,6 +1985,7 @@ function render() {
       <div class="tab ${activeTab==='progress'?'active':''}" onclick="switchTab('progress')">Progress</div>
       <div class="tab ${activeTab==='insights'?'active':''}" onclick="switchTab('insights')">Insights</div>
       <div class="tab ${activeTab==='topics'?'active':''}" onclick="switchTab('topics')">Topics</div>
+      <div class="tab ${activeTab==='revision'?'active':''}" onclick="switchTab('revision')">Revision priorities</div>
       <div class="tab ${activeTab==='log'?'active':''}" onclick="switchTab('log')">Test log</div>
       <div class="tab ${activeTab==='calendar'?'active':''}" onclick="switchTab('calendar')">Calendar</div>
       <div class="tab ${activeTab==='planner'?'active':''}" onclick="switchTab('planner')">Revision plan</div>
@@ -1951,6 +1999,7 @@ function render() {
     <div class="tab-content ${activeTab==='progress'?'active':''}" id="tab-progress"></div>
     <div class="tab-content ${activeTab==='insights'?'active':''}" id="tab-insights"></div>
     <div class="tab-content ${activeTab==='topics'?'active':''}" id="tab-topics"></div>
+    <div class="tab-content ${activeTab==='revision'?'active':''}" id="tab-revision"></div>
     <div class="tab-content ${activeTab==='log'?'active':''}" id="tab-log"></div>
     <div class="tab-content ${activeTab==='calendar'?'active':''}" id="tab-calendar"></div>
     <div class="tab-content ${activeTab==='planner'?'active':''}" id="tab-planner"></div>
@@ -1971,11 +2020,14 @@ function render() {
     bar.scrollTo({ left: Math.max(0, Math.min(max, target)), behavior: 'smooth' });
   });
 
-  renderOverview();
-  renderProgress();
-  renderInsights();
-  renderTopics();
-  renderLog();
+  // Render only the active section. Other sections are built when opened,
+  // avoiding repeated work across every test whenever the user changes tabs.
+  if (activeTab === 'overview') renderOverview();
+  else if (activeTab === 'progress') renderProgress();
+  else if (activeTab === 'insights') renderInsights();
+  else if (activeTab === 'topics') renderTopics();
+  else if (activeTab === 'revision') renderRevisionPriorities();
+  else if (activeTab === 'log') renderLog();
 }
 
 function switchTab(t) {
@@ -2347,6 +2399,67 @@ function renderOverview() {
         <div class="topic-trend-wrap">${bestHtml}</div>
       </div>
     </div>`;
+}
+
+
+let revisionSubjectFilter = revisionSubjectFilter || '';
+function revisionSubjectOrder() {
+  return subjects.slice().sort((a,b) => {
+    const ai = Number.isFinite(Number(a.revisionRank)) ? Number(a.revisionRank) : subjects.indexOf(a);
+    const bi = Number.isFinite(Number(b.revisionRank)) ? Number(b.revisionRank) : subjects.indexOf(b);
+    return ai - bi || String(a.name).localeCompare(String(b.name));
+  });
+}
+function moveRevisionSubjectPriority(subjectId, direction) {
+  const ordered = revisionSubjectOrder();
+  const index = ordered.findIndex(s => String(s.id) === String(subjectId));
+  const next = index + direction;
+  if (index < 0 || next < 0 || next >= ordered.length) return;
+  const moved = ordered.splice(index,1)[0];
+  ordered.splice(next,0,moved);
+  ordered.forEach((subject,i) => { subject.revisionRank = i; });
+  save();
+  renderRevisionPriorities();
+}
+function renderRevisionPriorities() {
+  const root = document.getElementById('tab-revision');
+  if (!root) return;
+  const orderedSubjects = revisionSubjectOrder();
+  const priorityIndex = new Map(orderedSubjects.map((subject,index) => [String(subject.id),index]));
+  const stats = getTopicStats().filter(item => subjectById(item.subject) && Number.isFinite(Number(item.pct)));
+  const filtered = revisionSubjectFilter
+    ? stats.filter(item => String(item.subject) === String(revisionSubjectFilter))
+    : stats.slice();
+  filtered.sort((a,b) =>
+    a.pct - b.pct ||
+    (priorityIndex.get(String(a.subject)) ?? 9999) - (priorityIndex.get(String(b.subject)) ?? 9999) ||
+    String(a.topic).localeCompare(String(b.topic))
+  );
+  const options = '<option value="">All subjects</option>' + orderedSubjects.map(subject =>
+    '<option value="' + categorySafeText(subject.id) + '"' + (String(revisionSubjectFilter) === String(subject.id) ? ' selected' : '') + '>' + categorySafeText(subject.name) + '</option>'
+  ).join('');
+  const priorityRows = orderedSubjects.map((subject,index) =>
+    '<div class="revision-subject-priority"><span class="revision-subject-rank">' + (index+1) + '</span><span class="revision-subject-name"><i style="background:' + categorySafeText(subject.color || '#888') + '"></i>' + categorySafeText(subject.name) + '</span><span class="revision-priority-actions"><button type="button" class="btn btn-ghost btn-sm" aria-label="Move ' + categorySafeText(subject.name) + ' higher" title="Higher priority" onclick="moveRevisionSubjectPriority(\'' + categorySafeText(subject.id) + '\',-1)"' + (index===0?' disabled':'') + '>↑</button><button type="button" class="btn btn-ghost btn-sm" aria-label="Move ' + categorySafeText(subject.name) + ' lower" title="Lower priority" onclick="moveRevisionSubjectPriority(\'' + categorySafeText(subject.id) + '\',1)"' + (index===orderedSubjects.length-1?' disabled':'') + '>↓</button></span></div>'
+  ).join('');
+  const rows = filtered.map((item,index) => {
+    const subject = subjectById(item.subject);
+    const category = Array.isArray(subject.categories) ? subject.categories.find(c => String(c.id) === String(item.category)) : null;
+    const pctValue = Math.max(0,Math.min(100,Number(item.pct)||0));
+    const level = pctValue >= 90 ? 'strong' : pctValue >= 70 ? 'developing' : 'priority';
+    return '<article class="revision-topic-row">' +
+      '<span class="revision-topic-rank">' + (index+1).toString().padStart(2,'0') + '</span>' +
+      '<div class="revision-topic-main"><div class="revision-topic-heading"><strong>' + categorySafeText(item.topic) + '</strong><span class="revision-topic-subject"><i style="background:' + categorySafeText(subject.color || '#888') + '"></i>' + categorySafeText(subject.name) + '</span></div>' +
+      '<div class="revision-topic-meta">' + (category ? categorySafeText(category.name) + ' · ' : '') + item.count + ' recorded assessment' + (item.count===1?'':'s') + '</div>' +
+      '<div class="revision-topic-track"><span class="' + level + '" style="width:' + pctValue + '%"></span></div></div>' +
+      '<strong class="revision-topic-percent ' + (pctValue>=90?'high':pctValue>=70?'mid':'low') + '">' + pctValue + '%</strong></article>';
+  }).join('');
+  root.innerHTML = '<div class="revision-page-head"><div><div class="revision-eyebrow">YOUR STUDY FOCUS</div><h2>Revision priorities</h2><p>Topics are ranked by their combined assessment percentage, from the areas needing most attention to the topics you have strongest evidence of mastering.</p></div><label class="revision-filter-label">Show topics from<select id="revision-subject-filter" onchange="revisionSubjectFilter=this.value;renderRevisionPriorities()">' + options + '</select></label></div>' +
+    '<section class="revision-layout"><div class="revision-ranking-panel"><div class="revision-panel-head"><div><h3>Topic ranking</h3><p>' + (revisionSubjectFilter ? 'Filtered subject · ' : 'All subjects · ') + filtered.length + ' topic' + (filtered.length===1?'':'s') + '</p></div><span class="revision-sort-note">LOWEST → HIGHEST</span></div>' +
+    (rows || '<div class="empty-msg"><strong>No topic results yet</strong>Log tests with topic names and marks to build your revision ranking.</div>') +
+    '<p class="revision-footnote">A topic reaches 100% when the total marks earned across its included tests equal the total available marks. Tests excluded from averages are not counted.</p></div>' +
+    '<aside class="revision-priority-panel"><div class="revision-panel-head"><div><h3>Subject priority</h3><p>Used only to break ties between topics with the same percentage.</p></div></div>' +
+    (priorityRows || '<div class="empty-msg">Add subjects to set their priority.</div>') +
+    '<p class="revision-footnote">Move a subject up or down. Its topics will appear first when two or more topics have the same percentage. This setting is saved with your existing subject data.</p></aside></section>';
 }
 
 // ── TOPICS ────────────────────────────────
@@ -2978,6 +3091,7 @@ window.setGradeTrackerData = function(data) {
   subjects = Array.isArray(data.subjects) ? data.subjects : [];
   tests = Array.isArray(data.tests) ? data.tests : [];
   topicMeta = data.topicMeta && typeof data.topicMeta === 'object' ? data.topicMeta : {};
+  invalidateAnalyticsCache();
   localStorage.setItem('gt_subjects', JSON.stringify(subjects));
   localStorage.setItem('gt_tests', JSON.stringify(tests));
   localStorage.setItem('gt_topicMeta', JSON.stringify(topicMeta));
