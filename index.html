@@ -860,7 +860,7 @@ body.theme-dark .heat-low,body.dark-mode .heat-low{background:#472d35;color:#f0a
 .home-ambient-two{width:540px;height:540px;left:-300px;top:760px;background:radial-gradient(circle,rgba(74,201,170,.1),transparent 70%)}
 .home-nav{height:86px;max-width:1240px;padding:0 2rem;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06)}
 .home-brand{display:inline-flex;align-items:center;gap:.65rem;font:700 .88rem 'Space Grotesk',sans-serif;letter-spacing:.12em;color:#f4f2ff}
-.brand-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#b1a5ff,#7768db);color:#171624;font:700 1.2rem 'Space Grotesk',sans-serif;box-shadow:0 6px 20px rgba(143,128,255,.25)}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border-radius:10px;background:rgba(145,126,255,.09);border:1px solid rgba(169,140,255,.2);box-shadow:0 5px 18px rgba(113,91,220,.12)}.gt-monogram{display:block;width:100%;height:100%;overflow:visible;--gt-logo-a:#b48cff;--gt-logo-b:#5ce0ed}.brand-mark .gt-monogram{padding:3px}.nav-brand-home .gt-monogram{width:35px;height:32px;flex:0 0 auto;--gt-logo-a:#a98cff;--gt-logo-b:#50d9e8}.nav-brand-home{display:inline-flex;align-items:center;gap:.55rem}.nav-brand-home .nav-brand-name{font-family:'Instrument Serif',serif;font-size:1.3rem}.nav-brand-home em{font-size:.75rem}
 .brand-light{font-weight:400;color:#a8a9bd}
 .brand-beta{font:600 .57rem 'DM Sans',sans-serif;letter-spacing:.1em;color:#b9b1ff;border:1px solid rgba(163,151,255,.3);border-radius:99px;padding:.28rem .45rem;margin-left:.2rem}
 .home-nav-links{display:flex;gap:2rem;color:#a9aabd;font-size:.8rem}
@@ -2217,6 +2217,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#7774
  }
 }
 
+body:not(.theme-dark):not(.dark-mode) #home-screen .brand-mark{background:rgba(116,91,202,.055);border-color:rgba(91,75,164,.2);box-shadow:0 5px 16px rgba(80,66,140,.08)}body:not(.theme-dark):not(.dark-mode) #home-screen .gt-monogram{--gt-logo-a:#7650c8;--gt-logo-b:#168da8}body.theme-dark #home-screen .gt-monogram,body.dark-mode #home-screen .gt-monogram{--gt-logo-a:#bd8cff;--gt-logo-b:#62e4f0}
 </style>
 </head>
 <body>
@@ -2227,7 +2228,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#7774
 <div id="home-screen">
   <div class="home-ambient home-ambient-one"></div><div class="home-ambient home-ambient-two"></div>
   <header class="home-nav">
-    <a class="home-brand" href="#" aria-label="Grade Tracker home"><span class="brand-mark">G</span><span>GRADE<span class="brand-light">TRACKER</span></span><span class="brand-beta">BETA</span></a>
+    <a class="home-brand" href="#" aria-label="Grade Tracker home"><span class="brand-mark"><svg class="gt-monogram" viewBox="0 0 100 84" role="img" aria-label="GT beta"><defs><linearGradient id="gtLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gt-logo-a,#a98cff)"/><stop offset="1" stop-color="var(--gt-logo-b,#50d9e8)"/></linearGradient></defs><g fill="none" stroke="url(#gtLogoGradient)" stroke-width="10" stroke-linecap="square" stroke-linejoin="round"><path d="M57 17H34C20 17 12 26 12 40s9 23 23 23h22V44H39"/><path d="M57 17H91M74 17V62"/></g><text x="79" y="79" font-family="Arial,sans-serif" font-size="21" font-weight="600" fill="var(--gt-logo-b,#50d9e8)">β</text></svg></span><span>GRADE<span class="brand-light">TRACKER</span></span><span class="brand-beta">BETA</span></a>
     <div class="home-nav-actions"><button class="home-theme-toggle" id="home-theme-toggle" type="button" aria-label="Switch to light mode" title="Switch appearance"><span class="theme-icon" aria-hidden="true">☼</span><span class="theme-label">Light mode</span></button><button class="home-nav-login" id="home-login-button" type="button">Log in <span>↗</span></button><button class="home-nav-login home-dashboard-link" id="home-dashboard-button" type="button" onclick="document.body.classList.remove('homepage-open')">Open dashboard <span>↗</span></button></div>
   </header>
   <main>
@@ -2318,7 +2319,7 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-bottom>span{color:#7774
 
   <!-- NAV -->
   <nav class="dashboard-nav">
-    <button class="nav-brand nav-brand-home" type="button" onclick="switchTab('overview')" aria-label="Go to overview" title="Go to overview">Grade Tracker <em>beta</em></button>
+    <button class="nav-brand nav-brand-home" type="button" onclick="switchTab('overview')" aria-label="Go to overview" title="Go to overview"><svg class="gt-monogram" viewBox="0 0 100 84" role="img" aria-label="GT beta"><defs><linearGradient id="gtLogoGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gt-logo-a,#a98cff)"/><stop offset="1" stop-color="var(--gt-logo-b,#50d9e8)"/></linearGradient></defs><g fill="none" stroke="url(#gtLogoGradient)" stroke-width="10" stroke-linecap="square" stroke-linejoin="round"><path d="M57 17H34C20 17 12 26 12 40s9 23 23 23h22V44H39"/><path d="M57 17H91M74 17V62"/></g><text x="79" y="79" font-family="Arial,sans-serif" font-size="21" font-weight="600" fill="var(--gt-logo-b,#50d9e8)">β</text></svg><span class="nav-brand-name">Grade Tracker</span> <em>beta</em></button>
     <div class="nav-actions">
       <button class="btn btn-ghost btn-sm dashboard-home-button" type="button" onclick="closeSidebar();document.body.classList.add('homepage-open')">Homepage</button>
       <span id="account-label" hidden></span>
