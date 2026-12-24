@@ -72,7 +72,8 @@
     const title=document.getElementById("hub-event-title").value.trim(),date=document.getElementById("hub-event-date").value,subject=document.getElementById("hub-event-subject").value,topic=document.getElementById("hub-event-topic").value.trim();
     const selected=document.getElementById("hub-event-type").value,custom=(document.getElementById("hub-event-custom-type")||{}).value||"",type=selected==="__custom__"?custom.trim():selected;
     if(!title||!date||!type){alert("Add an event name, date and type.");return;}
-    if(selected==="__custom__"){extras.customEventTypes=Array.isArray(extras.customEventTypes)?extras.customEventTypes:[];if(!extras.customEventTypes.some(x=>x.toLowerCase()===type.toLowerCase()))extras.customEventTypes.push(type);}\n    extras.events.push({id:Date.now(),title,date,type,subject,topic});rememberCalendarDate(date);window.save();hubRender();
+    if(selected==="__custom__"){extras.customEventTypes=Array.isArray(extras.customEventTypes)?extras.customEventTypes:[];if(!extras.customEventTypes.some(x=>x.toLowerCase()===type.toLowerCase()))extras.customEventTypes.push(type);}
+    extras.events.push({id:Date.now(),title,date,type,subject,topic});rememberCalendarDate(date);window.save();hubRender();
   };
   window.hubEditEvent=function(id){
     const item=extras.events.find(e=>String(e.id)===String(id));if(!item)return;
@@ -80,9 +81,15 @@
     const date=prompt("Date (YYYY-MM-DD):",item.date||dateNow());if(date===null)return;
     if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(new Date(date+"T12:00:00").getTime())){alert("Enter a valid date in YYYY-MM-DD format.");return;}
     const type=prompt("Type (e.g. A-Levels, GCSEs, T-Levels, University exam, Mock):",item.type||"Exam");if(type===null)return;
-    const subject=prompt("Subject ID (leave blank for general):",item.subject||"");if(subject===null)return;
+    const currentSubject=(subjects.find(s=>String(s.id)===String(item.subject))||{}).name||"";
+    const subjectName=prompt("Subject name (leave blank for general):",currentSubject);if(subjectName===null)return;
+    const subject=subjects.find(s=>s.name.trim().toLowerCase()===subjectName.trim().toLowerCase())?.id||"";
+    if(subjectName.trim()&&!subject){alert("That subject was not found. The event has not been changed.");return;}
     const topic=prompt("Topic (optional):",item.topic||"");if(topic===null)return;
-    Object.assign(item,{title:title.trim()||item.title,date,type:type.trim()||item.type,subject,topic:topic.trim()});rememberCalendarDate(date);window.save();hubRender();
+    const finalType=type.trim()||item.type;
+    extras.customEventTypes=Array.isArray(extras.customEventTypes)?extras.customEventTypes:[];
+    if(!eventTypes().some(x=>x.toLowerCase()===finalType.toLowerCase()))extras.customEventTypes.push(finalType);
+    Object.assign(item,{title:title.trim()||item.title,date,type:finalType,subject,topic:topic.trim()});rememberCalendarDate(date);window.save();hubRender();
   };
   window.hubNotifications=async function(on){if(on&&"Notification"in window){const p=await Notification.requestPermission();extras.notifications=p==="granted";if(!extras.notifications)alert("Notifications were not enabled. The calendar will still work without them.");}else extras.notifications=false;window.save();hubRender();};
   function revisionStreak(){const days=[...new Set(extras.sessions.filter(x=>x.done).map(x=>x.date))].sort();if(!days.length)return 0;let n=1;for(let i=days.length-1;i>0;i--){const d1=new Date(days[i]+"T12:00:00"),d0=new Date(days[i-1]+"T12:00:00");if((d1-d0)/86400000===1)n++;else break;}return n;}
