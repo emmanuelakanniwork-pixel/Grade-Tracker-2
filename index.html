@@ -3762,7 +3762,6 @@ function renderOverview() {
       <div class="section-title">Subjects <span>${subjects.length} active</span></div>
       <div class="subjects-grid">${subCards}</div>
     </div>
-    ${overviewCalendarMarkup()}
     <div class="two-col">
       <div class="panel">
         <div class="panel-title">⚠ Needs work</div>
@@ -3774,7 +3773,8 @@ function renderOverview() {
         <div class="panel-sub">Your best performing areas</div>
         <div class="topic-trend-wrap">${bestHtml}</div>
       </div>
-    </div>`;
+    </div>
+    ${overviewCalendarMarkup()}`;
   if(window.gtRefreshCountdowns)window.gtRefreshCountdowns();
 }
 
