@@ -2542,12 +2542,11 @@ function initialiseDisplayPreferences() {
   setWebsiteFont(font);
   const size = localStorage.getItem('gt_font_size') || '100';
   setWebsiteFontSize(size);
-  let loadingPreference = localStorage.getItem('gt_loading_tips');
-  if (loadingPreference === null) {
-    loadingPreference = 'on';
+  if (localStorage.getItem('gt_loading_tips_setup_v2') !== 'ready') {
     localStorage.setItem('gt_loading_tips', 'on');
+    localStorage.setItem('gt_loading_tips_setup_v2', 'ready');
   }
-  const enabled = loadingPreference === 'on';
+  const enabled = localStorage.getItem('gt_loading_tips') === 'on';
   const toggle = document.getElementById('gt-loading-toggle');
   if (toggle) toggle.checked = enabled;
 }
