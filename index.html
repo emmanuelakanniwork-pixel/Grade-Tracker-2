@@ -4492,5 +4492,133 @@ render();
 })();
 </script>
 
+<script>
+/* Keep unfinished Grade Tracker work available for up to five minutes
+   when the page is hidden, reloaded, or revisited in the same browser tab. */
+(function(){
+  var KEY='gt_temporary_workspace_draft_v1';
+  var LIMIT=5*60*1000;
+  var restoring=false;
+  function eligible(el){
+    if(!el || !el.matches) return false;
+    if(!el.matches('input,textarea,select,[contenteditable="true"]')) return false;
+    if(el.closest('#email-auth-form')) return false;
+    var type=(el.getAttribute('type')||'').toLowerCase();
+    return !['password','file','hidden','submit','button','reset'].includes(type);
+  }
+  function selectorFor(el){
+    if(el.id) return '#'+CSS.escape(el.id);
+    var parts=[],node=el;
+    while(node && node!==document.body){
+      var tag=node.tagName.toLowerCase(),index=1,prev=node;
+      while((prev=prev.previousElementSibling)) if(prev.tagName===node.tagName) index++;
+      parts.unshift(tag+':nth-of-type('+index+')');
+      node=node.parentElement;
+    }
+    return 'body > '+parts.join(' > ');
+  }
+  function collect(){
+    var fields=[];
+    document.querySelectorAll('input,textarea,select,[contenteditable="true"]').forEach(function(el){
+      if(!eligible(el)) return;
+      var item={selector:selectorFor(el),tag:el.tagName.toLowerCase()};
+      if(el.isContentEditable) item.value=el.innerHTML;
+      else if((el.type||'').toLowerCase()==='checkbox'||(el.type||'').toLowerCase()==='radio') {
+        item.checked=el.checked; item.value=el.value;
+      } else item.value=el.value;
+      fields.push(item);
+    });
+    return fields;
+  }
+  function save(){
+    if(restoring) return;
+    try{
+      var previous={};try{previous=JSON.parse(sessionStorage.getItem(KEY)||'{}')||{};}catch(e){}
+      sessionStorage.setItem(KEY,JSON.stringify({
+        savedAt:Date.now(),
+        awayAt:previous.awayAt||0,
+        fields:collect(),
+        activeSection:(document.querySelector('.tab-content.active')||{}).id||'',
+        scrollY:window.scrollY||0
+      }));
+    }catch(e){}
+  }
+  function markAway(){
+    try{
+      var draft=JSON.parse(sessionStorage.getItem(KEY)||'null');
+      if(!draft)return;
+      draft.awayAt=Date.now();
+      draft.fields=collect();
+      draft.savedAt=Date.now();
+      sessionStorage.setItem(KEY,JSON.stringify(draft));
+    }catch(e){}
+  }
+  function restore(){
+    var draft;
+    try{draft=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){}
+    if(!draft || !draft.awayAt || Date.now()-draft.awayAt>LIMIT){
+      try{sessionStorage.removeItem(KEY);}catch(e){}
+      return;
+    }
+    restoring=true;
+    (draft.fields||[]).forEach(function(item){
+      try{
+        var el=document.querySelector(item.selector);
+        if(!eligible(el)||el.dataset.gtDraftRestored==='yes')return;
+        if(el.isContentEditable) el.innerHTML=item.value||'';
+        else if((el.type||'').toLowerCase()==='checkbox'||(el.type||'').toLowerCase()==='radio') el.checked=!!item.checked;
+        else el.value=item.value==null?'':item.value;
+        el.dataset.gtDraftRestored='yes';
+      }catch(e){}
+    });
+    if(draft.activeSection){
+      var active=document.getElementById(draft.activeSection);
+      if(active && active.classList.contains('tab-content') && !active.classList.contains('active')){
+        var tab=document.querySelector('[onclick*="switchTab"][onclick*="'+draft.activeSection.replace(/^tab-/,'')+'"]');
+        if(tab && typeof window.switchTab==='function') window.switchTab(draft.activeSection.replace(/^tab-/,''));
+      }
+    }
+    if(typeof draft.scrollY==='number') window.scrollTo(0,draft.scrollY);
+    restoring=false;
+    try{sessionStorage.removeItem(KEY);}catch(e){}
+  }
+  document.addEventListener('input',save,true);
+  document.addEventListener('change',save,true);
+  document.addEventListener('click',function(){setTimeout(save,0);},true);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden')markAway();
+    else if(document.visibilityState==='visible'){
+      try{
+        var draft=JSON.parse(sessionStorage.getItem(KEY)||'null');
+        if(draft && draft.awayAt && Date.now()-draft.awayAt>LIMIT)sessionStorage.removeItem(KEY);
+      }catch(e){}
+    }
+  });
+  window.addEventListener('pagehide',markAway);
+  window.addEventListener('pageshow',function(e){if(e.persisted)return;restore();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore);
+  else restore();
+  var observer=new MutationObserver(function(){if(!restoring)restoreDynamicFields();});
+  function restoreDynamicFields(){
+    var draft;
+    try{draft=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){}
+    if(!draft||!draft.awayAt||Date.now()-draft.awayAt>LIMIT)return;
+    restoring=true;
+    (draft.fields||[]).forEach(function(item){
+      try{
+        var el=document.querySelector(item.selector);
+        if(!eligible(el)||el.dataset.gtDraftRestored==='yes')return;
+        if(el.isContentEditable)el.innerHTML=item.value||'';
+        else if((el.type||'').toLowerCase()==='checkbox'||(el.type||'').toLowerCase()==='radio')el.checked=!!item.checked;
+        else el.value=item.value==null?'':item.value;
+        el.dataset.gtDraftRestored='yes';
+      }catch(e){}
+    });
+    restoring=false;
+  }
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
