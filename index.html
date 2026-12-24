@@ -1656,6 +1656,123 @@ body:not(.theme-dark):not(.dark-mode) table{border-color:rgba(145,132,207,.2)}
  body:not(.theme-dark):not(.dark-mode) .stat-card:hover,
  body:not(.theme-dark):not(.dark-mode) .analytics-card:hover{border-color:rgba(139,123,225,.32);box-shadow:0 16px 38px rgba(66,57,125,.1)}
 }
+
+
+/* IMMERSIVE DASHBOARD SYSTEM — ALL STANDARD TABS */
+.font-size-control{display:flex;align-items:center;gap:.85rem;padding:.15rem .1rem}
+.font-size-control input{width:100%;accent-color:#8d7bea;cursor:pointer}
+.font-size-control output{flex:0 0 52px;text-align:center;padding:.4rem .55rem;border-radius:9px;background:rgba(143,128,255,.12);color:var(--text);font:700 .78rem 'Space Grotesk',sans-serif}
+#tab-overview,#tab-progress,#tab-insights,#tab-topics,#tab-log,#tab-calendar,#tab-planner,#tab-goals,#tab-boundaries,#tab-tools,#tab-papers,#tab-account{position:relative;isolation:isolate}
+#tab-overview:before,#tab-progress:before,#tab-insights:before,#tab-topics:before,#tab-log:before,#tab-calendar:before,#tab-planner:before,#tab-goals:before,#tab-boundaries:before,#tab-tools:before,#tab-papers:before,#tab-account:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-1rem -1.2rem auto;height:340px;border-radius:32px;background:radial-gradient(ellipse at 8% 0%,rgba(143,128,255,.13),transparent 44%),radial-gradient(ellipse at 92% 0%,rgba(76,191,190,.10),transparent 40%);opacity:.9}
+#tab-overview .stat-card,#tab-overview .subject-card,#tab-overview .panel,
+#tab-progress .panel,#tab-progress .analytics-card,#tab-progress .stat-card,
+#tab-insights .panel,#tab-insights .analytics-card,#tab-insights .stat-card,
+#tab-topics .panel,#tab-topics .analytics-card,#tab-topics .stat-card,
+#tab-log .panel,#tab-log .analytics-card,#tab-log .stat-card,
+#tab-calendar .panel,#tab-calendar .analytics-card,#tab-calendar .stat-card,
+#tab-planner .panel,#tab-planner .analytics-card,#tab-planner .stat-card,
+#tab-goals .panel,#tab-goals .analytics-card,#tab-goals .stat-card,
+#tab-boundaries .panel,#tab-boundaries .analytics-card,#tab-boundaries .stat-card,
+#tab-tools .panel,#tab-tools .analytics-card,#tab-tools .study-card,
+#tab-papers .panel,#tab-papers .analytics-card,#tab-papers .study-card,
+#tab-account .panel,#tab-account .analytics-card,#tab-account .study-card,
+#tab-overview .add-panel,#tab-progress .add-panel,#tab-insights .add-panel,#tab-topics .add-panel,#tab-log .add-panel,#tab-calendar .add-panel,#tab-planner .add-panel,#tab-goals .add-panel,#tab-boundaries .add-panel,#tab-tools .add-panel,#tab-papers .add-panel,#tab-account .add-panel{
+ position:relative;overflow:hidden;border-radius:19px;border:1px solid rgba(148,137,207,.2);
+ box-shadow:0 14px 38px rgba(28,26,55,.10),inset 0 1px 0 rgba(255,255,255,.055);
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s,background .28s;
+}
+#tab-overview .stat-card:before,#tab-overview .subject-card:before,#tab-overview .panel:before,
+#tab-progress .panel:before,#tab-progress .analytics-card:before,#tab-progress .stat-card:before,
+#tab-insights .panel:before,#tab-insights .analytics-card:before,#tab-topics .panel:before,#tab-topics .analytics-card:before,
+#tab-log .panel:before,#tab-log .analytics-card:before,#tab-calendar .panel:before,#tab-calendar .analytics-card:before,
+#tab-planner .panel:before,#tab-planner .analytics-card:before,#tab-goals .panel:before,#tab-goals .analytics-card:before,
+#tab-boundaries .panel:before,#tab-boundaries .analytics-card:before,#tab-tools .panel:before,#tab-tools .study-card:before,
+#tab-papers .panel:before,#tab-papers .analytics-card:before,#tab-account .panel:before,#tab-account .study-card:before{
+ content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,#9b88ff,#69b9d2,#63c5ad,#f0aa91);opacity:.82;pointer-events:none
+}
+#tab-overview .stat-card:hover,#tab-overview .subject-card:hover,#tab-overview .panel:hover,
+#tab-progress .panel:hover,#tab-progress .analytics-card:hover,#tab-insights .panel:hover,#tab-insights .analytics-card:hover,
+#tab-topics .panel:hover,#tab-topics .analytics-card:hover,#tab-log .panel:hover,#tab-log .analytics-card:hover,
+#tab-calendar .panel:hover,#tab-planner .panel:hover,#tab-goals .panel:hover,#tab-boundaries .panel:hover,
+#tab-tools .study-card:hover,#tab-papers .panel:hover,#tab-account .panel:hover{
+ transform:translateY(-4px);box-shadow:0 20px 48px rgba(25,23,55,.16);border-color:rgba(153,137,245,.42)
+}
+body.theme-dark #tab-overview:before,body.dark-mode #tab-overview:before,
+body.theme-dark #tab-progress:before,body.dark-mode #tab-progress:before,
+body.theme-dark #tab-insights:before,body.dark-mode #tab-insights:before,
+body.theme-dark #tab-topics:before,body.dark-mode #tab-topics:before,
+body.theme-dark #tab-log:before,body.dark-mode #tab-log:before,
+body.theme-dark #tab-calendar:before,body.dark-mode #tab-calendar:before,
+body.theme-dark #tab-planner:before,body.dark-mode #tab-planner:before,
+body.theme-dark #tab-goals:before,body.dark-mode #tab-goals:before,
+body.theme-dark #tab-boundaries:before,body.dark-mode #tab-boundaries:before,
+body.theme-dark #tab-tools:before,body.dark-mode #tab-tools:before,
+body.theme-dark #tab-papers:before,body.dark-mode #tab-papers:before,
+body.theme-dark #tab-account:before,body.dark-mode #tab-account:before{
+ background:radial-gradient(ellipse at 8% 0%,rgba(144,125,255,.23),transparent 45%),radial-gradient(ellipse at 92% 0%,rgba(64,199,190,.16),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(224,127,157,.08),transparent 45%);opacity:1
+}
+body.theme-dark #tab-overview .stat-card,body.dark-mode #tab-overview .stat-card,
+body.theme-dark #tab-overview .subject-card,body.dark-mode #tab-overview .subject-card,
+body.theme-dark #tab-overview .panel,body.dark-mode #tab-overview .panel,
+body.theme-dark #tab-progress .panel,body.dark-mode #tab-progress .panel,
+body.theme-dark #tab-progress .analytics-card,body.dark-mode #tab-progress .analytics-card,
+body.theme-dark #tab-progress .stat-card,body.dark-mode #tab-progress .stat-card,
+body.theme-dark #tab-insights .panel,body.dark-mode #tab-insights .panel,
+body.theme-dark #tab-insights .analytics-card,body.dark-mode #tab-insights .analytics-card,
+body.theme-dark #tab-topics .panel,body.dark-mode #tab-topics .panel,
+body.theme-dark #tab-topics .analytics-card,body.dark-mode #tab-topics .analytics-card,
+body.theme-dark #tab-log .panel,body.dark-mode #tab-log .panel,
+body.theme-dark #tab-log .analytics-card,body.dark-mode #tab-log .analytics-card,
+body.theme-dark #tab-calendar .panel,body.dark-mode #tab-calendar .panel,
+body.theme-dark #tab-planner .panel,body.dark-mode #tab-planner .panel,
+body.theme-dark #tab-goals .panel,body.dark-mode #tab-goals .panel,
+body.theme-dark #tab-boundaries .panel,body.dark-mode #tab-boundaries .panel,
+body.theme-dark #tab-tools .study-card,body.dark-mode #tab-tools .study-card,
+body.theme-dark #tab-papers .panel,body.dark-mode #tab-papers .panel,
+body.theme-dark #tab-account .panel,body.dark-mode #tab-account .panel{
+ background:linear-gradient(145deg,rgba(36,39,57,.96),rgba(25,28,43,.98) 62%,rgba(30,34,48,.97));border-color:rgba(157,148,220,.19);
+ box-shadow:0 16px 42px rgba(0,0,0,.23),inset 0 1px 0 rgba(255,255,255,.045)
+}
+body.theme-dark #tab-overview .stat-card:nth-child(4n+1),body.dark-mode #tab-overview .stat-card:nth-child(4n+1){background:linear-gradient(145deg,rgba(58,50,89,.88),rgba(31,31,49,.98))}
+body.theme-dark #tab-overview .stat-card:nth-child(4n+2),body.dark-mode #tab-overview .stat-card:nth-child(4n+2){background:linear-gradient(145deg,rgba(35,69,76,.72),rgba(28,34,48,.98))}
+body.theme-dark #tab-overview .stat-card:nth-child(4n+3),body.dark-mode #tab-overview .stat-card:nth-child(4n+3){background:linear-gradient(145deg,rgba(82,53,65,.62),rgba(31,31,47,.98))}
+body.theme-dark #tab-overview .stat-card:nth-child(4n),body.dark-mode #tab-overview .stat-card:nth-child(4n){background:linear-gradient(145deg,rgba(64,71,52,.58),rgba(30,34,47,.98))}
+body.theme-dark #tab-overview .subject-card:nth-child(3n+1),body.dark-mode #tab-overview .subject-card:nth-child(3n+1){background:linear-gradient(145deg,rgba(63,54,99,.62),rgba(28,30,45,.98))}
+body.theme-dark #tab-overview .subject-card:nth-child(3n+2),body.dark-mode #tab-overview .subject-card:nth-child(3n+2){background:linear-gradient(145deg,rgba(39,76,80,.58),rgba(28,32,45,.98))}
+body.theme-dark #tab-overview .subject-card:nth-child(3n),body.dark-mode #tab-overview .subject-card:nth-child(3n){background:linear-gradient(145deg,rgba(83,57,66,.55),rgba(29,31,46,.98))}
+body.theme-dark .analytics-heading,body.dark-mode .analytics-heading{color:#f1efff}
+body.theme-dark .chart-empty,body.dark-mode .chart-empty{background:rgba(147,135,229,.09);border:1px solid rgba(151,139,232,.16)}
+body.theme-dark .field input,body.theme-dark .field select,body.dark-mode .field input,body.dark-mode .field select,
+body.theme-dark .analytics-controls select,body.theme-dark .analytics-controls input,body.dark-mode .analytics-controls select,body.dark-mode .analytics-controls input{background:rgba(20,23,36,.8);border-color:rgba(154,145,216,.24);color:var(--text)}
+body.theme-dark .table-wrap,body.dark-mode .table-wrap{border-color:rgba(154,145,216,.18);border-radius:16px;overflow:hidden}
+body.theme-dark .table-wrap th,body.dark-mode .table-wrap th{background:linear-gradient(90deg,rgba(137,119,230,.18),rgba(65,158,169,.12));color:#dcd8ff}
+body:not(.theme-dark):not(.dark-mode) #tab-overview .stat-card,
+body:not(.theme-dark):not(.dark-mode) #tab-overview .subject-card,
+body:not(.theme-dark):not(.dark-mode) #tab-overview .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-progress .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card,
+body:not(.theme-dark):not(.dark-mode) #tab-insights .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-insights .analytics-card,
+body:not(.theme-dark):not(.dark-mode) #tab-topics .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-topics .analytics-card,
+body:not(.theme-dark):not(.dark-mode) #tab-log .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-log .analytics-card,
+body:not(.theme-dark):not(.dark-mode) #tab-calendar .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-planner .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-goals .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-boundaries .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-tools .study-card,
+body:not(.theme-dark):not(.dark-mode) #tab-papers .panel,
+body:not(.theme-dark):not(.dark-mode) #tab-account .panel{
+ background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(245,243,255,.94) 65%,rgba(239,249,248,.9));border-color:rgba(143,130,205,.24);
+ box-shadow:0 14px 38px rgba(66,57,125,.09),inset 0 1px 0 rgba(255,255,255,.95)
+}
+body:not(.theme-dark):not(.dark-mode) #tab-overview .subject-card:nth-child(3n+2),
+body:not(.theme-dark):not(.dark-mode) #tab-topics .panel:nth-child(3n+2),
+body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card:nth-child(3n+2){background:linear-gradient(145deg,#fff,#edf8f7)}
+body:not(.theme-dark):not(.dark-mode) #tab-overview .subject-card:nth-child(3n),
+body:not(.theme-dark):not(.dark-mode) #tab-topics .panel:nth-child(3n),
+body:not(.theme-dark):not(.dark-mode) #tab-progress .analytics-card:nth-child(3n){background:linear-gradient(145deg,#fff,#fff1eb)}
 </style>
 </head>
 <body>
@@ -1806,8 +1923,12 @@ body:not(.theme-dark):not(.dark-mode) table{border-color:rgba(145,132,207,.2)}
         </select>
         <p id="gt-font-preview" class="font-preview-sample">The quick brown fox jumps over the lazy dog. 0123456789</p>
       </div>
+      <div class="sidebar-setting sidebar-setting-stack">
+        <span><strong>Font size</strong><small>Adjust the whole website text size</small></span>
+        <div class="font-size-control"><input id="gt-font-size" type="range" min="85" max="130" step="5" value="100" oninput="setWebsiteFontSize(this.value)" aria-label="Website font size"><output id="gt-font-size-value" for="gt-font-size">100%</output></div>
+      </div>
       <div class="sidebar-setting">
-        <span><strong>Loading tips</strong><small>Show a short tips screen when changing pages</small></span>
+        <span><strong>Loading tips</strong><small>Show a 1–3 second tip screen when changing pages</small></span>
         <label class="switch-control"><input id="gt-loading-toggle" type="checkbox" onchange="setLoadingTipsEnabled(this.checked)"><span class="switch-track"></span></label>
       </div>
       <button class="sidebar-link" type="button" onclick="closeSidebar();switchTab('account')"><span class="sidebar-link-icon">◎</span><span><strong>Profile & account</strong><small>Customise your profile and picture</small></span><span class="sidebar-chevron">›</span></button>
@@ -2402,6 +2523,15 @@ function setWebsiteFont(font) {
   const preview = document.getElementById('gt-font-preview');
   if (preview) preview.style.fontFamily = families[chosen];
 }
+function setWebsiteFontSize(value) {
+  const size = Math.max(85, Math.min(130, Number(value) || 100));
+  document.documentElement.style.fontSize = size + '%';
+  localStorage.setItem('gt_font_size', String(size));
+  const slider = document.getElementById('gt-font-size');
+  const output = document.getElementById('gt-font-size-value');
+  if (slider) slider.value = String(size);
+  if (output) output.textContent = size + '%';
+}
 function setLoadingTipsEnabled(enabled) {
   localStorage.setItem('gt_loading_tips', enabled ? 'on' : 'off');
   const toggle = document.getElementById('gt-loading-toggle');
@@ -2410,7 +2540,14 @@ function setLoadingTipsEnabled(enabled) {
 function initialiseDisplayPreferences() {
   const font = localStorage.getItem('gt_font') || 'Arial';
   setWebsiteFont(font);
-  const enabled = localStorage.getItem('gt_loading_tips') === 'on';
+  const size = localStorage.getItem('gt_font_size') || '100';
+  setWebsiteFontSize(size);
+  let loadingPreference = localStorage.getItem('gt_loading_tips');
+  if (loadingPreference === null) {
+    loadingPreference = 'on';
+    localStorage.setItem('gt_loading_tips', 'on');
+  }
+  const enabled = loadingPreference === 'on';
   const toggle = document.getElementById('gt-loading-toggle');
   if (toggle) toggle.checked = enabled;
 }
