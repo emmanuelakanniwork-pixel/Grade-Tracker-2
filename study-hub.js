@@ -3,7 +3,7 @@
   try{const saved=JSON.parse(localStorage.getItem("gt_extras")||"null");if(saved)extras=Object.assign(extras,saved);}catch(e){}
   let timer={seconds:1500,mode:"focus",running:false,id:null};
   const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const dateNow=()=>new Date().toISOString().slice(0,10);
+  const dateNow=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
   const dateLabel=d=>d?new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   const oldSave=window.save;
   window.save=function(){oldSave();localStorage.setItem("gt_extras",JSON.stringify(extras));};
