@@ -130,9 +130,9 @@
   const cfgFor=(sub)=>{
     const ex=getExtras(),name=String(sub.name||"").toLowerCase();
     let defaults={board:"",level:"A-level",year:2026,series:"June",code:"",target:"A",weights:"100,100,100"};
-    if(name==="physics")defaults={...defaults,board:"Pearson Edexcel",code:"9PH0"};
-    else if(name==="mathematics"||name==="maths")defaults={...defaults,board:"Pearson Edexcel",code:"9MA0"};
-    else if(name==="chemistry")defaults={...defaults,board:"AQA",code:"7405"};
+    if(name==="physics")defaults={...defaults,board:"Pearson Edexcel",code:"9PH0",weights:"90,90,120"};
+    else if(name==="mathematics"||name==="maths")defaults={...defaults,board:"Pearson Edexcel",code:"9MA0",weights:"100,100,100"};
+    else if(name==="chemistry")defaults={...defaults,board:"AQA",code:"7405",weights:"105,105,90"};
     return ex.academicTargets[String(sub.id)]||(ex.academicTargets[String(sub.id)]=defaults);
   };
   function ensureBuiltInBoundaries(){
@@ -288,7 +288,7 @@
   window.addEventListener("online",()=>syncPill("queued","Connection restored"));
   window.addEventListener("offline",()=>syncPill("local","Offline · changes remain on this device"));
   if(!navigator.onLine)syncPill("local","Offline · changes remain on this device");
-  else syncPill(window.syncGradeTrackerData?"idle":"local",window.syncGradeTrackerData?"":"Sign in to sync across devices");
+  else syncPill(document.body.classList.contains("authenticated")?"idle":"local",document.body.classList.contains("authenticated")?"Cloud sync ready":"Sign in to sync across devices");
 
   const oldSave=window.save;
   if(typeof oldSave==="function")window.save=function(){const result=oldSave.apply(this,arguments);setTimeout(()=>window.gtMakeBackup(false),0);return result;};
