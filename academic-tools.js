@@ -123,7 +123,7 @@
     "AQA":"https://www.aqa.org.uk/exams-administration/results-days/grade-boundaries",
     "Pearson Edexcel":"https://qualifications.pearson.com/en/support/support-topics/results-certification/grade-boundaries.html",
     "OCR":"https://www.ocr.org.uk/administration/grade-boundaries/",
-    "WJEC":"https://www.wjec.co.uk/home/administration/results-grade-boundaries/",
+    "WJEC":"https://www.wjec.co.uk/en/home/administration/results-grade-boundaries-and-prs/grade-boundaries/",
     "CCEA":"https://ccea.org.uk/post-16/gce/grade-boundaries"
   };
   const gradesFor=level=>level==="GCSE"?["9","8","7","6","5","4","3","2","1","U"]:["A*","A","B","C","D","E","U"];
