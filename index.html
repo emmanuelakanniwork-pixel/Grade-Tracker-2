@@ -2526,6 +2526,17 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-film-bottom{color:#7374
 @media(max-width:760px){.gt-radar-layout{grid-template-columns:1fr}.gt-radar-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.gt-heat-summary{gap:.4rem}.gt-heat-summary>div{padding:.65rem}.gt-target-fields{grid-template-columns:1fr}.gt-academic-head{gap:.5rem}.gt-cloud-status{right:8px;bottom:8px}.gt-cloud-status small{display:none}}
 @media(prefers-reduced-motion:reduce){.gt-academic-panel,.gt-target-card,.gt-heat-day,.gt-radar-shape,.gt-radar-point,.gt-radar-legend,.gt-file-button{animation:none!important;transition:none!important;scroll-behavior:auto!important}.gt-sync-pill i{animation:none!important}}
 
+
+.gt-boundary-table-wrap{overflow:auto;margin:.8rem 0 .35rem;border:1px solid var(--border);border-radius:13px;background:var(--surface2)}
+.gt-boundary-table{width:100%;border-collapse:collapse;min-width:260px;font-size:.72rem}
+.gt-boundary-table th{padding:.55rem .7rem;text-align:left;color:var(--muted);font-size:.62rem;letter-spacing:.05em;background:rgba(143,128,255,.08)}
+.gt-boundary-table td{padding:.52rem .7rem;border-top:1px solid var(--border);font-variant-numeric:tabular-nums}
+.gt-boundary-table tbody tr{transition:background .18s,transform .18s}
+.gt-boundary-table tbody tr:hover{background:rgba(143,128,255,.1);transform:translateX(2px)}
+.gt-boundary-table tbody tr.is-target{background:rgba(143,128,255,.14);font-weight:800;color:var(--text)}
+.gt-boundary-table tbody tr.is-target td:first-child:after{content:" TARGET";font:700 .53rem 'DM Mono',monospace;color:#a99af4;margin-left:.35rem}
+#tab-boundaries:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-1rem -1.2rem auto;height:360px;background:radial-gradient(ellipse at 8% 0%,rgba(143,128,255,.16),transparent 44%),radial-gradient(ellipse at 92% 0%,rgba(76,191,190,.12),transparent 40%)}
+
 </style>
 </head>
 <body>
