@@ -158,13 +158,14 @@
     if (accountLabel) accountLabel.textContent = userEmail || "Signed in";
     if (window.syncAccountSidebar) window.syncAccountSidebar();
     const lastSaved=localStorage.getItem("gt_last_cloud_save");
-    emitSync("saved",lastSaved?"Last saved "+new Date(lastSaved).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"Account data loaded");
+    emitSync("saved",lastSaved?"Last saved "+new Date(lastSaved).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Account data loaded");
     document.body.classList.remove("auth-open");
     document.body.classList.add("authenticated");
   }
 
   window.syncGradeTrackerData = function() {
     if (!currentUserId) { emitSync("local","Sign in to sync across devices"); return; }
+    if (!navigator.onLine) { emitSync("local","Offline · changes remain on this device"); return; }
     clearTimeout(saveTimer);
     emitSync("queued","Saving your latest changes");
     saveTimer = setTimeout(async () => {
@@ -178,7 +179,7 @@
         if (error) throw error;
         const stamp=new Date().toISOString();
         localStorage.setItem("gt_last_cloud_save",stamp);
-        emitSync("saved","Last saved "+new Date(stamp).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
+        emitSync("saved","Last saved "+new Date(stamp).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
       } catch (err) {
         console.error("Grade sync failed:",err.message);
         emitSync("error","Cloud save failed · local data remains on this device");
