@@ -157,7 +157,8 @@
     const accountLabel = document.getElementById("account-label");
     if (accountLabel) accountLabel.textContent = userEmail || "Signed in";
     if (window.syncAccountSidebar) window.syncAccountSidebar();
-    emitSync("saved","Account data loaded");
+    const lastSaved=localStorage.getItem("gt_last_cloud_save");
+    emitSync("saved",lastSaved?"Last saved "+new Date(lastSaved).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"Account data loaded");
     document.body.classList.remove("auth-open");
     document.body.classList.add("authenticated");
   }
