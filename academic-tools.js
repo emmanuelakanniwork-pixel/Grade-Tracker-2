@@ -47,9 +47,9 @@
     while(cursor<=end){const key=localDate(cursor),v=dayMap[key]||{revision:[],assessments:[],topics:new Set()};days.push({date:key,revision:v.revision,assessments:v.assessments,topics:[...v.topics]});cursor.setDate(cursor.getDate()+1);}
     const active=days.filter(d=>d.revision.length||d.assessments.length).length;
     const minutes=doneSessions.reduce((n,s)=>n+Number(s.minutes||0),0);
-    const maxActivity=Math.max(1,...days.map(d=>d.revision.length+d.assessments.length));
+    
     const tiles=days.map(d=>{
-      const n=d.revision.length+d.assessments.length,level=n===0?0:Math.min(4,Math.ceil(n/maxActivity*4));
+      const n=d.revision.length+d.assessments.length,level=Math.min(4,n);
       const title=fmt(d.date)+": "+d.revision.length+" revision session(s), "+d.assessments.length+" assessment(s), "+d.topics.length+" distinct topic(s)";
       return '<button type="button" class="gt-heat-day level-'+level+'" data-date="'+d.date+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" onclick="gtHeatmapDay(\''+d.date+'\')"><span class="gt-heat-rev" style="width:'+Math.min(100,d.revision.length*22)+'%"></span><span class="gt-heat-test" style="width:'+Math.min(100,d.assessments.length*22)+'%"></span></button>';
     }).join("");
@@ -129,7 +129,7 @@
   const gradesFor=level=>level==="GCSE"?["9","8","7","6","5","4","3","2","1","U"]:["A*","A","B","C","D","E","U"];
   const cfgFor=(sub)=>{
     const ex=getExtras(),name=String(sub.name||"").toLowerCase();
-    let defaults={board:"",level:"A-level",year:2026,series:"June",code:"",target:"A",weights:"100,100,100"};
+    let defaults={board:"",level:"A-level",year:new Date().getFullYear(),series:"June",code:"",target:"A",weights:"100,100,100"};
     if(name==="physics")defaults={...defaults,board:"Pearson Edexcel",code:"9PH0",weights:"90,90,120"};
     else if(name==="mathematics"||name==="maths")defaults={...defaults,board:"Pearson Edexcel",code:"9MA0",weights:"100,100,100"};
     else if(name==="chemistry")defaults={...defaults,board:"AQA",code:"7405",weights:"105,105,90"};
