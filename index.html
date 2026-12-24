@@ -4081,8 +4081,9 @@ render();
     var home = document.getElementById('home-screen');
     if (!home) return;
     var revealItems = home.querySelectorAll(
-      '.home-section-head, .home-feature, .journey-heading, .journey-step, ' +
-      '.home-guide-head, .home-guide-card, .home-guide-tip, .home-final-cta, .home-marquee'
+      '.home-section-head, .home-eyebrow, .home-features h2, .home-feature, ' +
+      '.journey-heading, .journey-step, .home-guide-head, .home-guide-card, ' +
+      '.home-guide-tip, .home-final-cta, .home-marquee'
     );
     revealItems.forEach(function (el, index) {
       el.classList.add('home-scroll-reveal');
