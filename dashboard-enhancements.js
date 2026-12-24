@@ -108,7 +108,7 @@
       return {goal:g,subject:sub?sub.name:"Subject",avg,target:Number(g.target)||0,gap:avg===null?null:Math.max(0,Number(g.target)-avg),daysLeft:g.date?dayDiff(new Date(),parseDate(g.date)):null};
     }).sort((a,b)=>(a.gap===null?999:a.gap)-(b.gap===null?999:b.gap)).slice(0,3);
     const recent=[];
-    c.tests.forEach(t=>recent.push({date:parseDate(t.date),title:"Assessment · "+String(t.topic||"Untitled"),detail:(c.subjects.find(s=>String(s.id)===String(t.subject))||{}).name||"Subject")+" · "+(Number(t.max)>0?Math.round(Number(t.score)/Number(t.max)*100)+"%":"Result logged"),icon:"↗"}));
+    c.tests.forEach(t=>recent.push({date:parseDate(t.date),title:"Assessment · "+String(t.topic||"Untitled"),detail:((c.subjects.find(s=>String(s.id)===String(t.subject))||{}).name||"Subject")+" · "+(Number(t.max)>0?Math.round(Number(t.score)/Number(t.max)*100)+"%":"Result logged"),icon:"↗"}));
     c.sessions.forEach(s=>recent.push({date:parseDate(s.date),title:(s.done?"Completed revision · ":"Planned revision · ")+String(s.topic||"Study session"),detail:Number(s.minutes||0)+" minute session",icon:s.done?"✓":"◷"}));
     const activity=recent.filter(x=>x.date).sort((a,b)=>b.date-a.date).slice(0,4);
     const focus=nextEvent && dayDiff(new Date(),nextEvent.date)<=14
