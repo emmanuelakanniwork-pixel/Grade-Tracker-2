@@ -1398,8 +1398,22 @@ body.theme-dark .revision-glass-panel,body.dark-mode .revision-glass-panel{backg
 .revision-panel-head h3{font:normal 1.25rem 'Instrument Serif',serif}
 .revision-panel-head p{font-size:.68rem;color:var(--muted);margin-top:.2rem}
 .revision-sort-note{font-size:.57rem;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
-.revision-topic-list{display:grid;gap:.55rem}
-.revision-topic-card{display:grid;grid-template-columns:2rem minmax(0,1fr) 3.4rem;gap:.7rem;align-items:center;padding:.85rem .75rem;border:1px solid rgba(145,137,185,.14);border-radius:14px;background:rgba(255,255,255,.4);transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;animation:revisionCardIn .48s both;animation-delay:calc(var(--row-index,0)*35ms)}
+.revision-topic-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.55rem;align-items:start}
+/* Compact topic cards: show more of the ranking without a tall single-column feed. */
+.revision-topic-card{border-radius:12px;align-content:start}
+.revision-topic-rank{font-size:.65rem;align-self:start;padding-top:.12rem}
+.revision-topic-heading{gap:.3rem .4rem}
+.revision-topic-heading>strong{font-size:.75rem;line-height:1.25;overflow-wrap:anywhere}
+.revision-topic-subject{font-size:.58rem}
+.revision-topic-meta{font-size:.58rem;margin-top:.16rem}
+.revision-topic-track{height:4px;margin-top:.42rem}
+.revision-topic-percent{font-size:.82rem;align-self:start}
+.revision-topic-open{font-size:.58rem;padding:.18rem 0 0}
+.revision-topic-detail{padding:.65rem .2rem .15rem}
+@media(max-width:1050px){.revision-topic-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}}
+@media(max-width:680px){.revision-topic-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr))}}
+@media(max-width:430px){.revision-topic-list{grid-template-columns:1fr}.revision-topic-card{min-height:0}}
+.revision-topic-card{display:grid;grid-template-columns:1.45rem minmax(0,1fr) 3.1rem;gap:.45rem;align-items:center;padding:.62rem .58rem;min-width:0;min-height:112px;border:1px solid rgba(145,137,185,.14);border-radius:14px;background:rgba(255,255,255,.4);transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;animation:revisionCardIn .48s both;animation-delay:calc(var(--row-index,0)*35ms)}
 body.theme-dark .revision-topic-card,body.dark-mode .revision-topic-card{background:rgba(255,255,255,.025);border-color:rgba(177,167,228,.10)}
 .revision-topic-card:hover{transform:translateX(4px);border-color:rgba(147,131,226,.38);box-shadow:0 8px 24px rgba(67,57,125,.08)}
 .revision-topic-card.expanded{border-color:rgba(143,128,225,.5);background:rgba(142,129,220,.075);box-shadow:0 0 0 1px rgba(143,128,225,.09),0 12px 30px rgba(67,57,125,.07)}
