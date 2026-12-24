@@ -2289,6 +2289,28 @@ body:not(.theme-dark):not(.dark-mode) input[type="date"]::-webkit-calendar-picke
 .gt-subject-day.has-events{background:rgba(151,132,255,.16);color:var(--text);outline:1px solid rgba(151,132,255,.35)}
 .gt-subject-day i{position:absolute;right:2px;top:0;font-size:.45rem;color:#a995ff;font-style:normal}
 .gt-subject-day.empty{background:transparent}
+
+/* Calendar section: cohesive glass panels, month grid and event markers */
+.gt-calendar-page{gap:1rem}
+.gt-calendar-page .study-card{border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,rgba(145,125,255,.075),rgba(69,194,190,.035)),var(--surface);box-shadow:var(--shadow);padding:1.25rem}
+.gt-calendar-widget{padding:1rem;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.gt-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.8rem}
+.gt-calendar-head strong{font-size:.9rem}
+.gt-cal-weekdays,.gt-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.gt-cal-weekdays{margin-bottom:.45rem}
+.gt-cal-weekdays span{font-size:.62rem;font-weight:750;color:var(--muted)}
+.gt-cal-day{position:relative;min-height:42px;border:1px solid transparent;border-radius:10px;background:var(--surface);color:var(--text);font:500 .78rem 'DM Sans',sans-serif;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.gt-cal-day.is-empty{background:transparent;pointer-events:none}
+.gt-cal-day.is-today{outline:1px solid #9c8cff}
+.gt-cal-day.has-events{background:linear-gradient(145deg,rgba(151,132,255,.2),rgba(69,194,190,.12));border-color:rgba(151,132,255,.45);font-weight:800}
+.gt-cal-day i{position:absolute;right:4px;top:2px;display:grid;place-items:center;min-width:14px;height:14px;padding:0 3px;border-radius:20px;background:#9380ed;color:white;font-size:.52rem;font-style:normal}
+.gt-cal-day:hover{transform:translateY(-2px);border-color:#a995ff}
+.gt-event-row{gap:1rem}
+.gt-event-row .study-actions{flex-wrap:nowrap}
+.gt-calendar-page .study-form{align-items:end}
+.gt-calendar-page .study-form .field{min-width:150px}
+.gt-calendar-page input[type="date"]{min-height:46px;border-radius:12px}
+@media(max-width:700px){.gt-cal-day{min-height:36px}.gt-calendar-page .study-form .field{min-width:100%}.gt-event-row{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
