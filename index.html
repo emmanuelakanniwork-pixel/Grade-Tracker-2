@@ -2402,7 +2402,6 @@ function renderOverview() {
 }
 
 
-let revisionSubjectFilter = revisionSubjectFilter || '';
 function revisionSubjectOrder() {
   return subjects.slice().sort((a,b) => {
     const ai = Number.isFinite(Number(a.revisionRank)) ? Number(a.revisionRank) : subjects.indexOf(a);
