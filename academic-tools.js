@@ -127,7 +127,24 @@
     "CCEA":"https://ccea.org.uk/post-16/gce/grade-boundaries"
   };
   const gradesFor=level=>level==="GCSE"?["9","8","7","6","5","4","3","2","1","U"]:["A*","A","B","C","D","E","U"];
-  const cfgFor=(sub)=>{const ex=getExtras();return ex.academicTargets[String(sub.id)]||(ex.academicTargets[String(sub.id)]={board:"",level:"A-level",year:new Date().getFullYear(),series:"June",code:"",target:"A",weights:"100,100,100"});};
+  const cfgFor=(sub)=>{
+    const ex=getExtras(),name=String(sub.name||"").toLowerCase();
+    let defaults={board:"",level:"A-level",year:2026,series:"June",code:"",target:"A",weights:"100,100,100"};
+    if(name==="physics")defaults={...defaults,board:"Pearson Edexcel",code:"9PH0"};
+    else if(name==="mathematics"||name==="maths")defaults={...defaults,board:"Pearson Edexcel",code:"9MA0"};
+    else if(name==="chemistry")defaults={...defaults,board:"AQA",code:"7405"};
+    return ex.academicTargets[String(sub.id)]||(ex.academicTargets[String(sub.id)]=defaults);
+  };
+  function ensureBuiltInBoundaries(){
+    const ex=getExtras(),known=[
+      {subject:"Physics",board:"Pearson Edexcel",level:"A-level",year:2026,series:"June",code:"9PH0",max:300,grades:{"A*":239,"A":215,"B":182,"C":149,"D":117,"E":85},source:boardLinks["Pearson Edexcel"]},
+      {subject:"Mathematics",board:"Pearson Edexcel",level:"A-level",year:2026,series:"June",code:"9MA0",max:300,grades:{"A*":254,"A":210,"B":173,"C":136,"D":100,"E":64},source:boardLinks["Pearson Edexcel"]},
+      {subject:"Chemistry",board:"AQA",level:"A-level",year:2026,series:"June",code:"7405",max:300,grades:{"A*":255,"A":220,"B":181,"C":142,"D":104,"E":66},source:boardLinks["AQA"]}
+    ];
+    let changed=false;
+    known.forEach(row=>{if(!ex.gradeBoundaryRows.some(x=>String(x.subject||"").toLowerCase()===row.subject.toLowerCase()&&x.board===row.board&&x.level===row.level&&Number(x.year)===row.year&&x.series===row.series&&x.code===row.code)){ex.gradeBoundaryRows.push(row);changed=true;}});
+    if(changed)save();
+  }
   const saveCfg=(id,key,value)=>{const sub=subjects().find(s=>String(s.id)===String(id));if(!sub)return;cfgFor(sub)[key]=value;save();renderTargets();};
   function boundaryMatch(sub,cfg){
     const rows=getExtras().gradeBoundaryRows.filter(r=>String(r.subjectId||r.subject||"").toLowerCase()===String(sub.id).toLowerCase()||String(r.subject||"").toLowerCase()===String(sub.name).toLowerCase()).filter(r=>String(r.board).toLowerCase()===String(cfg.board).toLowerCase()&&String(r.level).toLowerCase()===String(cfg.level).toLowerCase()&&String(r.series||"June").toLowerCase()===String(cfg.series||"June").toLowerCase()&&(!cfg.code||!r.code||String(r.code).toLowerCase()===String(cfg.code).toLowerCase()));
@@ -154,7 +171,7 @@
     const boardOpts=["AQA","Pearson Edexcel","OCR","WJEC","CCEA","Other"].map(b=>'<option '+(cfg.board===b?'selected':'')+'>'+b+'</option>').join("");
     const currentPct=currentMax?Math.round(currentScore/currentMax*100):null;
     const result=targetBoundary?(required<=0?'<strong class="gt-target-good">Target boundary already reached on recorded weighted average.</strong>':required>100?'<strong class="gt-target-hard">This target is beyond the remaining weighted marks entered.</strong>':'<strong class="gt-target-good">'+required.toFixed(1)+'% average needed across remaining assessments.</strong>'):'<strong class="gt-target-wait">Add matching official boundary data to calculate the required average.</strong>';
-    const matchNote=match?'Using '+match.year+' '+esc(cfg.series)+' '+(match.fallback?'(previous year fallback)':'(exact year)')+'.':'No exact-year or previous-year boundary data is stored for this subject, board, level and series.';
+    const matchNote=match?'Using '+match.year+' '+esc(cfg.series)+' '+(match.fallback?'(previous year fallback)':'(exact year)')+' official qualification boundary.':'No exact-year or previous-year boundary data is stored for this subject, board, level and series.';
     const official=boardLinks[cfg.board]||"";
     return '<article class="gt-target-card" style="--subject-colour:'+color(sub.color)+'"><header><span class="gt-target-swatch"></span><div><h3>'+esc(sub.name)+'</h3><small>'+list.length+' counted assessment(s) · '+(currentPct==null?'No results':currentPct+'% weighted average')+'</small></div></header><div class="gt-target-fields"><label>Exam board<select onchange="gtTargetChange(\''+esc(sub.id)+'\',\'board\',this.value)"><option value="">Choose board</option>'+boardOpts+'</select></label><label>Qualification<select onchange="gtTargetChange(\''+esc(sub.id)+'\',\'level\',this.value)"><option value="A-level" '+(cfg.level==="A-level"?'selected':'')+'>A-level</option><option value="GCSE" '+(cfg.level==="GCSE"?'selected':'')+'>GCSE</option></select></label><label>Boundary year<input type="number" min="2000" max="2100" value="'+Number(cfg.year)+'" onchange="gtTargetChange(\''+esc(sub.id)+'\',\'year\',this.value)"></label><label>Exam series<select onchange="gtTargetChange(\''+esc(sub.id)+'\',\'series\',this.value)">'+["June","November","October","January","Other"].map(v=>'<option '+(cfg.series===v?'selected':'')+'>'+v+'</option>').join("")+'</select></label><label>Specification / subject code<input value="'+esc(cfg.code)+'" placeholder="e.g. 9PH0" onchange="gtTargetChange(\''+esc(sub.id)+'\',\'code\',this.value)"></label><label>Target grade<select onchange="gtTargetChange(\''+esc(sub.id)+'\',\'target\',this.value)">'+gradeOpts+'</select></label></div><label class="gt-target-weights">Remaining assessment maximum marks (comma-separated)<input value="'+esc(cfg.weights)+'" placeholder="e.g. 100, 80, 120" onchange="gtTargetChange(\''+esc(sub.id)+'\',\'weights\',this.value)"><small>Each number is an assessment weight. The calculation combines completed marks and remaining maximum marks using a weighted total.</small></label><div class="gt-target-result">'+result+'</div><p class="gt-target-source">'+esc(matchNote)+'</p>'+(targetBoundary?'<p class="gt-target-source">Boundary: '+targetBoundary.mark+' / '+targetBoundary.max+' ('+(targetBoundary.mark/targetBoundary.max*100).toFixed(1)+'%).</p>':'')+(official?'<a class="gt-official-link" href="'+official+'" target="_blank" rel="noopener">Open official '+esc(cfg.board)+' grade-boundary tables ↗</a>':'')+'</article>';
   }
@@ -165,6 +182,9 @@
   }
 
   window.renderTargets=renderTargets;
+  ensureBuiltInBoundaries();
+  const originalSetData=window.setGradeTrackerData;
+  if(typeof originalSetData==="function")window.setGradeTrackerData=function(data){const result=originalSetData.apply(this,arguments);ensureBuiltInBoundaries();return result;};
 
   function download(name,type,text){
     const blob=new Blob([text],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");
