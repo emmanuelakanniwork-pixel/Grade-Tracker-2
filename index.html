@@ -1571,6 +1571,29 @@ body.theme-dark .revision-topic-island.revised,body.dark-mode .revision-topic-is
 #main-content .tab-bar::-webkit-scrollbar-thumb:hover{background:rgba(143,128,255,.9)}
 body.theme-dark #main-content .tab-bar,body.dark-mode #main-content .tab-bar{scrollbar-color:rgba(163,151,255,.68) transparent}
 .revision-topic-island{bottom:auto;transition:opacity .2s,transform .24s cubic-bezier(.2,.85,.2,1),background .2s,border-color .2s}
+
+@import url('https://fonts.cdnfonts.com/css/open-dyslexic');
+body.gt-user-font-enabled,body.gt-user-font-enabled *{font-family:var(--gt-user-font)!important}
+.sidebar-setting-stack{align-items:stretch!important;flex-direction:column;gap:.65rem}
+.sidebar-font-select{width:100%;padding:.65rem .8rem;border:1px solid var(--border);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;outline:none}
+.sidebar-font-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(143,128,255,.13)}
+.gt-page-loading{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:1.25rem;background:rgba(15,14,25,.58);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.gt-page-loading.visible{opacity:1;visibility:visible}
+.gt-loading-card{width:min(470px,100%);padding:2.2rem 2rem 1.8rem;text-align:center;border:1px solid rgba(174,160,255,.35);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(242,239,255,.94));color:#242238;box-shadow:0 30px 100px rgba(0,0,0,.3)}
+body.theme-dark .gt-loading-card,body.dark-mode .gt-loading-card{background:linear-gradient(145deg,rgba(36,37,54,.98),rgba(25,26,40,.98));color:#f4f1ff}
+.gt-loading-orbit{position:relative;width:58px;height:58px;margin:0 auto 1.15rem;border:2px solid rgba(143,128,255,.18);border-top-color:#9185ef;border-radius:50%;animation:gt-loading-spin .9s linear infinite}
+.gt-loading-orbit span{position:absolute;width:8px;height:8px;border-radius:50%;background:#a99cff;top:3px;left:5px}
+.gt-loading-orbit span:nth-child(2){top:auto;left:auto;right:-3px;bottom:11px;width:6px;height:6px}
+.gt-loading-orbit span:nth-child(3){top:auto;left:12px;bottom:-3px;width:5px;height:5px}
+@keyframes gt-loading-spin{to{transform:rotate(360deg)}}
+.gt-loading-kicker{font-size:.62rem;font-weight:850;letter-spacing:.16em;color:#8c80d4}
+.gt-loading-card h2{font:normal 1.8rem 'Instrument Serif',serif;margin:.45rem 0 .7rem}
+.gt-loading-tip{min-height:4.5rem;display:grid;place-items:center;font-size:.94rem;line-height:1.65;color:inherit;opacity:.84;margin:0 auto 1.25rem}
+.gt-loading-progress{height:4px;border-radius:99px;background:rgba(143,128,255,.15);overflow:hidden;margin-bottom:.75rem}
+.gt-loading-progress span{display:block;width:38%;height:100%;border-radius:99px;background:linear-gradient(90deg,#8f80ff,#61cbb0);animation:gt-loading-progress 1.4s ease-in-out infinite alternate}
+@keyframes gt-loading-progress{to{width:100%}}
+.gt-loading-card>small{font-size:.7rem;opacity:.58}
+@media(prefers-reduced-motion:reduce){.gt-loading-orbit,.gt-loading-progress span{animation:none}}
 </style>
 </head>
 <body>
@@ -1705,6 +1728,21 @@ body.theme-dark #main-content .tab-bar,body.dark-mode #main-content .tab-bar{scr
       <div class="sidebar-setting">
         <span><strong>Dark appearance</strong><small>Switch the site between light and dark</small></span>
         <label class="switch-control"><input id="theme-toggle" type="checkbox" onchange="setDashboardTheme(this.checked)"><span class="switch-track"></span></label>
+      </div>
+      <div class="sidebar-setting sidebar-setting-stack">
+        <span><strong>Website font</strong><small>Choose a typeface that's comfortable to read</small></span>
+        <select id="gt-font-select" class="sidebar-font-select" aria-label="Website font" onchange="setWebsiteFont(this.value)">
+          <option value="Arial">Arial</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Tahoma">Tahoma</option>
+          <option value="Trebuchet MS">Trebuchet MS</option>
+          <option value="OpenDyslexic">OpenDyslexic (dyslexia-friendly)</option>
+        </select>
+      </div>
+      <div class="sidebar-setting">
+        <span><strong>Loading tips</strong><small>Show a short tips screen when changing pages</small></span>
+        <label class="switch-control"><input id="gt-loading-toggle" type="checkbox" onchange="setLoadingTipsEnabled(this.checked)"><span class="switch-track"></span></label>
       </div>
       <button class="sidebar-link" type="button" onclick="closeSidebar();switchTab('account')"><span class="sidebar-link-icon">◎</span><span><strong>Profile & account</strong><small>Customise your profile and picture</small></span><span class="sidebar-chevron">›</span></button>
     </div>
@@ -2211,7 +2249,113 @@ function render() {
   else if (activeTab === 'log') renderLog();
 }
 
-function switchTab(t) {
+const revisionAndStudyTips = [
+  "Use active recall: close your notes and write everything you can remember before checking.",
+  "Turn a topic heading into a question, then answer it from memory.",
+  "Space revision across several days instead of cramming it into one session.",
+  "Use a short, timed break between focused study blocks.",
+  "After a practice question, identify exactly why each lost mark was lost.",
+  "Keep an error log of misconceptions and revisit it before your next assessment.",
+  "Mix related question types once you understand the individual methods.",
+  "Practise explaining a difficult idea aloud in simple language.",
+  "Use flashcards for facts, definitions and equations that need frequent retrieval.",
+  "Make flashcards prompt a specific answer rather than a whole page of notes.",
+  "Shuffle flashcards so you learn the idea, not the order of the deck.",
+  "Revisit difficult cards more often and mastered cards less often.",
+  "Attempt exam questions before reading the worked solution.",
+  "When checking a solution, cover each next step and predict it yourself.",
+  "Practise under timed conditions occasionally to build exam pacing.",
+  "Review the command words in questions: explain, evaluate, determine and compare require different responses.",
+  "For calculation questions, write the equation and substitution before using your calculator.",
+  "Check units at every stage of a physics calculation.",
+  "Draw a labelled diagram when a question describes a physical system.",
+  "In chemistry, connect observations to particles, bonding or energetics where relevant.",
+  "In maths, practise recognising which method a question is testing.",
+  "For proofs, state the identity or theorem that justifies each important step.",
+  "After a mock, sort errors into knowledge, method, accuracy and timing.",
+  "Redo a question you got wrong a few days later without looking at the solution.",
+  "Use the topic tracker to spot areas that have not been assessed recently.",
+  "Log every assessment consistently so your progress figures stay meaningful.",
+  "Use Revision priorities to find topics with the lowest recorded performance.",
+  "Change subject priority order to decide which subject wins a tie in the topic ranking.",
+  "Open a topic in Revision priorities to inspect its combined assessment summary.",
+  "Double-click a topic name to mark it as revised; double-click again to undo.",
+  "Use the Progress page to look for changes over time, not just one recent score.",
+  "Compare categories within a subject to identify where your marks are strongest.",
+  "Use Insights to turn your assessment history into specific next steps.",
+  "Set a small, measurable revision goal rather than a vague goal such as study more.",
+  "Plan the next revision session before ending the current one.",
+  "Start a session with a quick retrieval quiz to activate prior knowledge.",
+  "Finish a session by writing down the three things you are most likely to forget.",
+  "Use interleaving: alternate between two or three related topics during practice.",
+  "Use elaboration: explain why a fact is true and how it connects to another idea.",
+  "Use dual coding carefully: pair a concise explanation with a useful diagram.",
+  "Do not spend most of a session making notes look attractive; test your recall.",
+  "For a long topic, split it into small learning objectives you can check off.",
+  "Use mark schemes to learn the precision examiners expect, not to memorise blindly.",
+  "Practise writing concise answers that include the key scientific reasoning.",
+  "When stuck, identify the exact step you cannot do before checking a hint.",
+  "Revisit foundational skills when several different topics share the same error.",
+  "Use a formula sheet as a retrieval prompt: cover it and recreate the equations.",
+  "For graphs, practise describing the gradient, intercept and physical meaning.",
+  "For practical work, revise variables, uncertainties, limitations and improvements.",
+  "For essay-style answers, plan a logical sequence before writing full paragraphs.",
+  "Use past papers to diagnose gaps, then return to topic practice to fix them.",
+  "Review a topic the next day, later in the week and again after a longer gap.",
+  "Keep your revision resources limited so time goes into practice rather than searching.",
+  "Study in a place with fewer distractions and keep only the materials needed for the task.",
+  "If concentration drops, switch to a different type of task rather than rereading passively.",
+  "Use the Test log to add notes about what went well and what needs work.",
+  "Use the Past papers page to keep a record of papers attempted and results.",
+  "Compare your performance across multiple assessments before deciding a topic is mastered.",
+  "A high score is useful evidence, but revisit a topic if you cannot explain the method.",
+  "Use a realistic weekly plan that leaves room for school, rest and unexpected work.",
+  "Take a proper break after a demanding session; recovery helps maintain consistency."
+];
+let lastRevisionTipIndex = -1;
+let pageSwitchToken = 0;
+function setWebsiteFont(font) {
+  const allowed = ['Arial','Georgia','Verdana','Tahoma','Trebuchet MS','OpenDyslexic'];
+  const chosen = allowed.includes(font) ? font : 'Arial';
+  document.documentElement.style.setProperty('--gt-user-font', chosen === 'OpenDyslexic' ? '"OpenDyslexic", Arial, sans-serif' : '"'+chosen+'", sans-serif');
+  document.body.classList.add('gt-user-font-enabled');
+  localStorage.setItem('gt_font', chosen);
+  const select = document.getElementById('gt-font-select');
+  if (select) select.value = chosen;
+}
+function setLoadingTipsEnabled(enabled) {
+  localStorage.setItem('gt_loading_tips', enabled ? 'on' : 'off');
+  const toggle = document.getElementById('gt-loading-toggle');
+  if (toggle) toggle.checked = !!enabled;
+}
+function initialiseDisplayPreferences() {
+  const font = localStorage.getItem('gt_font') || 'Arial';
+  setWebsiteFont(font);
+  const enabled = localStorage.getItem('gt_loading_tips') === 'on';
+  const toggle = document.getElementById('gt-loading-toggle');
+  if (toggle) toggle.checked = enabled;
+}
+function showPageLoadingTip() {
+  let overlay = document.getElementById('gt-page-loading');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'gt-page-loading';
+    overlay.className = 'gt-page-loading';
+    overlay.setAttribute('role','status');
+    overlay.setAttribute('aria-live','polite');
+    document.body.appendChild(overlay);
+  }
+  let index = Math.floor(Math.random() * revisionAndStudyTips.length);
+  if (revisionAndStudyTips.length > 1 && index === lastRevisionTipIndex) index = (index + 1) % revisionAndStudyTips.length;
+  lastRevisionTipIndex = index;
+  overlay.innerHTML = '<div class="gt-loading-card"><div class="gt-loading-orbit"><span></span><span></span><span></span></div><div class="gt-loading-kicker">GRADE TRACKER · QUICK TIP</div><h2>Preparing your workspace</h2><p class="gt-loading-tip">'+revisionAndStudyTips[index]+'</p><div class="gt-loading-progress"><span></span></div><small>Just a moment…</small></div>';
+  overlay.classList.add('visible');
+}
+function hidePageLoadingTip() {
+  const overlay = document.getElementById('gt-page-loading');
+  if (overlay) overlay.classList.remove('visible');
+}
+function performTabSwitch(t) {
   activeTab = t;
   if (t === 'account') {
     try { render(); } catch (error) { console.error('Dashboard render issue while opening account:', error); }
@@ -2219,6 +2363,21 @@ function switchTab(t) {
     return;
   }
   render();
+}
+function switchTab(t) {
+  if (t === activeTab) return;
+  const token = ++pageSwitchToken;
+  if (localStorage.getItem('gt_loading_tips') !== 'on') {
+    performTabSwitch(t);
+    return;
+  }
+  showPageLoadingTip();
+  const delay = 1000 + Math.floor(Math.random() * 2001);
+  window.setTimeout(function() {
+    if (token !== pageSwitchToken) return;
+    performTabSwitch(t);
+    hidePageLoadingTip();
+  }, delay);
 }
 
 // ── OVERVIEW ────────────────────────────────
@@ -3586,6 +3745,7 @@ render();
     localStorage.setItem('gt_theme',dark?'dark':'light');
     syncThemeControls(dark);
   };
+  if(window.initialiseDisplayPreferences)window.initialiseDisplayPreferences();
   var storedTheme=localStorage.getItem('gt_theme');var savedTheme=storedTheme===null?true:storedTheme==='dark';
   if(storedTheme===null)localStorage.setItem('gt_theme','dark');
   document.body.classList.toggle('theme-dark',savedTheme);document.body.classList.toggle('dark-mode',savedTheme);
