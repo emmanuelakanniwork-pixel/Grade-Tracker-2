@@ -4517,8 +4517,9 @@ render();
     }
     return 'body > '+parts.join(' > ');
   }
-  function collect(){
-    var fields=[];
+  function collect(existing){
+    var bySelector={};
+    (existing||[]).forEach(function(item){if(item&&item.selector)bySelector[item.selector]=item;});
     document.querySelectorAll('input,textarea,select,[contenteditable="true"]').forEach(function(el){
       if(!eligible(el)) return;
       var item={selector:selectorFor(el),tag:el.tagName.toLowerCase()};
@@ -4526,9 +4527,9 @@ render();
       else if((el.type||'').toLowerCase()==='checkbox'||(el.type||'').toLowerCase()==='radio') {
         item.checked=el.checked; item.value=el.value;
       } else item.value=el.value;
-      fields.push(item);
+      bySelector[item.selector]=item;
     });
-    return fields;
+    return Object.keys(bySelector).map(function(key){return bySelector[key];});
   }
   function save(){
     if(restoring) return;
@@ -4536,10 +4537,10 @@ render();
       var previous={};try{previous=JSON.parse(sessionStorage.getItem(KEY)||'{}')||{};}catch(e){}
       sessionStorage.setItem(KEY,JSON.stringify({
         savedAt:Date.now(),
-        awayAt:previous.awayAt||0,
-        fields:collect(),
-        activeSection:(document.querySelector('.tab-content.active')||{}).id||'',
-        scrollY:window.scrollY||0
+        awayAt:0,
+        fields:collect(previous.fields),
+        activeSection:(document.querySelector('.tab-content.active')||{}).id||previous.activeSection||'',
+        scrollY:window.scrollY||previous.scrollY||0
       }));
     }catch(e){}
   }
@@ -4548,7 +4549,7 @@ render();
       var draft=JSON.parse(sessionStorage.getItem(KEY)||'null');
       if(!draft)return;
       draft.awayAt=Date.now();
-      draft.fields=collect();
+      draft.fields=collect(draft.fields);
       draft.savedAt=Date.now();
       sessionStorage.setItem(KEY,JSON.stringify(draft));
     }catch(e){}
@@ -4580,7 +4581,6 @@ render();
     }
     if(typeof draft.scrollY==='number') window.scrollTo(0,draft.scrollY);
     restoring=false;
-    try{sessionStorage.removeItem(KEY);}catch(e){}
   }
   document.addEventListener('input',save,true);
   document.addEventListener('change',save,true);
