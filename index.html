@@ -4643,7 +4643,7 @@ render();
   function restore(){
     var draft;
     try{draft=JSON.parse(sessionStorage.getItem(KEY)||'null');}catch(e){}
-    if(!draft || !draft.awayAt || Date.now()-draft.awayAt>LIMIT){
+    if(!draft || !draft.savedAt || Date.now()-draft.savedAt>LIMIT){
       try{sessionStorage.removeItem(KEY);}catch(e){}
       return;
     }
@@ -4658,13 +4658,6 @@ render();
         el.dataset.gtDraftRestored='yes';
       }catch(e){}
     });
-    if(draft.activeSection){
-      var active=document.getElementById(draft.activeSection);
-      if(active && active.classList.contains('tab-content') && !active.classList.contains('active')){
-        var tab=document.querySelector('[onclick*="switchTab"][onclick*="'+draft.activeSection.replace(/^tab-/,'')+'"]');
-        if(tab && typeof window.switchTab==='function') window.switchTab(draft.activeSection.replace(/^tab-/,''));
-      }
-    }
     if(typeof draft.scrollY==='number') window.scrollTo(0,draft.scrollY);
     restoring=false;
   }
@@ -4676,7 +4669,7 @@ render();
     else if(document.visibilityState==='visible'){
       try{
         var draft=JSON.parse(sessionStorage.getItem(KEY)||'null');
-        if(draft && draft.awayAt && Date.now()-draft.awayAt>LIMIT)sessionStorage.removeItem(KEY);
+        if(draft && draft.savedAt && Date.now()-draft.savedAt>LIMIT)sessionStorage.removeItem(KEY);
       }catch(e){}
     }
   });
