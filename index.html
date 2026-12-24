@@ -2872,7 +2872,7 @@ function testDateValue(value) {
   const text=String(value);
   const parts=text.split('/');
   if(parts.length===3) return new Date(Number(parts[2]),Number(parts[1])-1,Number(parts[0]),12).getTime();
-  const iso=text.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  const iso=text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(iso) return new Date(Number(iso[1]),Number(iso[2])-1,Number(iso[3]),12).getTime();
   const parsed=Date.parse(text); return Number.isFinite(parsed)?parsed:0;
 }
