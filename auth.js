@@ -15,6 +15,7 @@
   const passwordInput = document.getElementById("auth-password");
   let isSignUp = false, resetMode = false, currentUserId = null, saveTimer = null, client = null;
 
+  function emitSync(status, detail) { window.dispatchEvent(new CustomEvent("gt-sync-status",{detail:{status,detail:detail||""}})); }
   function message(text) { errorEl.textContent = text || ""; }
   function showAuth() {
     document.body.classList.add("auth-open");
@@ -156,23 +157,30 @@
     const accountLabel = document.getElementById("account-label");
     if (accountLabel) accountLabel.textContent = userEmail || "Signed in";
     if (window.syncAccountSidebar) window.syncAccountSidebar();
+    emitSync("saved","Account data loaded");
     document.body.classList.remove("auth-open");
     document.body.classList.add("authenticated");
   }
 
   window.syncGradeTrackerData = function() {
-    if (!currentUserId) return;
+    if (!currentUserId) { emitSync("local","Sign in to sync across devices"); return; }
     clearTimeout(saveTimer);
+    emitSync("queued","Saving your latest changes");
     saveTimer = setTimeout(async () => {
+      emitSync("saving","Uploading your latest records");
       try {
         const {error} = await getClient().from("grade_tracker_data").upsert({
           user_id:currentUserId,
           data:window.getGradeTrackerData(),
           updated_at:new Date().toISOString()
         },{onConflict:"user_id"});
-        if (error) console.error("Grade sync failed:",error.message);
+        if (error) throw error;
+        const stamp=new Date().toISOString();
+        localStorage.setItem("gt_last_cloud_save",stamp);
+        emitSync("saved","Last saved "+new Date(stamp).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
       } catch (err) {
         console.error("Grade sync failed:",err.message);
+        emitSync("error","Cloud save failed · local data remains on this device");
       }
     },500);
   };
