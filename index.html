@@ -1354,42 +1354,106 @@ body.topic-workspace-open{overflow:hidden}
 @media(max-width:620px){.topic-workspace-overlay{padding:.9rem}.topic-workspace-header{gap:.7rem}.topic-workspace-header p{font-size:.78rem}.topic-workspace-close{padding:.6rem}.topic-workspace-close span{display:none}.topic-workspace-layout{grid-template-columns:1fr;min-height:0}.topic-workspace-sidebar{border-right:0;border-bottom:1px solid var(--border);padding:1rem}.topic-workspace-subject-list{display:flex;overflow-x:auto;padding-bottom:.35rem}.topic-workspace-subject{width:auto;white-space:nowrap;flex:0 0 auto}.topic-workspace-chevron{display:none}.topic-workspace-category-label{margin-top:1rem}.topic-workspace-category-list{display:flex;overflow-x:auto;padding-bottom:.25rem}.topic-workspace-category{width:auto;white-space:nowrap;flex:0 0 auto;gap:.5rem}.topic-workspace-main{min-height:55vh}.topic-workspace-topic-list{max-height:55vh}.topic-workspace-main-head{align-items:flex-start}}
 
 
-/* REVISION PRIORITIES */
-.revision-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;margin-bottom:1.2rem}
-.revision-eyebrow{font-size:.66rem;letter-spacing:.15em;font-weight:700;color:var(--muted);margin-bottom:.45rem}
-.revision-page-head h2{font:normal 2rem 'Instrument Serif',serif}
-.revision-page-head p{max-width:680px;color:var(--dim);font-size:.82rem;line-height:1.65;margin-top:.35rem}
-.revision-filter-label{display:grid;gap:.35rem;min-width:190px;color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em}
-.revision-filter-label select{font:500 .82rem 'Instrument Sans',sans-serif;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.7rem .8rem;min-width:190px}
-.revision-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,.8fr);gap:1rem;align-items:start}
-.revision-ranking-panel,.revision-priority-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.15rem;box-shadow:var(--shadow)}
-.revision-panel-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:1rem}
+/* REVISION PRIORITIES — GLASS STUDY COMMAND CENTRE */
+@property --revision-ring {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.revision-shell{position:relative;isolation:isolate;overflow:hidden;padding:clamp(1rem,2.2vw,1.8rem);border:1px solid rgba(155,145,190,.22);border-radius:24px;background:radial-gradient(ellipse at 8% 0%,rgba(125,108,205,.16),transparent 34%),radial-gradient(ellipse at 100% 28%,rgba(69,177,177,.12),transparent 32%),linear-gradient(135deg,rgba(255,255,255,.76),rgba(240,239,250,.64));box-shadow:0 22px 70px rgba(42,38,76,.10),inset 0 1px 0 rgba(255,255,255,.8);animation:revisionAppear .65s cubic-bezier(.2,.8,.2,1) both}
+body.theme-dark .revision-shell,body.dark-mode .revision-shell{background:radial-gradient(ellipse at 8% 0%,rgba(130,111,235,.22),transparent 36%),radial-gradient(ellipse at 100% 28%,rgba(57,188,184,.13),transparent 34%),linear-gradient(135deg,rgba(26,27,43,.96),rgba(17,20,34,.94));border-color:rgba(168,157,232,.2);box-shadow:0 24px 80px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)}
+.revision-shell:before,.revision-shell:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.revision-shell:before{width:270px;height:270px;right:-90px;top:180px;background:radial-gradient(circle,rgba(112,104,230,.12),transparent 70%);animation:revisionFloat 9s ease-in-out infinite}
+.revision-shell:after{width:220px;height:220px;left:28%;bottom:-140px;background:radial-gradient(circle,rgba(59,193,181,.11),transparent 70%);animation:revisionFloat 11s ease-in-out infinite reverse}
+.revision-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:1.5rem;margin-bottom:1.25rem}
+.revision-eyebrow{display:flex;align-items:center;gap:.5rem;font-size:.63rem;letter-spacing:.17em;font-weight:800;color:var(--muted);margin-bottom:.55rem}
+.revision-live-dot{width:7px;height:7px;border-radius:50%;background:#58d7b1;box-shadow:0 0 12px #58d7b1;animation:revisionPulse 1.8s ease-in-out infinite}
+.revision-hero h2{font:normal clamp(2rem,4vw,3rem)/1 'Instrument Serif',serif;letter-spacing:-.025em}
+.revision-hero p{max-width:660px;color:var(--dim);font-size:.82rem;line-height:1.7;margin-top:.65rem}
+.revision-hero-mark{flex:0 0 auto;padding:.65rem .85rem;border:1px solid rgba(138,128,196,.22);border-radius:14px;background:rgba(255,255,255,.36);backdrop-filter:blur(16px);font-size:.62rem;letter-spacing:.12em;font-weight:700;color:var(--dim)}
+body.theme-dark .revision-hero-mark,body.dark-mode .revision-hero-mark{background:rgba(255,255,255,.045);color:#c3c1d7}
+.revision-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1.2rem 0 1.3rem}
+.revision-stat{position:relative;display:flex;align-items:center;gap:.8rem;min-height:112px;padding:.9rem 1rem;border:1px solid rgba(145,137,185,.2);border-radius:17px;background:rgba(255,255,255,.48);backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(45,42,76,.055);overflow:hidden;transition:transform .28s,border-color .28s,box-shadow .28s}
+body.theme-dark .revision-stat,body.dark-mode .revision-stat{background:rgba(255,255,255,.045);border-color:rgba(177,167,228,.13);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.revision-stat:hover{transform:translateY(-4px);border-color:rgba(142,126,225,.48);box-shadow:0 14px 34px rgba(74,64,130,.12)}
+.revision-stat-copy{min-width:0}.revision-stat-label{font-size:.59rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}.revision-stat-value{font:normal 1.8rem/1.05 'Space Grotesk',sans-serif;letter-spacing:-.05em;margin-top:.4rem;font-variant-numeric:tabular-nums}.revision-stat-note{font-size:.65rem;color:var(--muted);margin-top:.28rem;line-height:1.4}
+.revision-ring{--revision-ring:0;position:relative;display:grid;place-items:center;width:66px;height:66px;flex:0 0 66px;border-radius:50%;background:conic-gradient(var(--ring-color,#9a8cff) calc(var(--revision-ring)*1%),rgba(130,130,160,.14) 0);animation:revisionRingIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+.revision-ring:before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(145,137,185,.13)}
+body.theme-dark .revision-ring:before,body.dark-mode .revision-ring:before{background:#1a1c2b}
+.revision-ring strong{position:relative;font:600 .88rem 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.revision-ring-caption{font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-top:.15rem}
+.revision-controls{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:1.25rem 0 .85rem}
+.revision-control-title{font:normal 1.35rem 'Instrument Serif',serif}
+.revision-control-sub{font-size:.69rem;color:var(--muted);margin-top:.2rem}
+.revision-filter-chips{display:flex;flex-wrap:wrap;gap:.42rem;margin-bottom:1rem}
+.revision-filter-chip{--subject-color:#8b83d8;display:inline-flex;align-items:center;gap:.45rem;padding:.52rem .78rem;border:1px solid rgba(145,137,185,.23);border-radius:999px;background:rgba(255,255,255,.36);color:var(--dim);font:600 .7rem 'Instrument Sans',sans-serif;cursor:pointer;transition:transform .2s,background .2s,border-color .2s,color .2s;backdrop-filter:blur(12px)}
+body.theme-dark .revision-filter-chip,body.dark-mode .revision-filter-chip{background:rgba(255,255,255,.035);color:#bdbbd0}
+.revision-filter-chip:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--subject-color);box-shadow:0 0 9px color-mix(in srgb,var(--subject-color),transparent 25%)}
+.revision-filter-chip:hover{transform:translateY(-2px);border-color:var(--subject-color)}
+.revision-filter-chip.active{background:color-mix(in srgb,var(--subject-color) 16%,transparent);border-color:color-mix(in srgb,var(--subject-color) 65%,transparent);color:var(--text);box-shadow:0 0 18px color-mix(in srgb,var(--subject-color) 13%,transparent)}
+.revision-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(245px,.78fr);gap:1rem;align-items:start}
+.revision-glass-panel{border:1px solid rgba(145,137,185,.2);border-radius:19px;background:rgba(255,255,255,.46);backdrop-filter:blur(20px);box-shadow:0 12px 38px rgba(45,42,76,.055);padding:1rem;min-width:0}
+body.theme-dark .revision-glass-panel,body.dark-mode .revision-glass-panel{background:rgba(255,255,255,.04);border-color:rgba(177,167,228,.14);box-shadow:0 12px 38px rgba(0,0,0,.13)}
+.revision-panel-head{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin-bottom:.8rem}
 .revision-panel-head h3{font:normal 1.25rem 'Instrument Serif',serif}
-.revision-panel-head p{font-size:.72rem;color:var(--muted);margin-top:.2rem}
-.revision-sort-note{font-size:.6rem;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
-.revision-topic-row{display:grid;grid-template-columns:2rem minmax(0,1fr) 3.2rem;gap:.8rem;align-items:center;padding:.8rem .25rem;border-top:1px solid var(--surface2)}
-.revision-topic-rank{font-size:.68rem;color:var(--muted);font-weight:700;text-align:center}
+.revision-panel-head p{font-size:.68rem;color:var(--muted);margin-top:.2rem}
+.revision-sort-note{font-size:.57rem;letter-spacing:.12em;color:var(--muted);white-space:nowrap}
+.revision-topic-list{display:grid;gap:.55rem}
+.revision-topic-card{display:grid;grid-template-columns:2rem minmax(0,1fr) 3.4rem;gap:.7rem;align-items:center;padding:.85rem .75rem;border:1px solid rgba(145,137,185,.14);border-radius:14px;background:rgba(255,255,255,.4);transition:transform .25s,border-color .25s,background .25s,box-shadow .25s;animation:revisionCardIn .48s both;animation-delay:calc(var(--row-index,0)*35ms)}
+body.theme-dark .revision-topic-card,body.dark-mode .revision-topic-card{background:rgba(255,255,255,.025);border-color:rgba(177,167,228,.10)}
+.revision-topic-card:hover{transform:translateX(4px);border-color:rgba(147,131,226,.38);box-shadow:0 8px 24px rgba(67,57,125,.08)}
+.revision-topic-card.expanded{border-color:rgba(143,128,225,.5);background:rgba(142,129,220,.075);box-shadow:0 0 0 1px rgba(143,128,225,.09),0 12px 30px rgba(67,57,125,.07)}
+.revision-topic-rank{font:600 .72rem 'Space Grotesk',sans-serif;color:var(--muted);text-align:center}
+.revision-topic-main{min-width:0}
 .revision-topic-heading{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
-.revision-topic-heading>strong{font-size:.86rem;font-weight:600}
-.revision-topic-subject{display:inline-flex;align-items:center;gap:.3rem;font-size:.67rem;color:var(--dim)}
-.revision-topic-subject i,.revision-subject-name i{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
-.revision-topic-meta{font-size:.67rem;color:var(--muted);margin-top:.25rem}
-.revision-topic-track{height:5px;border-radius:10px;background:var(--surface2);overflow:hidden;margin-top:.55rem}
-.revision-topic-track span{height:100%;display:block;border-radius:10px}
-.revision-topic-track span.priority{background:var(--danger)}
-.revision-topic-track span.developing{background:var(--warn)}
-.revision-topic-track span.strong{background:var(--good)}
-.revision-topic-percent{text-align:right;font-size:.9rem;font-variant-numeric:tabular-nums}
-.revision-topic-percent.low{color:var(--danger)}.revision-topic-percent.mid{color:var(--warn)}.revision-topic-percent.high{color:var(--good)}
-.revision-subject-priority{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.55rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--surface2)}
-.revision-subject-rank{font-size:.68rem;color:var(--muted);text-align:center}
-.revision-subject-name{display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:600;min-width:0}
-.revision-priority-actions{display:flex;gap:.25rem}
-.revision-priority-actions .btn{padding:.3rem .55rem;min-width:30px}
-.revision-priority-actions .btn:disabled{opacity:.3;cursor:not-allowed}
-.revision-footnote{font-size:.67rem;line-height:1.55;color:var(--muted);margin-top:1rem}
-@media(max-width:800px){.revision-layout{grid-template-columns:1fr}.revision-page-head{align-items:stretch;flex-direction:column}.revision-filter-label,.revision-filter-label select{width:100%}}
-@media(max-width:480px){.revision-topic-row{grid-template-columns:1.5rem minmax(0,1fr) 2.8rem;gap:.45rem;padding:.7rem 0}.revision-topic-heading>strong{font-size:.8rem}.revision-topic-percent{font-size:.82rem}.revision-ranking-panel,.revision-priority-panel{padding:.85rem}}
+.revision-topic-heading>strong{font-size:.82rem;font-weight:700}
+.revision-topic-subject{display:inline-flex;align-items:center;gap:.3rem;font-size:.63rem;color:var(--dim)}
+.revision-topic-subject i,.revision-subject-name i{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;box-shadow:0 0 8px currentColor}
+.revision-topic-meta{font-size:.63rem;color:var(--muted);margin-top:.23rem}
+.revision-topic-track{height:6px;border-radius:20px;background:rgba(130,130,160,.14);overflow:hidden;margin-top:.6rem}
+.revision-topic-track span{height:100%;display:block;border-radius:20px;width:0;animation:revisionBarIn .9s cubic-bezier(.2,.8,.2,1) forwards}
+.revision-topic-track span.priority{background:linear-gradient(90deg,#ef7f93,#f0a06e);box-shadow:0 0 12px rgba(239,127,147,.28)}
+.revision-topic-track span.developing{background:linear-gradient(90deg,#e8b66d,#8b9ce7);box-shadow:0 0 12px rgba(232,182,109,.24)}
+.revision-topic-track span.strong{background:linear-gradient(90deg,#5ac6aa,#79b6dc);box-shadow:0 0 12px rgba(90,198,170,.25)}
+.revision-topic-percent{text-align:right;font:600 .92rem 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.revision-topic-percent.low{color:#e77d91}.revision-topic-percent.mid{color:#d9a65e}.revision-topic-percent.high{color:#55b99c}
+.revision-topic-open{grid-column:2/4;display:flex;justify-content:space-between;align-items:center;gap:.6rem;border:0;background:none;padding:.3rem 0 0;color:var(--muted);font:600 .62rem 'Instrument Sans',sans-serif;text-align:left;cursor:pointer}
+.revision-topic-open:hover{color:var(--text)}
+.revision-topic-open span:last-child{transition:transform .2s}
+.revision-topic-card.expanded .revision-topic-open span:last-child{transform:rotate(180deg)}
+.revision-topic-detail{grid-column:1/-1;padding:.9rem .5rem .25rem;border-top:1px solid rgba(145,137,185,.17);margin-top:.35rem;animation:revisionAppear .3s ease both}
+.revision-detail-top{display:flex;justify-content:space-between;gap:.8rem;align-items:center;margin-bottom:.5rem}
+.revision-detail-top strong{font-size:.72rem}.revision-detail-top span{font-size:.63rem;color:var(--muted)}
+.revision-history-chart{width:100%;height:112px;overflow:visible;display:block}
+.revision-history-labels{display:flex;justify-content:space-between;gap:.5rem;color:var(--muted);font-size:.58rem;margin-top:.1rem}
+.revision-history-empty{padding:.8rem;border-radius:10px;background:rgba(130,130,160,.07);font-size:.68rem;color:var(--muted)}
+.revision-subject-list{display:grid;gap:.45rem}
+.revision-subject-priority{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.65rem .55rem;border:1px solid transparent;border-radius:12px;transition:background .2s,border-color .2s,transform .2s;cursor:grab}
+.revision-subject-priority:hover{background:rgba(140,130,210,.07);border-color:rgba(145,137,185,.16)}
+.revision-subject-priority.dragging{opacity:.45;transform:scale(.98)}
+.revision-subject-priority.drag-over{border-color:rgba(139,126,225,.65);background:rgba(139,126,225,.12)}
+.revision-subject-rank{font:600 .7rem 'Space Grotesk',sans-serif;color:var(--muted);text-align:center}
+.revision-subject-name{display:flex;align-items:center;gap:.5rem;font-size:.74rem;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.revision-subject-name i{width:8px;height:8px}
+.revision-priority-actions{display:flex;gap:.2rem}
+.revision-priority-actions button{width:27px;height:27px;display:grid;place-items:center;padding:0;border:1px solid rgba(145,137,185,.2);border-radius:8px;background:rgba(255,255,255,.32);color:var(--dim);cursor:pointer;transition:all .2s}
+body.theme-dark .revision-priority-actions button,body.dark-mode .revision-priority-actions button{background:rgba(255,255,255,.04)}
+.revision-priority-actions button:hover:not(:disabled){border-color:#9b8ce8;color:var(--text);transform:translateY(-2px)}
+.revision-priority-actions button:disabled{opacity:.25;cursor:not-allowed}
+.revision-drag-hint{font-size:.62rem;color:var(--muted);line-height:1.55;margin:.8rem .25rem 0}
+.revision-footnote{font-size:.64rem;line-height:1.6;color:var(--muted);margin-top:.9rem}
+.revision-empty{padding:2rem 1rem;text-align:center;color:var(--muted);font-size:.76rem;line-height:1.6}
+.revision-empty strong{display:block;font:1.4rem 'Instrument Serif',serif;color:var(--text);margin-bottom:.35rem}
+@keyframes revisionAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes revisionCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes revisionBarIn{to{width:var(--bar-target)}}
+@keyframes revisionRingIn{from{--revision-ring:0;transform:rotate(-70deg)}to{--revision-ring:var(--ring-target);transform:rotate(0)}}
+@keyframes revisionFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-22px,18px,0)}}
+@keyframes revisionPulse{0%,100%{opacity:1;box-shadow:0 0 10px #58d7b1}50%{opacity:.45;box-shadow:0 0 3px #58d7b1}}
+@media(max-width:900px){.revision-workspace{grid-template-columns:1fr}.revision-subject-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.revision-hero{flex-direction:column}.revision-hero-mark{display:none}.revision-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.revision-stat{min-height:94px;padding:.7rem}.revision-ring{width:56px;height:56px;flex-basis:56px}.revision-stat-value{font-size:1.5rem}.revision-controls{align-items:flex-start;flex-direction:column}.revision-filter-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem}.revision-filter-chip{flex:0 0 auto}.revision-subject-list{grid-template-columns:1fr}}
+@media(max-width:430px){.revision-shell{padding:.75rem;border-radius:17px}.revision-glass-panel{padding:.75rem}.revision-topic-card{grid-template-columns:1.5rem minmax(0,1fr) 2.8rem;gap:.4rem;padding:.7rem .5rem}.revision-topic-percent{font-size:.8rem}.revision-topic-heading>strong{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.revision-shell,.revision-shell:before,.revision-shell:after,.revision-live-dot,.revision-stat,.revision-ring,.revision-topic-card,.revision-topic-track span{animation:none!important;transition:none!important}.revision-topic-track span{width:var(--bar-target)}}
 
 </style>
 </head>
@@ -1664,6 +1728,7 @@ let topicMeta = JSON.parse(localStorage.getItem('gt_topicMeta') || '{}');
 let tempSubjects = [];
 let activeTab = 'overview';
 let revisionSubjectFilter = '';
+let revisionExpandedTopic = '';
 let includedTestsCache = null;
 let topicStatsCache = null;
 function invalidateAnalyticsCache() { includedTestsCache = null; topicStatsCache = null; }
@@ -2420,45 +2485,120 @@ function moveRevisionSubjectPriority(subjectId, direction) {
   save();
   renderRevisionPriorities();
 }
+function setRevisionSubjectFilter(subjectId) {
+  revisionSubjectFilter = String(subjectId || '');
+  revisionExpandedTopic = '';
+  renderRevisionPriorities();
+}
+function toggleRevisionTopic(key) {
+  revisionExpandedTopic = revisionExpandedTopic === key ? '' : key;
+  renderRevisionPriorities();
+}
+function revisionSparkline(scores) {
+  const ordered = (scores || []).slice().sort((a,b) => testDateValue(a.date)-testDateValue(b.date));
+  if (!ordered.length) return '';
+  const values = ordered.map(x => Math.max(0,Math.min(100,Number(x.pct)||0)));
+  const points = values.map((v,i) => {
+    const x = values.length === 1 ? 450 : 8 + i * 884 / (values.length-1);
+    const y = 96 - v * .82;
+    return x.toFixed(1)+','+y.toFixed(1);
+  }).join(' ');
+  const last = points.split(' ').pop().split(',');
+  return '<svg class="revision-history-chart" viewBox="0 0 900 112" preserveAspectRatio="none" role="img" aria-label="Assessment results over time"><defs><linearGradient id="revision-history-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9a8cff" stop-opacity=".32"/><stop offset="1" stop-color="#9a8cff" stop-opacity="0"/></linearGradient></defs><path d="M'+points.replace(/ /g,' L')+' L'+last[0]+',108 L8,108 Z" fill="url(#revision-history-fill)"/><polyline points="'+points+'" fill="none" stroke="#a99bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="6" fill="#bdb2ff" stroke="rgba(30,28,48,.7)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>';
+}
+function reorderRevisionSubject(draggedId,targetId) {
+  if (String(draggedId) === String(targetId)) return;
+  const ordered = revisionSubjectOrder();
+  const from = ordered.findIndex(s => String(s.id) === String(draggedId));
+  const to = ordered.findIndex(s => String(s.id) === String(targetId));
+  if (from < 0 || to < 0) return;
+  const moved = ordered.splice(from,1)[0];
+  ordered.splice(to,0,moved);
+  ordered.forEach((subject,i) => { subject.revisionRank = i; });
+  save();
+  renderRevisionPriorities();
+}
 function renderRevisionPriorities() {
   const root = document.getElementById('tab-revision');
   if (!root) return;
   const orderedSubjects = revisionSubjectOrder();
+  if (revisionSubjectFilter && !orderedSubjects.some(s => String(s.id) === String(revisionSubjectFilter))) revisionSubjectFilter = '';
   const priorityIndex = new Map(orderedSubjects.map((subject,index) => [String(subject.id),index]));
-  const stats = getTopicStats().filter(item => subjectById(item.subject) && Number.isFinite(Number(item.pct)));
-  const filtered = revisionSubjectFilter
-    ? stats.filter(item => String(item.subject) === String(revisionSubjectFilter))
-    : stats.slice();
+  const allStats = getTopicStats().filter(item => subjectById(item.subject) && Number.isFinite(Number(item.pct)));
+  const filtered = revisionSubjectFilter ? allStats.filter(item => String(item.subject) === String(revisionSubjectFilter)) : allStats.slice();
   filtered.sort((a,b) =>
     a.pct - b.pct ||
     (priorityIndex.get(String(a.subject)) ?? 9999) - (priorityIndex.get(String(b.subject)) ?? 9999) ||
     String(a.topic).localeCompare(String(b.topic))
   );
-  const options = '<option value="">All subjects</option>' + orderedSubjects.map(subject =>
-    '<option value="' + categorySafeText(subject.id) + '"' + (String(revisionSubjectFilter) === String(subject.id) ? ' selected' : '') + '>' + categorySafeText(subject.name) + '</option>'
-  ).join('');
-  const priorityRows = orderedSubjects.map((subject,index) =>
-    '<div class="revision-subject-priority"><span class="revision-subject-rank">' + (index+1) + '</span><span class="revision-subject-name"><i style="background:' + categorySafeText(subject.color || '#888') + '"></i>' + categorySafeText(subject.name) + '</span><span class="revision-priority-actions"><button type="button" class="btn btn-ghost btn-sm" aria-label="Move ' + categorySafeText(subject.name) + ' higher" title="Higher priority" onclick="moveRevisionSubjectPriority(\'' + categorySafeText(subject.id) + '\',-1)"' + (index===0?' disabled':'') + '>↑</button><button type="button" class="btn btn-ghost btn-sm" aria-label="Move ' + categorySafeText(subject.name) + ' lower" title="Lower priority" onclick="moveRevisionSubjectPriority(\'' + categorySafeText(subject.id) + '\',1)"' + (index===orderedSubjects.length-1?' disabled':'') + '>↓</button></span></div>'
-  ).join('');
+  const average = filtered.length ? Math.round(filtered.reduce((sum,item)=>sum+Number(item.pct||0),0)/filtered.length) : 0;
+  const weakest = filtered.length ? filtered[0] : null;
+  const strongest = filtered.length ? filtered[filtered.length-1] : null;
+  const mastered = filtered.filter(item => Number(item.pct) >= 100).length;
+  const ring = '<div class="revision-ring" style="--revision-ring:'+average+';--ring-target:'+average+';--ring-color:#9a8cff"><strong>'+average+'%</strong></div>';
+  const statCards = '<section class="revision-stats" aria-label="Revision overview">'+
+    '<article class="revision-stat">'+ring+'<div class="revision-stat-copy"><div class="revision-stat-label">Topic readiness</div><div class="revision-stat-note">Average across visible topics</div></div></article>'+
+    '<article class="revision-stat"><div class="revision-stat-copy"><div class="revision-stat-label">Topics tracked</div><div class="revision-stat-value stat-value">'+filtered.length+'</div><div class="revision-stat-note">With recorded assessment results</div></div></article>'+
+    '<article class="revision-stat"><div class="revision-stat-copy"><div class="revision-stat-label">Top revision focus</div><div class="revision-stat-value" style="font-size:1.08rem;line-height:1.2">'+(weakest?categorySafeText(weakest.topic):'—')+'</div><div class="revision-stat-note">'+(weakest?Math.round(weakest.pct)+'% · '+categorySafeText(subjectById(weakest.subject).name):'Log a test to begin')+'</div></div></article>'+
+    '<article class="revision-stat"><div class="revision-stat-copy"><div class="revision-stat-label">At 100%</div><div class="revision-stat-value stat-value">'+mastered+'</div><div class="revision-stat-note">Topics at full recorded marks</div></div></article>'+
+    '</section>';
+  const filters = '<div class="revision-filter-chips"><button type="button" class="revision-filter-chip '+(!revisionSubjectFilter?'active':'')+'" onclick="setRevisionSubjectFilter(\'\')">All subjects</button>'+
+    orderedSubjects.map(subject=>'<button type="button" class="revision-filter-chip '+(String(revisionSubjectFilter)===String(subject.id)?'active':'')+'" style="--subject-color:'+categorySafeText(subject.color||'#8b83d8')+'" onclick="setRevisionSubjectFilter(\''+categorySafeText(subject.id)+'\')">'+categorySafeText(subject.name)+'</button>').join('')+'</div>';
   const rows = filtered.map((item,index) => {
     const subject = subjectById(item.subject);
     const category = Array.isArray(subject.categories) ? subject.categories.find(c => String(c.id) === String(item.category)) : null;
     const pctValue = Math.max(0,Math.min(100,Number(item.pct)||0));
     const level = pctValue >= 90 ? 'strong' : pctValue >= 70 ? 'developing' : 'priority';
-    return '<article class="revision-topic-row">' +
-      '<span class="revision-topic-rank">' + (index+1).toString().padStart(2,'0') + '</span>' +
-      '<div class="revision-topic-main"><div class="revision-topic-heading"><strong>' + categorySafeText(item.topic) + '</strong><span class="revision-topic-subject"><i style="background:' + categorySafeText(subject.color || '#888') + '"></i>' + categorySafeText(subject.name) + '</span></div>' +
-      '<div class="revision-topic-meta">' + (category ? categorySafeText(category.name) + ' · ' : '') + item.count + ' recorded assessment' + (item.count===1?'':'s') + '</div>' +
-      '<div class="revision-topic-track"><span class="' + level + '" style="width:' + pctValue + '%"></span></div></div>' +
-      '<strong class="revision-topic-percent ' + (pctValue>=90?'high':pctValue>=70?'mid':'low') + '">' + pctValue + '%</strong></article>';
+    const key = String(index);
+    const expanded = revisionExpandedTopic === key;
+    const scores = (item.scores||[]).slice().sort((a,b)=>testDateValue(a.date)-testDateValue(b.date));
+    const first = scores.length ? Number(scores[0].pct)||0 : 0;
+    const last = scores.length ? Number(scores[scores.length-1].pct)||0 : 0;
+    const delta = scores.length > 1 ? Math.round(last-first) : null;
+    const trend = delta === null ? 'Need another assessment to show a trend' : (delta>0?'↗ Improved by '+delta+' points':delta<0?'↘ Changed by '+Math.abs(delta)+' points':'→ No change across recorded results');
+    const detail = expanded ? '<div class="revision-topic-detail"><div class="revision-detail-top"><strong>Performance history</strong><span>'+scores.length+' assessment'+(scores.length===1?'':'s')+' · '+trend+'</span></div>'+(scores.length>1?revisionSparkline(scores)+'<div class="revision-history-labels"><span>'+categorySafeText(scores[0].date||'Earlier')+' · '+Math.round(first)+'%</span><span>'+categorySafeText(scores[scores.length-1].date||'Latest')+' · '+Math.round(last)+'%</span></div>':'<div class="revision-history-empty">Log another assessment for this topic to reveal how your results are changing over time.</div>')+'</div>' : '';
+    return '<article class="revision-topic-card '+(expanded?'expanded':'')+'" style="--row-index:'+index+'">'+
+      '<span class="revision-topic-rank">'+(index+1).toString().padStart(2,'0')+'</span>'+
+      '<div class="revision-topic-main"><div class="revision-topic-heading"><strong>'+categorySafeText(item.topic)+'</strong><span class="revision-topic-subject"><i style="background:'+categorySafeText(subject.color||'#888')+'"></i>'+categorySafeText(subject.name)+'</span></div>'+
+      '<div class="revision-topic-meta">'+(category?categorySafeText(category.name)+' · ':'')+item.count+' recorded assessment'+(item.count===1?'':'s')+'</div>'+
+      '<div class="revision-topic-track"><span class="'+level+'" style="--bar-target:'+pctValue+'%"></span></div></div>'+
+      '<strong class="revision-topic-percent '+(pctValue>=90?'high':pctValue>=70?'mid':'low')+'">'+pctValue+'%</strong>'+
+      '<button type="button" class="revision-topic-open" aria-expanded="'+expanded+'" onclick="toggleRevisionTopic(\''+key+'\')"><span>'+(expanded?'Hide performance history':'Explore performance history')+'</span><span>⌄</span></button>'+detail+'</article>';
   }).join('');
-  root.innerHTML = '<div class="revision-page-head"><div><div class="revision-eyebrow">YOUR STUDY FOCUS</div><h2>Revision priorities</h2><p>Topics are ranked by their combined assessment percentage, from the areas needing most attention to the topics you have strongest evidence of mastering.</p></div><label class="revision-filter-label">Show topics from<select id="revision-subject-filter" onchange="revisionSubjectFilter=this.value;renderRevisionPriorities()">' + options + '</select></label></div>' +
-    '<section class="revision-layout"><div class="revision-ranking-panel"><div class="revision-panel-head"><div><h3>Topic ranking</h3><p>' + (revisionSubjectFilter ? 'Filtered subject · ' : 'All subjects · ') + filtered.length + ' topic' + (filtered.length===1?'':'s') + '</p></div><span class="revision-sort-note">LOWEST → HIGHEST</span></div>' +
-    (rows || '<div class="empty-msg"><strong>No topic results yet</strong>Log tests with topic names and marks to build your revision ranking.</div>') +
-    '<p class="revision-footnote">A topic reaches 100% when the total marks earned across its included tests equal the total available marks. Tests excluded from averages are not counted.</p></div>' +
-    '<aside class="revision-priority-panel"><div class="revision-panel-head"><div><h3>Subject priority</h3><p>Used only to break ties between topics with the same percentage.</p></div></div>' +
-    (priorityRows || '<div class="empty-msg">Add subjects to set their priority.</div>') +
-    '<p class="revision-footnote">Move a subject up or down. Its topics will appear first when two or more topics have the same percentage. This setting is saved with your existing subject data.</p></aside></section>';
+  const priorityRows = orderedSubjects.map((subject,index) =>
+    '<div class="revision-subject-priority" draggable="true" data-revision-subject="'+categorySafeText(subject.id)+'" ondragstart="revisionSubjectDragStart(event)" ondragover="revisionSubjectDragOver(event)" ondrop="revisionSubjectDrop(event)" ondragend="revisionSubjectDragEnd(event)">'+
+    '<span class="revision-subject-rank">'+(index+1)+'</span><span class="revision-subject-name"><i style="background:'+categorySafeText(subject.color||'#888')+'"></i>'+categorySafeText(subject.name)+'</span>'+
+    '<span class="revision-priority-actions"><button type="button" aria-label="Move '+categorySafeText(subject.name)+' higher" title="Move higher" onclick="moveRevisionSubjectPriority(\''+categorySafeText(subject.id)+'\',-1)"'+(index===0?' disabled':'')+'>↑</button><button type="button" aria-label="Move '+categorySafeText(subject.name)+' lower" title="Move lower" onclick="moveRevisionSubjectPriority(\''+categorySafeText(subject.id)+'\',1)"'+(index===orderedSubjects.length-1?' disabled':'')+'>↓</button></span></div>'
+  ).join('');
+  root.innerHTML = '<div class="revision-shell"><header class="revision-hero"><div><div class="revision-eyebrow"><i class="revision-live-dot"></i> YOUR STUDY FOCUS · LIVE OVERVIEW</div><h2>Revision priorities</h2><p>Turn your assessment history into a clearer revision plan. Topics are ranked from the lowest combined percentage upwards, with your subject priorities deciding ties.</p></div><div class="revision-hero-mark">PERSONALISED STUDY INTELLIGENCE</div></header>'+
+    statCards+
+    '<div class="revision-controls"><div><div class="revision-control-title">Your topic landscape</div><div class="revision-control-sub">'+(revisionSubjectFilter?'Showing one subject':'Comparing all subjects')+' · '+filtered.length+' topic'+(filtered.length===1?'':'s')+'</div></div><span class="revision-sort-note">RANKED BY COMBINED MARKS</span></div>'+filters+
+    '<section class="revision-workspace"><div class="revision-glass-panel"><div class="revision-panel-head"><div><h3>Revision ranking</h3><p>Open any topic to inspect its assessment history.</p></div><span class="revision-sort-note">LOWEST → HIGHEST</span></div>'+
+    '<div class="revision-topic-list">'+(rows||'<div class="revision-empty"><strong>No topic results yet</strong>Log assessments with topic names and marks to build your revision ranking.</div>')+'</div>'+
+    '<p class="revision-footnote">Percentages use total marks earned divided by total available marks across included assessments. Tests excluded from averages are not counted. 100% reflects recorded results, not a guarantee that no revision is needed.</p></div>'+
+    '<aside class="revision-glass-panel"><div class="revision-panel-head"><div><h3>Subject priority</h3><p>Choose which subjects win percentage ties.</p></div><span>✥</span></div>'+
+    '<div class="revision-subject-list">'+(priorityRows||'<div class="revision-empty">Add subjects to set their priority.</div>')+'</div>'+
+    '<p class="revision-drag-hint">Drag subjects to reorder them, or use the arrows. The order is saved to your existing subject data and only affects topics with the same percentage.</p></aside></section></div>';
+}
+function revisionSubjectDragStart(event) {
+  const row = event.currentTarget;
+  row.classList.add('dragging');
+  event.dataTransfer.effectAllowed = 'move';
+  event.dataTransfer.setData('text/plain',row.dataset.revisionSubject);
+}
+function revisionSubjectDragOver(event) {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.revision-subject-priority.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  event.currentTarget.classList.add('drag-over');
+}
+function revisionSubjectDrop(event) {
+  event.preventDefault();
+  const dragged = event.dataTransfer.getData('text/plain');
+  reorderRevisionSubject(dragged,event.currentTarget.dataset.revisionSubject);
+}
+function revisionSubjectDragEnd(event) {
+  document.querySelectorAll('.revision-subject-priority').forEach(el=>el.classList.remove('dragging','drag-over'));
 }
 
 // ── TOPICS ────────────────────────────────
