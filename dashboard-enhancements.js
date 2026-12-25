@@ -162,5 +162,5 @@
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyThemeDefault);
   else applyThemeDefault();
-  window.addEventListener("load",function(){const root=document.getElementById("tab-overview");if(root){root.dataset.enhanced="";renderOverviewExtras();}});
+  window.addEventListener("load",function(){renderOverviewExtras();});
 })();
