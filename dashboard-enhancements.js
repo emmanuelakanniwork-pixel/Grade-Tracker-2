@@ -95,6 +95,10 @@
   function renderOverviewExtras() {
     const root=document.getElementById("tab-overview");
     if(!root || !root.classList.contains("active") || root.dataset.enhanced==="yes") return;
+    // Remove any previous injected copy before rebuilding. The overview can
+    // be refreshed by several independent data/auth hooks in quick succession.
+    root.querySelectorAll(":scope > .dashboard-intro, :scope > .dash-widget-grid").forEach(node=>node.remove());
+    root.dataset.enhanced="";
     const c=getContext(),now=localISO(),trend=trajectory(c),topics=topicInsights(c);
     const name=String(c.extras.profile&&c.extras.profile.name||"").trim();
     const nextEvent=c.events.map(e=>({event:e,date:parseDate(e.date)})).filter(x=>x.date && localISO(x.date)>=now && /exam|mock/i.test(String(x.event.type||""))).sort((a,b)=>a.date-b.date)[0];
