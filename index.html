@@ -4162,7 +4162,7 @@ function renderRevisionIsland() {
   const root = document.getElementById('revision-topic-island');
   if (!root) return;
   const item = revisionSelectedTopic === '' ? null : revisionVisibleTopics()[Number(revisionSelectedTopic)];
-  if (!item) { root.classList.remove('open','revised'); root.innerHTML = ''; return; }
+  if (!item) { root.classList.remove('open','revised','pending'); root.innerHTML = ''; return; }
   const subject = subjectById(item.subject);
   const category = subject && Array.isArray(subject.categories) ? subject.categories.find(c => String(c.id) === String(item.category)) : null;
   const scores = (item.scores || []).slice().sort((a,b)=>testDateValue(a.date)-testDateValue(b.date));
@@ -4176,7 +4176,7 @@ function renderRevisionIsland() {
   const trend = delta===null ? 'Not enough assessments for a trend yet' : delta>0 ? 'Improved by '+delta+' percentage points' : delta<0 ? 'Changed by '+Math.abs(delta)+' percentage points' : 'No change across recorded assessments';
   root.innerHTML = '<div class="revision-island-glow"></div>'+
     '<button type="button" class="revision-island-close" onclick="event.stopPropagation();closeRevisionIsland()" aria-label="Close topic summary">×</button>'+
-    '<div class="revision-island-kicker"><span class="revision-island-live"></span> TOPIC SUMMARY · DOUBLE-CLICK THIS PANEL TO MARK REVISED</div>'+
+    '<div class="revision-island-kicker"><span class="revision-island-live"></span> TOPIC SUMMARY · DOUBLE-CLICK THIS PANEL TO CYCLE STATUS</div>'+
     '<div class="revision-island-heading"><div><h3>'+categorySafeText(item.topic)+'</h3><p>'+categorySafeText(subject ? subject.name : 'Subject')+(category?' · '+categorySafeText(category.name):'')+'</p></div><span class="revision-island-status '+(revised?'done':pending?'pending':'')+'">'+(revised?'✓ REVISED':pending?'◷ REVISION PENDING':'NOT YET REVISED')+'</span></div>'+
     '<div class="revision-island-score"><strong>'+Math.round(Number(item.pct)||0)+'%</strong><span>combined assessment score</span></div>'+
     '<div class="revision-island-metrics"><div><small>ASSESSMENTS</small><strong>'+Number(item.count||0)+'</strong></div><div><small>BEST RESULT</small><strong>'+Math.round(best)+'%</strong></div><div><small>LATEST RESULT</small><strong>'+(latest?Math.round(Number(latest.pct)||0)+'%':'—')+'</strong></div></div>'+
@@ -4214,40 +4214,30 @@ function closeRevisionIsland() {
 function toggleSelectedRevisionDone(event) {
   if (event && event.target && event.target.closest('.revision-island-close')) return;
   if (revisionSelectedTopic === '') return;
-  toggleRevisionDone(Number(revisionSelectedTopic));
+  cycleRevisionStatus(Number(revisionSelectedTopic));
 }
-function toggleRevisionDone(index) {
+function cycleRevisionStatus(index) {
   const item = revisionVisibleTopics()[Number(index)];
   if (!item) return;
   const key = String(item.subject)+'::'+String(item.topic).toLowerCase().trim();
   if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
-  topicMeta[key].done = !topicMeta[key].done;
-  topicMeta[key].pending = false;
-  topicMeta[key].revisedAtMs = topicMeta[key].done ? Date.now() : null;
+  const meta = topicMeta[key];
+  if (!meta.pending && !meta.done) {
+    meta.pending = true;
+    meta.done = false;
+    meta.revisedAtMs = null;
+  } else if (meta.pending && !meta.done) {
+    meta.pending = false;
+    meta.done = true;
+    meta.revisedAtMs = Date.now();
+  } else {
+    meta.pending = false;
+    meta.done = false;
+    meta.revisedAtMs = null;
+  }
   save();
   revisionSelectedTopic = String(index);
   renderRevisionPriorities();
-}
-let revisionPendingTimer = null;
-function startRevisionPending(index,event) {
-  if (event && event.button !== undefined && event.button !== 0) return;
-  clearTimeout(revisionPendingTimer);
-  revisionPendingTimer = setTimeout(() => {
-    const item = revisionVisibleTopics()[Number(index)];
-    if (!item) return;
-    const key = String(item.subject)+'::'+String(item.topic).toLowerCase().trim();
-    if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
-    topicMeta[key].pending = true;
-    topicMeta[key].done = false;
-    topicMeta[key].revisedAtMs = null;
-    save();
-    revisionPendingTimer = null;
-    renderRevisionPriorities();
-  },650);
-}
-function cancelRevisionPending() {
-  if (revisionPendingTimer) clearTimeout(revisionPendingTimer);
-  revisionPendingTimer = null;
 }
 function toggleRevisionTopic(key) {
   revisionExpandedTopic = revisionExpandedTopic === key ? '' : key;
@@ -4311,9 +4301,9 @@ function renderRevisionPriorities() {
     const topicMetaKey = String(item.subject)+'::'+String(item.topic).toLowerCase().trim();
     const revised = !!(topicMeta[topicMetaKey] && topicMeta[topicMetaKey].done);
     const pending = !!(topicMeta[topicMetaKey] && topicMeta[topicMetaKey].pending && !revised);
-    return '<article class="revision-topic-card '+(revised?'revised':pending?'pending':'')+'" data-revision-index="'+index+'" style="--row-index:'+index+'" onpointerdown="startRevisionPending('+index+',event)" onpointerup="cancelRevisionPending()" onpointerleave="cancelRevisionPending()" onpointercancel="cancelRevisionPending()" oncontextmenu="event.preventDefault()" ondblclick="event.stopPropagation();cancelRevisionPending();toggleRevisionDone('+index+')">'+
+    return '<article class="revision-topic-card '+(revised?'revised':pending?'pending':'')+'" data-revision-index="'+index+'" style="--row-index:'+index+'" ondblclick="event.stopPropagation();cycleRevisionStatus('+index+')">'+
       '<span class="revision-topic-rank">'+(index+1).toString().padStart(2,'0')+'</span>'+
-      '<div class="revision-topic-main"><div class="revision-topic-heading"><button type="button" class="revision-topic-name" onclick="openRevisionIsland('+index+')" ondblclick="event.stopPropagation();toggleRevisionDone('+index+')" title="Click for summary · double-click to mark revised">'+categorySafeText(item.topic)+'</button><span class="revision-topic-subject"><i style="background:'+categorySafeText(subject.color||'#888')+'"></i>'+categorySafeText(subject.name)+'</span></div>'+
+      '<div class="revision-topic-main"><div class="revision-topic-heading"><button type="button" class="revision-topic-name" onclick="openRevisionIsland('+index+')" title="Click for summary · double-click to change revision status">'+categorySafeText(item.topic)+'</button><span class="revision-topic-subject"><i style="background:'+categorySafeText(subject.color||'#888')+'"></i>'+categorySafeText(subject.name)+'</span></div>'+
       '<div class="revision-topic-meta">'+(category?categorySafeText(category.name)+' · ':'')+item.count+' recorded assessment'+(item.count===1?'':'s')+'</div>'+
       '<div class="revision-topic-track"><span class="'+level+'" style="--bar-target:'+pctValue+'%"></span></div></div>'+
       '<strong class="revision-topic-percent '+(pctValue>=90?'high':pctValue>=70?'mid':'low')+'">'+pctValue+'%</strong></article>';
@@ -4331,7 +4321,7 @@ function renderRevisionPriorities() {
     '<p class="revision-footnote">Percentages use total marks earned divided by total available marks across included assessments. Tests excluded from averages are not counted. 100% reflects recorded results, not a guarantee that no revision is needed.</p></div>'+
     '<aside class="revision-glass-panel"><div class="revision-panel-head"><div><h3>Subject priority</h3><p>Choose which subjects win percentage ties.</p></div><span>✥</span></div>'+
     '<div class="revision-subject-list">'+(priorityRows||'<div class="revision-empty">Add subjects to set their priority.</div>')+'</div>'+
-    '<p class="revision-drag-hint">Drag subjects to reorder them, or use the arrows. The order is saved to your existing subject data and only affects topics with the same percentage.</p><div class="revision-status-guide"><div class="revision-status-guide-title">REVISION STATUS</div><div class="revision-status-guide-row"><span class="revision-status-swatch pending"></span><span><strong>Hold a topic island</strong><small>Press and hold for 0.65 seconds to mark it as pending (yellow).</small></span></div><div class="revision-status-guide-row"><span class="revision-status-swatch revised"></span><span><strong>Double-click to complete</strong><small>Double-click the topic or its open summary island to mark it revised (green).</small></span></div></div></aside></section></div>'+
+    '<p class="revision-drag-hint">Drag subjects to reorder them, or use the arrows. The order is saved to your existing subject data and only affects topics with the same percentage.</p><div class="revision-status-guide"><div class="revision-status-guide-title">REVISION STATUS</div><div class="revision-status-guide-row"><span class="revision-status-swatch pending"></span><span><strong>1. Double-click once — Pending</strong><small>The topic turns yellow to show it is on your revision list.</small></span></div><div class="revision-status-guide-row"><span class="revision-status-swatch revised"></span><span><strong>2. Double-click again — Revised</strong><small>The topic turns green when you have completed revision.</small></span></div><div class="revision-status-guide-row"><span class="revision-status-swatch" style="background:var(--muted)"></span><span><strong>3. Double-click once more — Reset</strong><small>Returns the topic to its normal, not-revised state.</small></span></div></div></aside></section></div>'+
     '<section id="revision-topic-island" class="revision-topic-island" aria-live="polite" aria-label="Topic summary" ondblclick="toggleSelectedRevisionDone(event)"></section>';
   renderRevisionIsland();
 }
