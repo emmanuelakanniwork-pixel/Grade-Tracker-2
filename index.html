@@ -2741,6 +2741,33 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-film-bottom{color:#7374
   #main-content .tab-bar{top:68px}
 }
 
+
+
+/* Compact grade progression graph while preserving its full-width layout. */
+#tab-progress .progress-analytics-card{
+  padding:1rem!important;
+}
+#tab-progress .progress-heading-row{gap:.65rem}
+#tab-progress .progress-control-deck{margin:.75rem 0 .65rem;gap:.5rem}
+#tab-progress .progress-summary-strip{margin:.55rem 0 .65rem;gap:.5rem}
+#tab-progress .progress-summary-strip>div{padding:.55rem .7rem;min-height:0}
+#tab-progress .progress-summary-strip strong{font-size:1.25rem}
+#tab-progress .progress-chart-stage{
+  max-height:300px;
+}
+#tab-progress .progress-chart-stage svg{
+  height:clamp(190px,25vw,285px)!important;
+  max-height:285px;
+  width:100%;
+  object-fit:contain;
+}
+#tab-progress .progress-point-detail{margin-top:.5rem}
+#tab-progress .progress-chart-legend{margin-top:.45rem}
+@media(max-width:700px){
+  #tab-progress .progress-chart-stage svg{height:210px!important}
+  #tab-progress .progress-analytics-card{padding:.75rem!important}
+}
+
 </style>
 </head>
 <body>
