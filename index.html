@@ -1520,6 +1520,34 @@ body.theme-dark .revision-priority-actions button,body.dark-mode .revision-prior
 }
 
 
+/* Revision status: yellow means pending; green means completed. */
+.revision-topic-card.pending{
+  border-color:rgba(224,174,54,.88)!important;
+  background:linear-gradient(135deg,rgba(255,220,105,.34),rgba(242,190,66,.18))!important;
+  box-shadow:inset 0 0 0 1px rgba(224,174,54,.28),0 8px 26px rgba(190,142,30,.14);
+}
+.revision-topic-card.pending .revision-topic-name,
+.revision-topic-card.pending .revision-topic-percent,
+.revision-topic-card.pending .revision-topic-rank{color:#9b7012!important}
+.revision-topic-card.pending:after{
+  content:"◷ REVISION PENDING";grid-column:2/4;justify-self:start;color:#a77912;
+  font-size:.58rem;font-weight:850;letter-spacing:.1em;margin-top:-.1rem
+}
+body.theme-dark .revision-topic-card.pending,
+body.dark-mode .revision-topic-card.pending{
+  background:linear-gradient(135deg,rgba(132,96,20,.38),rgba(104,77,18,.24))!important;
+  border-color:rgba(239,193,75,.78)!important
+}
+.revision-status-guide{margin-top:1rem;padding:.9rem;border:1px solid rgba(145,137,185,.18);border-radius:13px;background:rgba(145,137,185,.055)}
+.revision-status-guide-title{font-size:.57rem;font-weight:850;letter-spacing:.13em;color:var(--muted);margin-bottom:.7rem}
+.revision-status-guide-row{display:flex;align-items:flex-start;gap:.65rem;margin-top:.65rem}
+.revision-status-guide-row>span:last-child{display:grid;gap:.16rem;min-width:0}
+.revision-status-guide-row strong{font-size:.68rem;color:var(--text)}
+.revision-status-guide-row small{font-size:.62rem;line-height:1.45;color:var(--muted)}
+.revision-status-swatch{width:11px;height:11px;flex:0 0 11px;margin-top:.12rem;border-radius:4px}
+.revision-status-swatch.pending{background:#efc34f;box-shadow:0 0 10px rgba(239,195,79,.35)}
+.revision-status-swatch.revised{background:#43bd83;box-shadow:0 0 10px rgba(67,189,131,.35)}
+
 /* Reliable topic-name click, island double-click, and green revised state. */
 .revision-topic-card{cursor:default}
 .revision-topic-name{display:inline-block;border:0;background:transparent;padding:0;color:var(--text);font:inherit;font-size:.82rem;font-weight:750;text-align:left;cursor:pointer;line-height:1.3;transition:color .18s,text-shadow .18s}
@@ -4188,10 +4216,32 @@ function toggleRevisionDone(index) {
   const key = String(item.subject)+'::'+String(item.topic).toLowerCase().trim();
   if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
   topicMeta[key].done = !topicMeta[key].done;
+  topicMeta[key].pending = false;
   topicMeta[key].revisedAtMs = topicMeta[key].done ? Date.now() : null;
   save();
   revisionSelectedTopic = String(index);
   renderRevisionPriorities();
+}
+let revisionPendingTimer = null;
+function startRevisionPending(index,event) {
+  if (event && event.button !== undefined && event.button !== 0) return;
+  clearTimeout(revisionPendingTimer);
+  revisionPendingTimer = setTimeout(() => {
+    const item = revisionVisibleTopics()[Number(index)];
+    if (!item) return;
+    const key = String(item.subject)+'::'+String(item.topic).toLowerCase().trim();
+    if (!topicMeta[key]) topicMeta[key] = { progress: 0, done: false };
+    topicMeta[key].pending = true;
+    topicMeta[key].done = false;
+    topicMeta[key].revisedAtMs = null;
+    save();
+    revisionPendingTimer = null;
+    renderRevisionPriorities();
+  },650);
+}
+function cancelRevisionPending() {
+  if (revisionPendingTimer) clearTimeout(revisionPendingTimer);
+  revisionPendingTimer = null;
 }
 function toggleRevisionTopic(key) {
   revisionExpandedTopic = revisionExpandedTopic === key ? '' : key;
@@ -4254,7 +4304,8 @@ function renderRevisionPriorities() {
     const level = pctValue >= 90 ? 'strong' : pctValue >= 70 ? 'developing' : 'priority';
     const topicMetaKey = String(item.subject)+'::'+String(item.topic).toLowerCase().trim();
     const revised = !!(topicMeta[topicMetaKey] && topicMeta[topicMetaKey].done);
-    return '<article class="revision-topic-card '+(revised?'revised':'')+'" data-revision-index="'+index+'" style="--row-index:'+index+'">'+
+    const pending = !!(topicMeta[topicMetaKey] && topicMeta[topicMetaKey].pending && !revised);
+    return '<article class="revision-topic-card '+(revised?'revised':pending?'pending':'')+'" data-revision-index="'+index+'" style="--row-index:'+index+'" onpointerdown="startRevisionPending('+index+',event)" onpointerup="cancelRevisionPending()" onpointerleave="cancelRevisionPending()" onpointercancel="cancelRevisionPending()" oncontextmenu="event.preventDefault()" ondblclick="event.stopPropagation();cancelRevisionPending();toggleRevisionDone('+index+')">'+
       '<span class="revision-topic-rank">'+(index+1).toString().padStart(2,'0')+'</span>'+
       '<div class="revision-topic-main"><div class="revision-topic-heading"><button type="button" class="revision-topic-name" onclick="openRevisionIsland('+index+')" ondblclick="event.stopPropagation();toggleRevisionDone('+index+')" title="Click for summary · double-click to mark revised">'+categorySafeText(item.topic)+'</button><span class="revision-topic-subject"><i style="background:'+categorySafeText(subject.color||'#888')+'"></i>'+categorySafeText(subject.name)+'</span></div>'+
       '<div class="revision-topic-meta">'+(category?categorySafeText(category.name)+' · ':'')+item.count+' recorded assessment'+(item.count===1?'':'s')+'</div>'+
@@ -4274,7 +4325,7 @@ function renderRevisionPriorities() {
     '<p class="revision-footnote">Percentages use total marks earned divided by total available marks across included assessments. Tests excluded from averages are not counted. 100% reflects recorded results, not a guarantee that no revision is needed.</p></div>'+
     '<aside class="revision-glass-panel"><div class="revision-panel-head"><div><h3>Subject priority</h3><p>Choose which subjects win percentage ties.</p></div><span>✥</span></div>'+
     '<div class="revision-subject-list">'+(priorityRows||'<div class="revision-empty">Add subjects to set their priority.</div>')+'</div>'+
-    '<p class="revision-drag-hint">Drag subjects to reorder them, or use the arrows. The order is saved to your existing subject data and only affects topics with the same percentage.</p></aside></section></div>'+
+    '<p class="revision-drag-hint">Drag subjects to reorder them, or use the arrows. The order is saved to your existing subject data and only affects topics with the same percentage.</p><div class="revision-status-guide"><div class="revision-status-guide-title">REVISION STATUS</div><div class="revision-status-guide-row"><span class="revision-status-swatch pending"></span><span><strong>Hold a topic island</strong><small>Press and hold for 0.65 seconds to mark it as pending (yellow).</small></span></div><div class="revision-status-guide-row"><span class="revision-status-swatch revised"></span><span><strong>Double-click to complete</strong><small>Double-click the topic or its open summary island to mark it revised (green).</small></span></div></div></aside></section></div>'+
     '<section id="revision-topic-island" class="revision-topic-island" aria-live="polite" aria-label="Topic summary" ondblclick="toggleSelectedRevisionDone(event)"></section>';
   renderRevisionIsland();
 }
