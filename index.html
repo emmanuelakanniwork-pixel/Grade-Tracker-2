@@ -2662,6 +2662,85 @@ body:not(.theme-dark):not(.dark-mode) #home-screen .home-film-bottom{color:#7374
 /* Ctrl + mouse-wheel remains native browser page zoom; no wheel handler
    intercepts it, so the interface can scale and reflow normally. */
 
+
+
+/* LAYOUT REFINEMENTS — centred overview subjects, denser data panels,
+   compact topic islands, and a page selector that stays below the header. */
+#tab-overview .subjects-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),300px));
+  justify-content:center;
+  justify-items:stretch;
+}
+#tab-overview .subject-card{width:100%;text-align:center;padding:1.05rem 1.1rem}
+#tab-overview .subject-card .sc-accent-bar{left:0}
+#tab-overview .subject-card .sc-name,
+#tab-overview .subject-card .sc-pct,
+#tab-overview .subject-card .sc-meta,
+#tab-overview .subject-card .sc-trend{padding-left:0}
+#tab-overview .subject-card .sc-bar-bg{margin-inline:.35rem}
+
+/* Progress: reduce the vertical footprint without hiding information. */
+#tab-progress .panel,
+#tab-progress .analytics-card,
+#tab-progress .stat-card,
+#tab-progress .gt-academic-panel{
+  padding:clamp(.75rem,1.2vw,1.05rem)!important;
+}
+#tab-progress .analytics-grid,
+#tab-progress .gt-academic-grid{gap:.7rem!important}
+#tab-progress .panel-title{margin-bottom:.35rem}
+#tab-progress .panel-sub{line-height:1.4}
+#tab-progress .stat-card{min-height:0}
+#tab-progress .gt-academic-head{margin-bottom:.7rem}
+#tab-progress .gt-heat-summary{gap:.5rem}
+
+/* Topics: compact heatmap and two slimmer subject panels per row. */
+#tab-topics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:.85rem;
+}
+#tab-topics>.analytics-card.wide{grid-column:1/-1;padding:1rem!important}
+#tab-topics>.panel{
+  min-width:0;
+  margin:0!important;
+  padding:.8rem .9rem!important;
+  border-left-width:3px;
+}
+#tab-topics>.panel .panel-title{font-size:1rem;margin-bottom:.2rem}
+#tab-topics>.panel .panel-sub{font-size:.72rem;margin-bottom:.55rem}
+#tab-topics>.panel .log-table{font-size:.72rem}
+#tab-topics>.panel .log-table th,
+#tab-topics>.panel .log-table td{padding:.42rem .35rem}
+#tab-topics .heatmap-subject{margin-top:.65rem!important;padding-top:.65rem!important}
+#tab-topics .heatmap-grid{grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:.4rem}
+#tab-topics .heat-tile{padding:.55rem .6rem}
+#tab-topics .heat-tile span{font-size:1.15rem}
+#tab-topics .heat-tile strong{font-size:.74rem}
+#tab-topics .chart-legend{gap:.4rem .7rem;font-size:.7rem}
+@media(max-width:760px){
+  #tab-topics{grid-template-columns:minmax(0,1fr)}
+  #tab-topics>.analytics-card.wide{grid-column:1}
+  #tab-topics>.panel{grid-column:1}
+}
+
+/* Keep the main page island selector visible beneath the global header. */
+#main-content .tab-bar{
+  position:sticky;
+  top:68px;
+  z-index:35;
+  isolation:isolate;
+  background:color-mix(in srgb,var(--surface2) 90%,transparent);
+  backdrop-filter:blur(18px) saturate(1.25);
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);
+  box-shadow:0 8px 24px rgba(20,20,35,.08),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.dashboard-nav{position:sticky;top:0;z-index:45}
+@media(max-width:760px){
+  #main-content .tab-bar{top:68px}
+}
+
 </style>
 </head>
 <body>
